@@ -1,7 +1,8 @@
 """
 Creates realistic test student accounts (Uzbek names, completed onboarding
-survey) for local manual and load testing: signing in as many different
-students and checking the app stays responsive with a large roster.
+survey) plus varied assessment results, for manual and load testing: signing
+in as many different students, checking the dashboards' statistics with a
+realistic roster, and checking the app stays responsive at that size.
 
     python manage.py seed_test_students                 # top up to 450 students in total
     python manage.py seed_test_students --total 600 --csv test_students.csv
@@ -10,6 +11,14 @@ students and checking the app stays responsive with a large roster.
 Every account it makes uses the reserved `.test` email domain (TEST_EMAIL_DOMAIN),
 which is how --delete finds them again; real accounts are never touched. All of
 them share one password (--password) and the CSV lists each login.
+
+Results: each new student gets a latent ability, and every indicator they
+"completed" gets a score scattered around it, with a COMPLETED attempt dated
+in the last few months (some get IN_PROGRESS attempts, some nothing at all).
+OverallScore, programming aptitude and the field recommendation are then
+computed by the app's own StudentStateTracker, exactly as after a real test.
+Some finished students also get a teacher review (submitted or flagged).
+Test accounts are left out of the public landing-page statistics.
 
 Refuses to run against a remote PostgreSQL database (DATABASE_URL set, e.g.
 production on Render/Neon) unless --allow-remote is passed.
@@ -21,11 +30,17 @@ import random
 from django.contrib.auth.hashers import make_password
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from datetime import timedelta
+
 from django.utils import timezone
 
-from apps.accounts.models import StudentProfile, User
+from apps.accounts.models import TEST_EMAIL_DOMAIN, StudentProfile, User
+from apps.assessments.models import AssessmentAttempt
+from apps.reviews.models import RUBRIC_ITEMS, TeacherReview
+from apps.scoring.models import IndicatorScore
+from apps.scoring.state_tracker import StudentStateTracker
 
-TEST_EMAIL_DOMAIN = 'talabalar.test'
+INDICATORS = [choice for choice, _ in AssessmentAttempt.Type.choices]
 DEFAULT_PASSWORD = 'Talaba2026'
 
 MALE_FIRST_NAMES = [
@@ -79,6 +94,7 @@ class Command(BaseCommand):
         parser.add_argument('--csv', default='test_students.csv', help='Where to write the logins (default test_students.csv).')
         parser.add_argument('--seed', type=int, default=2026, help='Random seed, so reruns produce the same names.')
         parser.add_argument('--delete', action='store_true', help='Delete every test account this command created.')
+        parser.add_argument('--no-results', action='store_true', help='Create accounts only, without test results.')
         parser.add_argument('--allow-remote', action='store_true',
                             help='Allow running while DATABASE_URL points at a remote PostgreSQL database.')
 
@@ -96,18 +112,28 @@ class Command(BaseCommand):
             self.stdout.write(self.style.SUCCESS(f'Deleted {count} test student accounts.'))
             return
 
+        rng = random.Random(options['seed'])
         existing_total = User.objects.filter(role=User.Role.STUDENT).count()
         to_create = options['total'] - existing_total
-        if to_create <= 0:
-            self.stdout.write(f'Already {existing_total} students (target {options["total"]}); nothing to create.')
-            return
+        created = []
+        if to_create > 0:
+            created = self._create(to_create, options['password'], rng)
+            self._write_csv(options['csv'], options['password'])
+            self.stdout.write(self.style.SUCCESS(
+                f'Created {len(created)} test students; {existing_total + len(created)} students in total. '
+                f'Logins: {os.path.abspath(options["csv"])} (password: {options["password"]})'
+            ))
+        else:
+            self.stdout.write(f'Already {existing_total} students (target {options["total"]}); no new accounts.')
 
-        created = self._create(to_create, options['password'], random.Random(options['seed']))
-        self._write_csv(options['csv'], options['password'])
-        self.stdout.write(self.style.SUCCESS(
-            f'Created {len(created)} test students; {existing_total + len(created)} students in total. '
-            f'Logins: {os.path.abspath(options["csv"])} (password: {options["password"]})'
-        ))
+        if not options['no_results']:
+            # New accounts get results; existing ones only if no test account has any
+            # yet (an earlier --no-results run). Reruns never touch results already
+            # there, or anything a tester has done by hand since.
+            has_results = AssessmentAttempt.objects.filter(student__in=test_students).exists()
+            pending = created if has_results else list(test_students)
+            if pending:
+                self._seed_results(pending, rng)
 
     @transaction.atomic
     def _create(self, count, password, rng):
@@ -131,7 +157,10 @@ class Command(BaseCommand):
             faculty = rng.choice(list(FACULTIES))
             course = rng.choice(COURSES)
             year = 25 - COURSES.index(course)  # 1-kurs entered in 2025, 4-kurs in 2022
-            user = User(email=email, first_name=first, last_name=last, role=User.Role.STUDENT, password=password_hash)
+            user = User(
+                email=email, first_name=first, last_name=last, role=User.Role.STUDENT, password=password_hash,
+                date_joined=now - timedelta(days=rng.randint(30, 120), minutes=rng.randint(0, 1440)),
+            )
             users.append(user)
             profiles.append(StudentProfile(
                 user=user,
@@ -146,6 +175,70 @@ class Command(BaseCommand):
         User.objects.bulk_create(users, batch_size=200)
         StudentProfile.objects.bulk_create(profiles, batch_size=200)
         return users
+
+    @transaction.atomic
+    def _seed_results(self, students, rng):
+        now = timezone.now()
+        attempts, scores, reviews = [], [], []
+        finished = []
+        for student in students:
+            roll = rng.random()
+            if roll < 0.15:
+                continue  # registered, never started a test
+            # 60% finish every indicator; the rest stopped part way.
+            done_count = len(INDICATORS) if roll >= 0.40 else rng.randint(1, len(INDICATORS) - 1)
+            done = rng.sample(INDICATORS, done_count)
+            ability = min(max(rng.gauss(60, 14), 15), 95)
+            joined = student.date_joined
+            for key in done:
+                completed_at = joined + timedelta(seconds=rng.randint(3600, max(3601, int((now - joined).total_seconds()))))
+                attempts.append(AssessmentAttempt(
+                    student=student, assessment_type=key, status=AssessmentAttempt.Status.COMPLETED,
+                    started_at=completed_at - timedelta(minutes=rng.randint(8, 40)), completed_at=completed_at,
+                ))
+                score = round(min(max(rng.gauss(ability, 11), 3), 100))
+                scores.append(IndicatorScore(student=student, indicator_key=key, score=score))
+            # Some of the partial students left one test open.
+            remaining = [k for k in INDICATORS if k not in done]
+            if remaining and rng.random() < 0.5:
+                attempts.append(AssessmentAttempt(
+                    student=student, assessment_type=rng.choice(remaining),
+                    status=AssessmentAttempt.Status.IN_PROGRESS, started_at=now - timedelta(days=rng.randint(0, 10)),
+                ))
+            if done_count == len(INDICATORS):
+                finished.append(student)
+
+        AssessmentAttempt.objects.bulk_create(attempts, batch_size=500)
+        IndicatorScore.objects.bulk_create(scores, batch_size=500)
+
+        # The app's own scoring code, so the overall/aptitude/field numbers are
+        # exactly what a real student with these indicator scores would get.
+        tracker = StudentStateTracker()
+        scored = {s.student_id for s in scores}
+        for student in students:
+            if student.id in scored:
+                tracker._recompute_overall_score(student)
+
+        # Reviews are credited to the institution's own staff, preferring real
+        # teachers/admins over the shared passwordless accounts (@mindmetric.local).
+        staff = list(User.objects.filter(role__in=(User.Role.TEACHER, User.Role.ADMIN))
+                     .exclude(email__endswith='@mindmetric.local'))
+        staff = staff or list(User.objects.filter(role__in=(User.Role.TEACHER, User.Role.ADMIN)))
+        for student in finished:
+            roll = rng.random()
+            if roll < 0.30:
+                reviews.append(TeacherReview(
+                    student=student, reviewer=rng.choice(staff) if staff else None, submitted=True, submitted_at=now - timedelta(days=rng.randint(0, 20)),
+                    rubric_scores={item['key']: rng.randint(2, 5) for item in RUBRIC_ITEMS},
+                ))
+            elif roll < 0.36:
+                reviews.append(TeacherReview(student=student, flagged=True))
+        TeacherReview.objects.bulk_create(reviews, batch_size=500)
+
+        self.stdout.write(self.style.SUCCESS(
+            f'Results: {len(scored)} students scored ({len(finished)} finished every test), '
+            f'{len(attempts)} attempts, {len(reviews)} teacher reviews.'
+        ))
 
     def _write_csv(self, path, password):
         rows = (

@@ -144,6 +144,32 @@ class SeedTestStudentsCommandTests(TestCase):
         self._run('--delete')
         self.assertEqual(list(User.objects.filter(role=User.Role.STUDENT).values_list('email', flat=True)), ['real@university.edu'])
 
+    def test_results_are_varied_scored_by_app_and_hidden_from_public_stats(self):
+        from apps.assessments.models import AssessmentAttempt
+        from apps.scoring import calculators
+        from apps.scoring.models import IndicatorScore, OverallScore
+
+        self._run('--total', '120')
+        seeded = User.objects.filter(email__endswith='@talabalar.test')
+        overall = OverallScore.objects.filter(student__in=seeded)
+        self.assertGreater(overall.count(), 60)
+        self.assertGreater(len(set(overall.values_list('score', flat=True))), 15)  # not one flat score
+        self.assertTrue(AssessmentAttempt.objects.filter(student__in=seeded, status='in_progress').exists())
+        self.assertTrue(seeded.filter(attempts__isnull=True).exists())  # some never started
+
+        # Overall score is what the app's own formula gives for those indicator scores.
+        sample = overall.first()
+        expected = calculators.compute_overall_score(
+            IndicatorScore.objects.filter(student=sample.student).values_list('score', flat=True))
+        self.assertEqual(sample.score, expected)
+
+        before = OverallScore.objects.count()
+        self._run('--total', '120')  # rerun: no new accounts, results untouched
+        self.assertEqual(OverallScore.objects.count(), before)
+
+        public = APIClient().get('/api/public/stats/').json()
+        self.assertEqual(public[0]['value'], '0')
+
     def test_refuses_remote_database_without_flag(self):
         import os
         from unittest import mock

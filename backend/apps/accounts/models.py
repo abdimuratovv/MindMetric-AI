@@ -2,6 +2,12 @@ from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
 
 
+# Accounts made by `manage.py seed_test_students` for load testing. The reserved
+# `.test` domain is how they are found again (to delete, or to keep them out
+# of the public landing-page statistics).
+TEST_EMAIL_DOMAIN = 'talabalar.test'
+
+
 class UserManager(BaseUserManager):
     """Users sign in with their university email (auth.html's `email` field), not a username."""
 

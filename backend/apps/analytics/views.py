@@ -9,7 +9,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts.models import StudentProfile, User
+from apps.accounts.models import TEST_EMAIL_DOMAIN, StudentProfile, User
 from apps.accounts.permissions import IsAdmin, IsStaffMember
 from apps.assessments import limits
 from apps.assessments.models import (
@@ -122,8 +122,10 @@ class PublicStatsView(APIView):
 
     def get(self, request):
         lang = get_language(request)
-        total_assessed = OverallScore.objects.count()
-        reviewed = TeacherReview.objects.filter(submitted=True).count()
+        # Load-test accounts (seed_test_students) never count toward public numbers.
+        not_test = {'student__email__endswith': f'@{TEST_EMAIL_DOMAIN}'}
+        total_assessed = OverallScore.objects.exclude(**not_test).count()
+        reviewed = TeacherReview.objects.filter(submitted=True).exclude(**not_test).count()
         agreement_rate = round(100 * reviewed / total_assessed) if total_assessed else 0
         indicator_count = len(dict(IndicatorScore._meta.get_field('indicator_key').choices))
 
@@ -246,13 +248,14 @@ class FacultyActivityView(APIView):
 
     def get(self, request):
         rows = (
-            TeacherReview.objects.filter(submitted=True, student__in=_scoped_students(request))
-            .values('reviewer__first_name', 'reviewer__last_name')
+            # A deleted reviewer (teacher removed by an admin) leaves reviewer NULL.
+            TeacherReview.objects.filter(submitted=True, reviewer__isnull=False, student__in=_scoped_students(request))
+            .values('reviewer__first_name', 'reviewer__last_name', 'reviewer__email')
             .annotate(count=Count('id'))
             .order_by('-count')
         )
         return Response([
-            {'name': f"{r['reviewer__first_name']} {r['reviewer__last_name']}".strip(), 'count': r['count']}
+            {'name': f"{r['reviewer__first_name']} {r['reviewer__last_name']}".strip() or r['reviewer__email'], 'count': r['count']}
             for r in rows
         ])
 
