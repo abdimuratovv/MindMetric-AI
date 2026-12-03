@@ -103,3 +103,53 @@ class PasswordlessLoginTests(TestCase):
     def test_disabled_flag_requires_credentials(self):
         response = APIClient().post('/api/auth/login/', {'email': '', 'password': '', 'role': 'teacher'}, format='json')
         self.assertEqual(response.status_code, 400)
+
+
+class SeedTestStudentsCommandTests(TestCase):
+    def _run(self, *args):
+        import os
+        import tempfile
+        from unittest import mock
+
+        from django.core.management import call_command
+
+        path = os.path.join(tempfile.mkdtemp(), 'logins.csv')
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop('DATABASE_URL', None)
+            call_command('seed_test_students', '--csv', path, *args, stdout=open(os.devnull, 'w'))
+        return path
+
+    def test_tops_up_to_total_with_working_logins_and_deletes_only_its_own(self):
+        User.objects.create_user(email='real@university.edu', password='x', role=User.Role.STUDENT)
+        path = self._run('--total', '30', '--password', 'pw-123456')
+
+        students = User.objects.filter(role=User.Role.STUDENT)
+        self.assertEqual(students.count(), 30)
+        seeded = students.filter(email__endswith='@talabalar.test')
+        self.assertEqual(seeded.count(), 29)
+        self.assertFalse(seeded.filter(first_name__icontains='demo').exists())
+        self.assertTrue(all(u.student_profile.completed_at for u in seeded))
+
+        with open(path, encoding='utf-8-sig') as handle:
+            self.assertEqual(len(handle.read().strip().splitlines()), 30)  # header + 29
+
+        login = APIClient().post('/api/auth/login/', {
+            'email': seeded.first().email, 'password': 'pw-123456', 'role': 'student',
+        }, format='json')
+        self.assertEqual(login.status_code, 200)
+
+        self._run('--total', '30')  # already at target: no-op
+        self.assertEqual(User.objects.filter(role=User.Role.STUDENT).count(), 30)
+
+        self._run('--delete')
+        self.assertEqual(list(User.objects.filter(role=User.Role.STUDENT).values_list('email', flat=True)), ['real@university.edu'])
+
+    def test_refuses_remote_database_without_flag(self):
+        import os
+        from unittest import mock
+
+        from django.core.management import CommandError, call_command
+
+        with mock.patch.dict(os.environ, {'DATABASE_URL': 'postgresql://x'}):
+            with self.assertRaises(CommandError):
+                call_command('seed_test_students', '--total', '5')
