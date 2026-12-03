@@ -2,6 +2,10 @@ import math
 
 from django.conf import settings
 from django.contrib.auth import authenticate
+from django.contrib.auth.models import update_last_login
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.validators import validate_email as django_validate_email
+from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.exceptions import Throttled
@@ -15,7 +19,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from apps.i18n import get_language
 
 from .models import StudentProfile, User
-from .permissions import IsStudent
+from .permissions import IsAdmin, IsStudent
 from .serializers import (
     STUDENT_PROFILE_FIELDS, LoginSerializer, ProfileUpdateSerializer, RegisterSerializer, StudentProfileSerializer,
     UserSerializer, serialize_profile,
@@ -37,8 +41,8 @@ NO_ACCOUNT_MESSAGE = {
 
 # Display names for the shared passwordless accounts, per UI language.
 PASSWORDLESS_NAMES = {
-    'uz': {'admin': ('Administrator', ''), 'student': ('Talaba', '')},
-    'ru': {'admin': ('Администратор', ''), 'student': ('Студент', '')},
+    'uz': {'admin': ('Administrator', ''), 'teacher': ("O'qituvchi", ''), 'student': ('Talaba', '')},
+    'ru': {'admin': ('Администратор', ''), 'teacher': ('Преподаватель', ''), 'student': ('Студент', '')},
 }
 
 
@@ -76,11 +80,12 @@ class LoginView(APIView):
         passwordless_role = request.data.get('role')
         if (
             settings.PASSWORDLESS_LOGIN
-            and passwordless_role in (User.Role.STUDENT, User.Role.ADMIN)
+            and passwordless_role in User.Role.values
             and not str(request.data.get('email') or '').strip()
             and not str(request.data.get('password') or '').strip()
         ):
             user = _passwordless_user(passwordless_role, lang)
+            update_last_login(None, user)
             refresh = RefreshToken.for_user(user)
             return Response({
                 'access': str(refresh.access_token),
@@ -108,6 +113,7 @@ class LoginView(APIView):
                 status=status.HTTP_401_UNAUTHORIZED,
             )
 
+        update_last_login(None, user)
         refresh = RefreshToken.for_user(user)
         return Response({
             'access': str(refresh.access_token),
@@ -303,3 +309,88 @@ class SignOutEverywhereView(APIView):
 
     def post(self, request):
         return Response(_revoke_other_sessions(request.user))
+
+
+TEACHER_ERRORS = {
+    'required': {
+        'ru': 'Заполните имя, фамилию, email и пароль.',
+        'uz': "Ism, familiya, email va parolni to'ldiring.",
+    },
+    'email': {
+        'ru': 'Введите корректный email.',
+        'uz': "To‘g‘ri email manzilini kiriting.",
+    },
+    'taken': {
+        'ru': 'Пользователь с таким email уже существует.',
+        'uz': "Bu email bilan foydalanuvchi allaqachon mavjud.",
+    },
+    'password': {
+        'ru': 'Пароль должен содержать не менее {n} символов.',
+        'uz': "Parol kamida {n} ta belgidan iborat bo'lishi kerak.",
+    },
+}
+TEACHER_MIN_PASSWORD = 6
+NAME_MAX_LENGTH = 150
+
+
+def _serialize_teacher(user):
+    return {
+        'id': user.id,
+        'name': user.get_full_name() or user.email,
+        'firstName': user.first_name,
+        'lastName': user.last_name,
+        'email': user.email,
+        'initials': user.initials,
+        'createdAt': user.date_joined.isoformat(),
+        'lastLogin': user.last_login.isoformat() if user.last_login else None,
+    }
+
+
+class TeacherListCreateView(APIView):
+    """
+    GET  /api/admin/teachers/ — every teacher account.
+    POST /api/admin/teachers/ {first_name, last_name, email, password} — an
+         admin provisions a teacher; teachers never self-register.
+    """
+
+    permission_classes = [IsAdmin]
+
+    def get(self, request):
+        teachers = User.objects.filter(role=User.Role.TEACHER).order_by('last_name', 'first_name', 'email')
+        return Response([_serialize_teacher(t) for t in teachers])
+
+    def post(self, request):
+        lang = get_language(request)
+        first_name = str(request.data.get('first_name') or '').strip()[:NAME_MAX_LENGTH]
+        last_name = str(request.data.get('last_name') or '').strip()[:NAME_MAX_LENGTH]
+        email = str(request.data.get('email') or '').strip().lower()
+        password = request.data.get('password')
+        if not first_name or not last_name or not email or not isinstance(password, str) or not password.strip():
+            return Response({'detail': TEACHER_ERRORS['required'][lang]}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            django_validate_email(email)
+        except DjangoValidationError:
+            return Response({'detail': TEACHER_ERRORS['email'][lang]}, status=status.HTTP_400_BAD_REQUEST)
+        if User.objects.filter(email__iexact=email).exists():
+            return Response({'detail': TEACHER_ERRORS['taken'][lang]}, status=status.HTTP_400_BAD_REQUEST)
+        if len(password) < TEACHER_MIN_PASSWORD:
+            return Response(
+                {'detail': TEACHER_ERRORS['password'][lang].format(n=TEACHER_MIN_PASSWORD)},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        teacher = User.objects.create_user(
+            email=email, password=password, first_name=first_name, last_name=last_name, role=User.Role.TEACHER,
+        )
+        return Response(_serialize_teacher(teacher), status=status.HTTP_201_CREATED)
+
+
+class TeacherDetailView(APIView):
+    """DELETE /api/admin/teachers/{id}/ — removes a teacher's access. Their
+    submitted reviews stay (TeacherReview.reviewer is SET_NULL)."""
+
+    permission_classes = [IsAdmin]
+
+    def delete(self, request, teacher_id):
+        teacher = get_object_or_404(User, id=teacher_id, role=User.Role.TEACHER)
+        teacher.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

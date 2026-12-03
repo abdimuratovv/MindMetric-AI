@@ -26,7 +26,8 @@ class UserManager(BaseUserManager):
 class User(AbstractUser):
     """
     Backs the identity shown in the sidebar footer ({{ userInitial }}, {{ userName }},
-    {{ role }}) and the auth screen's role tabs (authTabs → 'student' | 'teacher' | 'admin').
+    {{ role }}) and the auth screen's role tabs ('student' | 'teacher' | 'admin'). Teachers are
+    provisioned by an admin (accounts.views.TeacherListCreateView).
     """
 
     class Role(models.TextChoices):
@@ -57,6 +58,12 @@ class User(AbstractUser):
 
     def __str__(self):
         return self.email
+
+    @property
+    def is_staff_role(self):
+        """Admins and teachers both work the student-facing staff screens
+        (dashboard, roster, expert review, support inbox)."""
+        return self.role in (User.Role.ADMIN, User.Role.TEACHER)
 
     @property
     def initials(self):

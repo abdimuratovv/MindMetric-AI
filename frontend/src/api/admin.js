@@ -18,6 +18,11 @@ export const getInstitutionSettings = () => api.get('/admin/settings/');
 export const updateInstitutionSettings = (payload) => api.patch('/admin/settings/', payload);
 /** Distinct faculty/course/group values (from students' onboarding survey) for the roster filter dropdowns. */
 export const getStudentFilterOptions = () => api.get('/admin/student-filter-options/');
+/** Teacher accounts, managed by an admin only. */
+export const getTeachers = () => api.get('/admin/teachers/');
+export const createTeacher = ({ firstName, lastName, email, password }) =>
+  api.post('/admin/teachers/', { first_name: firstName, last_name: lastName, email, password });
+export const deleteTeacher = (id) => api.delete(`/admin/teachers/${id}/`);
 export const getQuestionBank = () => api.get('/admin/question-bank/');
 export const createMcqQuestion = (payload) => api.post('/admin/question-bank/mcq/', payload);
 export const updateMcqQuestion = (id, payload) => api.patch(`/admin/question-bank/mcq/${id}/`, payload);

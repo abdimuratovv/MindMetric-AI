@@ -10,7 +10,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import StudentProfile, User
-from apps.accounts.permissions import IsAdmin
+from apps.accounts.permissions import IsAdmin, IsStaffMember
 from apps.assessments import limits
 from apps.assessments.models import (
     AnagramItem, AssessmentAttempt, CodingProblem, CognitiveQuestion, LearningModule, SjtScenario,
@@ -143,7 +143,7 @@ class PublicStatsView(APIView):
 class AdminKpiView(APIView):
     """GET /api/admin/kpis/ — feeds the 4 {{ adminKpis }} tiles."""
 
-    permission_classes = [IsAdmin]
+    permission_classes = [IsStaffMember]
 
     def get(self, request):
         lang = get_language(request)
@@ -177,7 +177,7 @@ class AdminKpiView(APIView):
 class CohortDistributionView(APIView):
     """GET /api/admin/distribution/ — feeds {{ distributionBars }} (score-band histogram)."""
 
-    permission_classes = [IsAdmin]
+    permission_classes = [IsStaffMember]
 
     def get(self, request):
         lang = get_language(request)
@@ -216,7 +216,7 @@ class FieldDistributionView(APIView):
     silently inflate an "undetermined" bucket that isn't a real specialization.
     """
 
-    permission_classes = [IsAdmin]
+    permission_classes = [IsStaffMember]
 
     def get(self, request):
         lang = get_language(request)
@@ -242,7 +242,7 @@ class FieldDistributionView(APIView):
 class FacultyActivityView(APIView):
     """GET /api/admin/faculty-activity/ — feeds {{ facultyActivity }}."""
 
-    permission_classes = [IsAdmin]
+    permission_classes = [IsStaffMember]
 
     def get(self, request):
         rows = (
@@ -267,7 +267,7 @@ class StudentFilterOptionsView(APIView):
     fields are free text (accounts.serializers.StudentProfileSerializer).
     """
 
-    permission_classes = [IsAdmin]
+    permission_classes = [IsStaffMember]
 
     def get(self, request):
         def distinct_values(field):
@@ -376,7 +376,7 @@ class AdminStudentListView(APIView):
     Rows with no value for the sorted field (e.g. no score yet) always sort last.
     """
 
-    permission_classes = [IsAdmin]
+    permission_classes = [IsStaffMember]
 
     def get(self, request):
         entries = _student_entries(request, get_language(request))
@@ -398,7 +398,7 @@ class AdminStudentDetailView(APIView):
     plus their profile and the teacher-review state.
     """
 
-    permission_classes = [IsAdmin]
+    permission_classes = [IsStaffMember]
 
     def get(self, request, pk):
         lang = get_language(request)
@@ -440,7 +440,7 @@ CSV_HEADERS = {
 class AdminStudentExportView(APIView):
     """GET /api/admin/students/export/ — the whole filtered/searched/sorted list (not one page) as CSV."""
 
-    permission_classes = [IsAdmin]
+    permission_classes = [IsStaffMember]
 
     def get(self, request):
         lang = get_language(request)
@@ -472,7 +472,9 @@ class AdminSettingsView(APIView):
     questions the bank actually holds (a count above that can't be served).
     """
 
-    permission_classes = [IsAdmin]
+    def get_permissions(self):
+        # Teachers read the institution header; only admins change settings.
+        return [IsAdmin()] if self.request.method == 'PATCH' else [IsStaffMember()]
 
     @staticmethod
     def _limits():

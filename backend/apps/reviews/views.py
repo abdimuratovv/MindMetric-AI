@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import User
-from apps.accounts.permissions import IsAdmin
+from apps.accounts.permissions import IsStaffMember
 from apps.i18n import get_language
 from apps.scoring.constants import INDICATOR_CHOICES, INDICATOR_SHORT_LABELS
 from apps.scoring.models import FieldRecommendation, IndicatorScore, OverallScore
@@ -27,7 +27,7 @@ class TeacherStudentListView(APIView):
     GET /api/admin/student-filter-options/.
     """
 
-    permission_classes = [IsAdmin]
+    permission_classes = [IsStaffMember]
 
     def get(self, request):
         lang = get_language(request)
@@ -75,7 +75,7 @@ class TeacherStudentDetailView(APIView):
     reviewer can tell "not scored" apart from a genuine low score).
     """
 
-    permission_classes = [IsAdmin]
+    permission_classes = [IsStaffMember]
 
     def get(self, request, student_id):
         lang = get_language(request)
@@ -109,7 +109,7 @@ class TeacherStudentDetailView(APIView):
 class SubmitReviewView(APIView):
     """POST /api/teacher/students/{id}/review/ {rubric_scores, comment} — mirrors `submitReview`."""
 
-    permission_classes = [IsAdmin]
+    permission_classes = [IsStaffMember]
 
     def post(self, request, student_id):
         student = get_object_or_404(User, id=student_id, role=User.Role.STUDENT)

@@ -76,7 +76,7 @@ def _resolve_assignee(raw):
     "any admin" queue. Returns (admin_or_None, ok)."""
     if raw in (None, '', 0, '0'):
         return None, True
-    admin = User.objects.filter(id=raw, role=User.Role.ADMIN).first()
+    admin = User.objects.filter(id=raw, role__in=(User.Role.ADMIN, User.Role.TEACHER), is_active=True).first()
     return admin, admin is not None
 
 

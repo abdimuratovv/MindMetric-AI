@@ -15,6 +15,7 @@ urlpatterns = [
     path('api/results/', include('apps.scoring.urls')),
     path('api/achievements/', include('apps.scoring.urls_achievements')),
     path('api/teacher/', include('apps.reviews.urls')),
+    path('api/admin/teachers/', include('apps.accounts.urls_teachers')),
     path('api/admin/', include('apps.analytics.urls')),
     path('api/videocalls/', include('apps.videocalls.urls')),
     path('api/support/', include('apps.support.urls')),

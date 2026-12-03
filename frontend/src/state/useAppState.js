@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { SESSION_ENDED_EVENT, getToken } from '../api/client.js';
 import { logout as apiLogout, me } from '../api/auth.js';
 
-const LANDING_BY_ROLE = { student: 'selection', admin: 'admin' };
+const LANDING_BY_ROLE = { student: 'selection', teacher: 'admin', admin: 'admin' };
 
 // A student who hasn't submitted the one-time onboarding survey yet
 // (profile_completed: false, from UserSerializer) is routed to it instead of

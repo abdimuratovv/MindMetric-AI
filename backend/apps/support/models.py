@@ -78,7 +78,7 @@ class SupportThread(models.Model):
 
     def unread_for(self, user) -> int:
         from apps.accounts.models import User
-        return self.admin_unread if user.role == User.Role.ADMIN else self.student_unread
+        return self.admin_unread if user.is_staff_role else self.student_unread
 
 
 class SupportMessage(models.Model):

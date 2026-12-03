@@ -5,9 +5,9 @@ import logoIcon from '../assets/logo-icon.png';
 import PasswordVisibilityToggle from '../components/PasswordVisibilityToggle.jsx';
 import { useLanguage } from '../i18n/LanguageContext.jsx';
 
-// Teacher removed as a role: a teacher could only ever view student results
-// in their own section, nothing else — that's now folded into Admin.
-const ROLES = ['student', 'admin'];
+// Teachers are provisioned by an admin (Teachers screen); they sign in here
+// with the email and password the admin gave them.
+const ROLES = ['student', 'teacher', 'admin'];
 
 /** Shared label+input look for both the login and register forms below. */
 function AuthField({ label, type = 'text', value, onChange, placeholder, focused, onFocus, onBlur, marginBottom = '16px', showLabel, hideLabel }) {

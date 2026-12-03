@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import User
-from apps.accounts.permissions import IsAdmin, IsStudent
+from apps.accounts.permissions import IsStaffMember, IsStudent
 
 from .models import VideoCall
 
@@ -36,12 +36,12 @@ class StartCallView(APIView):
     """POST /api/videocalls/start/ {student_id} — admin starts a call, mirrors
     apps.reviews.views.SubmitReviewView's shape (IsAdmin, get_object_or_404)."""
 
-    permission_classes = [IsAdmin]
+    permission_classes = [IsStaffMember]
 
     def post(self, request):
         student = get_object_or_404(User, id=request.data.get('student_id'), role=User.Role.STUDENT)
         call = VideoCall.objects.create(student=student, initiator=request.user)
-        identity = f'admin-{request.user.id}'
+        identity = f'{request.user.role}-{request.user.id}'
         name = request.user.get_full_name() or request.user.email
         return Response(_serialize_call(call, identity=identity, name=name))
 

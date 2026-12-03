@@ -1,0 +1,105 @@
+from django.test import TestCase, override_settings
+from rest_framework.test import APIClient
+
+from .models import User
+
+
+def _client_for(user):
+    client = APIClient()
+    client.force_authenticate(user)
+    return client
+
+
+class TeacherRoleTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_user(email='admin@example.com', password='x', role=User.Role.ADMIN)
+        self.teacher = User.objects.create_user(email='teacher@example.com', password='x', role=User.Role.TEACHER)
+        self.student = User.objects.create_user(email='student@example.com', password='x', role=User.Role.STUDENT)
+
+    def test_admin_creates_lists_and_deletes_teacher(self):
+        client = _client_for(self.admin)
+        created = client.post('/api/admin/teachers/', {
+            'first_name': 'Ali', 'last_name': 'Karimov', 'email': 'Ali@Uni.uz', 'password': 'secret1',
+        }, format='json')
+        self.assertEqual(created.status_code, 201)
+        teacher = User.objects.get(email='ali@uni.uz')
+        self.assertEqual(teacher.role, User.Role.TEACHER)
+        self.assertTrue(teacher.check_password('secret1'))
+
+        listed = client.get('/api/admin/teachers/').json()
+        self.assertEqual({t['email'] for t in listed}, {'teacher@example.com', 'ali@uni.uz'})
+
+        self.assertEqual(client.delete(f'/api/admin/teachers/{teacher.id}/').status_code, 204)
+        self.assertFalse(User.objects.filter(id=teacher.id).exists())
+
+    def test_create_teacher_validation(self):
+        client = _client_for(self.admin)
+        bad = [
+            {'first_name': '', 'last_name': 'K', 'email': 'a@b.uz', 'password': 'secret1'},
+            {'first_name': 'A', 'last_name': 'K', 'email': 'not-an-email', 'password': 'secret1'},
+            {'first_name': 'A', 'last_name': 'K', 'email': 'teacher@example.com', 'password': 'secret1'},
+            {'first_name': 'A', 'last_name': 'K', 'email': 'new@b.uz', 'password': '123'},
+        ]
+        for payload in bad:
+            self.assertEqual(client.post('/api/admin/teachers/', payload, format='json').status_code, 400, payload)
+
+    def test_only_admin_manages_teachers(self):
+        for user in (self.teacher, self.student):
+            client = _client_for(user)
+            self.assertEqual(client.get('/api/admin/teachers/').status_code, 403)
+            self.assertEqual(client.delete(f'/api/admin/teachers/{self.teacher.id}/').status_code, 403)
+
+    def test_admin_cannot_delete_non_teacher_through_teacher_endpoint(self):
+        client = _client_for(self.admin)
+        self.assertEqual(client.delete(f'/api/admin/teachers/{self.student.id}/').status_code, 404)
+
+    def test_teacher_reaches_staff_screens_but_not_admin_only_ones(self):
+        teacher = _client_for(self.teacher)
+        for url in ('/api/admin/kpis/', '/api/admin/students/', f'/api/admin/students/{self.student.id}/',
+                    '/api/teacher/students/', '/api/admin/settings/', '/api/support/threads/', '/api/support/unread/'):
+            self.assertEqual(teacher.get(url).status_code, 200, url)
+        self.assertEqual(teacher.get('/api/admin/question-bank/').status_code, 403)
+        self.assertEqual(teacher.patch('/api/admin/settings/', {'name': 'X'}, format='json').status_code, 403)
+
+    def test_student_is_kept_out_of_staff_screens(self):
+        student = _client_for(self.student)
+        for url in ('/api/admin/kpis/', '/api/admin/students/', '/api/teacher/students/', '/api/admin/settings/'):
+            self.assertEqual(student.get(url).status_code, 403, url)
+
+    def test_teacher_logs_in_with_password(self):
+        response = APIClient().post('/api/auth/login/', {
+            'email': 'teacher@example.com', 'password': 'x', 'role': 'teacher',
+        }, format='json')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['user']['role'], 'teacher')
+
+    def test_teacher_cannot_use_admin_tab(self):
+        response = APIClient().post('/api/auth/login/', {
+            'email': 'teacher@example.com', 'password': 'x', 'role': 'admin',
+        }, format='json')
+        self.assertEqual(response.status_code, 401)
+
+    def test_student_thread_reply_by_teacher_counts_as_staff_answer(self):
+        student = _client_for(self.student)
+        thread = student.post('/api/support/threads/', {
+            'category': 'bug', 'subject': 'Help', 'body': 'Screen is blank',
+        }, format='json')
+        self.assertEqual(thread.status_code, 201, thread.content)
+        thread_id = thread.json()['id']
+        reply = _client_for(self.teacher).post(f'/api/support/threads/{thread_id}/messages/', {'body': 'Fixed'}, format='json')
+        self.assertIn(reply.status_code, (200, 201), reply.content)
+        self.assertEqual(student.get('/api/support/unread/').json()['messages'], 1)
+
+
+@override_settings(PASSWORDLESS_LOGIN=True)
+class PasswordlessLoginTests(TestCase):
+    def test_each_role_signs_in_with_empty_fields(self):
+        for role in ('student', 'teacher', 'admin'):
+            response = APIClient().post('/api/auth/login/', {'email': '', 'password': '', 'role': role}, format='json')
+            self.assertEqual(response.status_code, 200, role)
+            self.assertEqual(response.json()['user']['role'], role)
+
+    @override_settings(PASSWORDLESS_LOGIN=False)
+    def test_disabled_flag_requires_credentials(self):
+        response = APIClient().post('/api/auth/login/', {'email': '', 'password': '', 'role': 'teacher'}, format='json')
+        self.assertEqual(response.status_code, 400)

@@ -22,7 +22,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.accounts.models import User
-from apps.accounts.permissions import IsAdmin, IsStudent
+from apps.accounts.permissions import IsStaffMember, IsStudent
 from apps.i18n import get_language
 
 from .labels import category_options, status_options
@@ -51,14 +51,14 @@ class _StudentThrottle(ScopedRateThrottle):
 
     def allow_request(self, request, view):
         user = request.user
-        if user.is_authenticated and user.role == User.Role.ADMIN:
+        if user.is_authenticated and user.is_staff_role:
             return True
         return super().allow_request(request, view)
 
 
 def _thread_for(user, thread_id) -> SupportThread:
     qs = SupportThread.objects.select_related('student', 'assignee')
-    if user.role == User.Role.ADMIN:
+    if user.is_staff_role:
         return get_object_or_404(qs, id=thread_id)
     return get_object_or_404(qs, id=thread_id, student=user)
 
@@ -72,7 +72,7 @@ def _append_message(thread: SupportThread, author, body: str, attachments=()) ->
             message=message, data=data, content_type=content_type, byte_size=len(data),
         )
     thread.last_message_at = message.created_at
-    if author.role == User.Role.ADMIN:
+    if author.is_staff_role:
         thread.status = SupportThread.Status.ANSWERED
         thread.student_unread += 1
         thread.admin_unread = 0
@@ -91,7 +91,7 @@ def _append_message(thread: SupportThread, author, body: str, attachments=()) ->
 
 
 def _mark_read(thread: SupportThread, viewer) -> None:
-    field = 'admin_unread' if viewer.role == User.Role.ADMIN else 'student_unread'
+    field = 'admin_unread' if viewer.is_staff_role else 'student_unread'
     if getattr(thread, field):
         setattr(thread, field, 0)
         thread.save(update_fields=[field])
@@ -110,7 +110,7 @@ class SupportOptionsView(APIView):
 
     def get(self, request):
         lang = get_language(request)
-        admins = User.objects.filter(role=User.Role.ADMIN).order_by('first_name', 'last_name', 'email')
+        admins = User.objects.filter(role__in=(User.Role.ADMIN, User.Role.TEACHER), is_active=True).order_by('first_name', 'last_name', 'email')
         return Response({
             'categories': category_options(lang),
             'statuses': status_options(lang),
@@ -151,7 +151,7 @@ class ThreadListCreateView(APIView):
         user = request.user
         threads = SupportThread.objects.select_related('student', 'assignee')
 
-        if user.role == User.Role.ADMIN:
+        if user.is_staff_role:
             assignee = request.query_params.get('assignee', 'all')
             if assignee == 'me':
                 threads = threads.filter(assignee=user)
@@ -223,7 +223,7 @@ class ThreadDetailView(APIView):
     """
 
     def get_permissions(self):
-        return [IsAdmin()] if self.request.method == 'PATCH' else [IsAuthenticated()]
+        return [IsStaffMember()] if self.request.method == 'PATCH' else [IsAuthenticated()]
 
     def get(self, request, thread_id):
         lang = get_language(request)
@@ -247,7 +247,7 @@ class ThreadDetailView(APIView):
             if raw in (None, '', 0, '0'):
                 thread.assignee = None
             else:
-                admin = User.objects.filter(id=raw, role=User.Role.ADMIN).first()
+                admin = User.objects.filter(id=raw, role__in=(User.Role.ADMIN, User.Role.TEACHER)).first()
                 if admin is None:
                     return Response(error('invalid_assignee', lang), status=400)
                 thread.assignee = admin
@@ -343,7 +343,7 @@ class UnreadCountView(APIView):
 
     def get(self, request):
         user = request.user
-        if user.role == User.Role.ADMIN:
+        if user.is_staff_role:
             threads = SupportThread.objects.filter(admin_unread__gt=0)
             total = threads.aggregate(total=Sum('admin_unread'))['total']
         else:

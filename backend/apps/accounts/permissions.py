@@ -22,6 +22,19 @@ class IsAdmin(_HasRole):
     role = User.Role.ADMIN
 
 
+class IsTeacher(_HasRole):
+    role = User.Role.TEACHER
+
+
+class IsStaffMember(BasePermission):
+    """Admin or teacher — the shared staff screens (dashboard, students,
+    expert review, support inbox). Admin-only areas keep IsAdmin."""
+
+    def has_permission(self, request, view):
+        user = request.user
+        return bool(user and user.is_authenticated and user.is_staff_role)
+
+
 class HasCompletedProfile(BasePermission):
     """Gate for the test-start endpoints — denies students who haven't
     submitted the one-time onboarding survey yet (StudentProfile.completed_at
