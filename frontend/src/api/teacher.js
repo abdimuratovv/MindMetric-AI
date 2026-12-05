@@ -10,3 +10,14 @@ export const getTeacherStudentDetail = (studentId) => api.get(`/teacher/students
 /** {{ submitReview }}. */
 export const submitReview = (studentId, rubricScores, comment) =>
   api.post(`/teacher/students/${studentId}/review/`, { rubric_scores: rubricScores, comment });
+
+/** Automatically graded essay answers, with any teacher correction alongside. */
+export const getStudentEssays = (studentId) => api.get(`/teacher/students/${studentId}/essays/`);
+
+/** Replace an essay's automatic rubric scores with the teacher's; scores are recomputed server-side. */
+export const correctEssayScores = (studentId, responseId, rubricScores, comment) =>
+  api.put(`/teacher/students/${studentId}/essays/${responseId}/`, { rubric_scores: rubricScores, comment });
+
+/** Withdraw a correction — the automatic grade applies again. */
+export const resetEssayScores = (studentId, responseId) =>
+  api.delete(`/teacher/students/${studentId}/essays/${responseId}/`);

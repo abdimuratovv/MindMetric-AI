@@ -104,6 +104,7 @@ export const api = {
   post: (path, body) => request('POST', path, body),
   postForm,
   patch: (path, body) => request('PATCH', path, body),
+  put: (path, body) => request('PUT', path, body),
   delete: (path) => request('DELETE', path),
 };
 

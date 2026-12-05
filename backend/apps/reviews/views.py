@@ -6,8 +6,13 @@ from rest_framework.views import APIView
 
 from apps.accounts.models import User
 from apps.accounts.permissions import IsStaffMember
+from apps.assessments.models import CognitiveQuestion, CognitiveResponse
 from apps.i18n import get_language
 from apps.scoring.constants import INDICATOR_CHOICES, INDICATOR_SHORT_LABELS
+from apps.scoring.essay_grader import ESSAY_MAX_TOTAL_POINTS, ESSAY_RUBRIC_CRITERIA
+from apps.scoring.essay_review import (
+    EssayReviewError, apply_teacher_scores, clear_teacher_scores, effective_rubric_scores,
+)
 from apps.scoring.models import FieldRecommendation, IndicatorScore, OverallScore
 from apps.scoring.views import serialize_field_recommendation
 
@@ -121,3 +126,97 @@ class SubmitReviewView(APIView):
         review.submitted_at = timezone.now()
         review.save()
         return Response({'reviewSubmitted': True})
+
+
+def _serialize_essay(response: CognitiveResponse, lang: str) -> dict:
+    attempt = response.attempt
+    reviewer = response.teacher_reviewed_by
+    effective = effective_rubric_scores(response)
+    return {
+        'id': response.id,
+        'prompt': getattr(response.question, f'prompt_{lang}'),
+        'text': response.essay_text,
+        'respondedAt': response.responded_at,
+        # Only the latest run of the test feeds the student's current scores — a
+        # correction on an older run is kept for the record but changes nothing.
+        'isCurrentRun': response.cycle == attempt.attempt_cycle,
+        'autoScores': response.rubric_scores,
+        'teacherScores': response.teacher_rubric_scores,
+        'teacherComment': response.teacher_comment,
+        'reviewedBy': (reviewer.get_full_name() or reviewer.email) if reviewer else None,
+        'reviewedAt': response.teacher_reviewed_at,
+        'autoTotal': sum(response.rubric_scores.values()),
+        'total': sum(effective.values()),
+    }
+
+
+def _essay_payload(student, lang: str) -> dict:
+    responses = (
+        CognitiveResponse.objects
+        .filter(attempt__student=student, question__question_type=CognitiveQuestion.QuestionType.ESSAY)
+        .select_related('attempt', 'question', 'teacher_reviewed_by')
+        .order_by('-cycle', 'responded_at')
+    )
+    indicator_key = 'logic'
+    indicator = IndicatorScore.objects.filter(student=student, indicator_key=indicator_key).first()
+    overall = OverallScore.objects.filter(student=student).first()
+    return {
+        'criteria': [
+            {'key': c['key'], 'label': c[lang], 'maxPoints': c['max_points']} for c in ESSAY_RUBRIC_CRITERIA
+        ],
+        'maxTotal': ESSAY_MAX_TOTAL_POINTS,
+        'indicatorLabel': INDICATOR_SHORT_LABELS[lang][indicator_key],
+        'indicatorScore': indicator.score if indicator else None,
+        'overallScore': overall.score if overall else None,
+        'essays': [_serialize_essay(r, lang) for r in responses],
+    }
+
+
+class TeacherEssayListView(APIView):
+    """
+    GET /api/teacher/students/{id}/essays/
+
+    Every automatically graded essay answer of this student (newest run first), with
+    the automatic rubric scores and any teacher correction side by side.
+    """
+
+    permission_classes = [IsStaffMember]
+
+    def get(self, request, student_id):
+        student = get_object_or_404(User, id=student_id, role=User.Role.STUDENT)
+        return Response(_essay_payload(student, get_language(request)))
+
+
+class TeacherEssayReviewView(APIView):
+    """
+    PUT    /api/teacher/students/{id}/essays/{response_id}/ {rubric_scores, comment}
+           — replace the automatic grade with the teacher's.
+    DELETE /api/teacher/students/{id}/essays/{response_id}/
+           — withdraw the correction; the automatic grade applies again.
+
+    Both recompute the student's scores (see apps.scoring.essay_review) and answer with
+    the same payload as the list view, so the screen can redraw in one round trip.
+    """
+
+    permission_classes = [IsStaffMember]
+
+    def put(self, request, student_id, response_id):
+        student = get_object_or_404(User, id=student_id, role=User.Role.STUDENT)
+        try:
+            apply_teacher_scores(
+                response_id, student, request.user,
+                request.data.get('rubric_scores'), request.data.get('comment', ''),
+            )
+        except CognitiveResponse.DoesNotExist:
+            return Response({'detail': 'Essay answer not found.'}, status=404)
+        except EssayReviewError as exc:
+            return Response({'detail': str(exc)}, status=400)
+        return Response(_essay_payload(student, get_language(request)))
+
+    def delete(self, request, student_id, response_id):
+        student = get_object_or_404(User, id=student_id, role=User.Role.STUDENT)
+        try:
+            clear_teacher_scores(response_id, student)
+        except CognitiveResponse.DoesNotExist:
+            return Response({'detail': 'Essay answer not found.'}, status=404)
+        return Response(_essay_payload(student, get_language(request)))

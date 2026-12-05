@@ -374,9 +374,23 @@ class CognitiveResponse(models.Model):
         default=0.0,
         help_text=(
             '0.0-1.0 fractional correctness this response contributes to the indicator average. '
-            'Single/multi: 1.0 or 0.0 (exact match). Essay: rubric_scores total / 10.'
+            'Single/multi: 1.0 or 0.0 (exact match). Essay: rubric total / 10 — teacher_rubric_scores '
+            'when a teacher has corrected the automatic grade, rubric_scores otherwise.'
         ),
     )
+    # Teacher correction of an essay's automatic grade (apps.scoring.essay_review). The
+    # automatic `rubric_scores` above is never overwritten, so a reviewer (and anyone
+    # auditing the grader later) can always see what the machine gave next to what the
+    # teacher decided. Null = no correction, the automatic grade stands.
+    teacher_rubric_scores = models.JSONField(
+        null=True, blank=True,
+        help_text='Same keys as rubric_scores. Null until a teacher corrects the automatic grade.',
+    )
+    teacher_comment = models.TextField(blank=True, default='')
+    teacher_reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='+',
+    )
+    teacher_reviewed_at = models.DateTimeField(null=True, blank=True)
     response_time_ms = models.PositiveIntegerField(
         null=True, blank=True,
         help_text=(

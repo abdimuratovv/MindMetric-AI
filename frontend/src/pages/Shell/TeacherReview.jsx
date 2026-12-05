@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { getStudentFilterOptions } from '../../api/admin.js';
 import { getTeacherStudentDetail, getTeacherStudents, submitReview as apiSubmitReview } from '../../api/teacher.js';
 import { startCall } from '../../api/videocalls.js';
+import EssayReviewPanel from '../../components/EssayReviewPanel.jsx';
 import StudentFilters from '../../components/StudentFilters.jsx';
 import { useLanguage } from '../../i18n/LanguageContext.jsx';
 
@@ -192,6 +193,14 @@ export default function TeacherReview({ enterCall }) {
                   </span>
                 ))}
               </div>
+
+              <EssayReviewPanel
+                studentId={selectedStudent.id}
+                onScoresChanged={() => {
+                  getTeacherStudentDetail(selectedStudent.id).then(setSelectedStudent);
+                  getTeacherStudents(teacherSearch, filters).then(setTeacherStudents);
+                }}
+              />
 
               <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#161F24', margin: '0 0 12px' }}>{t('teacherReview.pedagogicalRubric')}</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '20px' }}>
