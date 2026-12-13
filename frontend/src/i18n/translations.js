@@ -71,6 +71,7 @@ export const translations = {
     nav: {
       assessments: 'Тесты и задания',
       development: 'Развитие навыков',
+      curriculum: 'Учебные программы',
       developmentPlan: 'Мой план развития',
       myResults: 'Мои результаты',
       achievements: 'Достижения',
@@ -559,6 +560,7 @@ export const translations = {
     nav: {
       assessments: 'Testlar va topshiriqlar',
       development: 'Ko‘nikmalarni rivojlantirish',
+      curriculum: 'O‘quv dasturlari',
       developmentPlan: 'Shaxsiy rivojlanish rejam',
       myResults: 'Mening natijalarim',
       achievements: 'Yutuqlarim',

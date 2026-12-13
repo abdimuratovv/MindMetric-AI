@@ -20,4 +20,5 @@ urlpatterns = [
     path('api/videocalls/', include('apps.videocalls.urls')),
     path('api/support/', include('apps.support.urls')),
     path('api/development/', include('apps.development.urls')),
+    path('api/curriculum/', include('apps.curriculum.urls')),
 ]

@@ -15,3 +15,6 @@ frontend/dist/
 
 # Netlify CLI link state (site id), recreated by `netlify link`
 .netlify/
+
+# University documents: personal names and signatures, stored in the database only
+curriculum_files/

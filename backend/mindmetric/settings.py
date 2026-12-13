@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     'apps.videocalls',
     'apps.support',
     'apps.development',
+    'apps.curriculum',
 ]
 
 # Pilot access is explicit; content imports remain draft until an admin publishes.

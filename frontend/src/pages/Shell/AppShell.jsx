@@ -14,6 +14,7 @@ import Students from './Students.jsx';
 import QuestionBank from './QuestionBank.jsx';
 import Results from './Results.jsx';
 import DevelopmentPage from '../Development/DevelopmentPage.jsx';
+import CurriculumPage from '../Curriculum/CurriculumPage.jsx';
 import { getDevelopmentCapabilities } from '../../api/development.js';
 import StudentSelection from './StudentSelection.jsx';
 import SupportInbox from './SupportInbox.jsx';
@@ -40,23 +41,27 @@ const OVERVIEW_NAV = { key: 'admin', labelKey: 'overview', iconPath: 'M12 3l7 3v
 const STUDENTS_NAV = { key: 'adminStudents', labelKey: 'students', iconPath: 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75' };
 const REVIEW_NAV = { key: 'teacherReview', labelKey: 'reviewQueue', iconPath: 'M17 21v-2a4 4 0 00-3-3.87M9 11a4 4 0 100-8 4 4 0 000 8zM3 21v-2a4 4 0 013-3.87M16 3.13a4 4 0 010 7.75' };
 const SUPPORT_INBOX_NAV = { key: 'supportInbox', labelKey: 'supportInbox', iconPath: 'M21 11.5a8.4 8.4 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.4 8.4 0 01-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.4 8.4 0 013.8-.9h.5a8.5 8.5 0 018 8v.5z' };
+// Approved university syllabi and their lectures — open to every signed-in role.
+const CURRICULUM_NAV = { key: 'curriculum', labelKey: 'curriculum', iconPath: 'M2 4h7a3 3 0 013 3v13a2 2 0 00-2-2H2zM22 4h-7a3 3 0 00-3 3v13a2 2 0 012-2h8z' };
 const ADMIN_ONLY_SCREENS = ['questionBank', 'adminSettings', 'teachers'];
 
 const NAV_CONFIGS = {
   student: [
     { key: 'development', labelKey: 'development', iconPath: 'M12 3v18M3 12h18M5 6l4 3M15 15l4 3M5 18l4-3M15 9l4-3' },
+    CURRICULUM_NAV,
     { key: 'selection', labelKey: 'assessments', iconPath: 'M3 3h8v8H3zM13 3h8v5h-8zM13 12h8v9h-8zM3 15h8v6H3z' },
     { key: 'results', labelKey: 'myResults', iconPath: 'M9 5h6a2 2 0 012 2v12a2 2 0 01-2 2H9a2 2 0 01-2-2V7a2 2 0 012-2zM9 3h6v4H9zM8 12l2 2 4-4' },
     { key: 'achievements', labelKey: 'achievements', iconPath: 'M12 2l2.4 5.8L20 9l-4.5 4 1.3 6-4.8-3-4.8 3 1.3-6L4 9l5.6-1.2z' },
     { key: 'support', labelKey: 'support', iconPath: 'M21 11.5a8.4 8.4 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.4 8.4 0 01-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.4 8.4 0 013.8-.9h.5a8.5 8.5 0 018 8v.5z' },
     PROFILE_NAV,
   ],
-  teacher: [OVERVIEW_NAV, STUDENTS_NAV, REVIEW_NAV, SUPPORT_INBOX_NAV, PROFILE_NAV],
+  teacher: [OVERVIEW_NAV, STUDENTS_NAV, REVIEW_NAV, CURRICULUM_NAV, SUPPORT_INBOX_NAV, PROFILE_NAV],
   admin: [
     OVERVIEW_NAV,
     STUDENTS_NAV,
     { key: 'teachers', labelKey: 'teachers', iconPath: 'M12 3L2 8l10 5 10-5-10-5zM6 10.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5M22 8v6' },
     REVIEW_NAV,
+    CURRICULUM_NAV,
     SUPPORT_INBOX_NAV,
     { key: 'questionBank', labelKey: 'questionBank', iconPath: 'M9 4h6a1 1 0 011 1v1h1a2 2 0 012 2v11a2 2 0 01-2 2H7a2 2 0 01-2-2V8a2 2 0 012-2h1V5a1 1 0 011-1zM8 12h8M8 16h5' },
     { key: 'adminSettings', labelKey: 'settings', iconPath: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z' },
@@ -250,6 +255,7 @@ export default function AppShell({ screen, goTo, openStudent, selectedStudentId,
         {screen === 'selection' && <StudentSelection user={user} goTo={goTo} />}
         {screen === 'results' && <Results user={user} goTo={goTo} developmentAvailable={developmentAvailable} />}
         {screen === 'development' && role === 'student' && <DevelopmentPage user={user} goTo={goTo} />}
+        {screen === 'curriculum' && <CurriculumPage user={user} goTo={goTo} />}
         {screen === 'achievements' && <Achievements />}
         {screen === 'support' && <SupportStudent />}
         {screen === 'supportInbox' && <SupportInbox user={user} onOpenStudent={openStudent} view={supportView} setView={setSupportView} />}

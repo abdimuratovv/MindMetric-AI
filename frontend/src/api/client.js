@@ -81,16 +81,16 @@ async function request(method, path, body) {
 }
 
 /**
- * Multipart POST — for the support screenshots, which can't ride in a JSON
- * body. Content-Type is deliberately left unset so the browser adds the
+ * Multipart request — for uploads (support screenshots, curriculum PDFs),
+ * which can't ride in a JSON body. Content-Type is deliberately left unset so the browser adds the
  * multipart boundary itself.
  */
-async function postForm(path, formData) {
+async function sendForm(method, path, formData) {
   const headers = { 'X-Language': getStoredLanguage() };
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  const res = await fetch(`/api${path}`, { method: 'POST', headers, body: formData });
+  const res = await fetch(`/api${path}`, { method, headers, body: formData });
   const data = await res.json().catch(() => null);
   if (!res.ok) {
     if (res.status === 401) handleUnauthorized(token);
@@ -102,17 +102,18 @@ async function postForm(path, formData) {
 export const api = {
   get: (path) => request('GET', path),
   post: (path, body) => request('POST', path, body),
-  postForm,
+  postForm: (path, formData) => sendForm('POST', path, formData),
+  putForm: (path, formData) => sendForm('PUT', path, formData),
   patch: (path, body) => request('PATCH', path, body),
   put: (path, body) => request('PUT', path, body),
   delete: (path) => request('DELETE', path),
 };
 
 /**
- * Authenticated image fetch as an object URL. A plain <img src="/api/…"> can't
+ * Authenticated file fetch as an object URL. A plain <img src="/api/…"> can't
  * carry the JWT, and support attachments are permission-checked per request
  * (apps.support.views.AttachmentView), so the bytes are fetched here instead.
- * Callers must URL.revokeObjectURL() when the image unmounts.
+ * Callers must URL.revokeObjectURL() once the file is no longer shown.
  */
 export async function fetchBlobUrl(path) {
   const headers = {};
