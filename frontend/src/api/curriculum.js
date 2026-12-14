@@ -1,11 +1,19 @@
 import { api, downloadFile, fetchBlobUrl } from './client.js';
 
-/** Approved syllabi with their lecture topics, uploaded files and matching modules. */
+/** Staff only: {subjects, modules} — syllabi with lectures, files and independent-work topics, plus the open modules. */
 export const getCurriculum = () => api.get('/curriculum/');
 
 const filePath = (key) => `/curriculum/files/${key}/`;
 
-/** Admin only: create or replace the PDF behind a catalogue key. */
+/** Teacher only: a topic is {subject, semester, title_uz, title_ru, hours, module_key}. */
+export const createTopic = (topic) => api.post('/curriculum/topics/', topic);
+export const updateTopic = (id, changes) => api.patch(`/curriculum/topics/${id}/`, changes);
+export const deleteTopic = (id) => api.delete(`/curriculum/topics/${id}/`);
+
+/** Student only: the topics, each with its open module or the cluster it belongs to. */
+export const getIndependentTopics = () => api.get('/curriculum/independent/');
+
+/** Teacher only: create or replace the PDF behind a catalogue key. */
 export function uploadCurriculumFile(key, file) {
   const form = new FormData();
   form.append('file', file, file.name);

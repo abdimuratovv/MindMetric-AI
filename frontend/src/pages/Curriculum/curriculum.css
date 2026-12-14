@@ -1,6 +1,6 @@
 .mm-cur { max-width: 1120px; margin: 0 auto; color: #161f24; font-family: Manrope, sans-serif; padding-bottom: 36px; }
 .mm-cur * { box-sizing: border-box; }
-.mm-cur :focus-visible, .mm-cur label:focus-within { outline: 3px solid #3e7ea6; outline-offset: 3px; }
+.mm-cur :focus-visible, .mm-cur label.cur-button:focus-within { outline: 3px solid #3e7ea6; outline-offset: 3px; }
 .cur-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 26px; }
 .cur-heading h1 { font-family: Montserrat, sans-serif; font-size: clamp(25px, 3vw, 36px); line-height: 1.2; letter-spacing: -.035em; margin: 7px 0 12px; }
 .cur-heading p { color: #556269; line-height: 1.7; margin: 0; max-width: 680px; }
@@ -39,8 +39,6 @@ label.cur-button { position: relative; }
 .cur-methods { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 12px; }
 .cur-methods li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 14px; }
 .cur-module { display: inline-block; border: 0; border-radius: 8px; padding: 5px 10px; background: #e4eff5; color: #1f4a66; font: 600 12.5px/1.5 Manrope, sans-serif; text-align: left; }
-button.cur-module { cursor: pointer; }
-button.cur-module:hover { background: #cfe2ec; }
 
 .cur-semester summary { cursor: pointer; display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 16px; }
 .cur-semester summary::before { content: '▸'; color: #556269; }
@@ -56,7 +54,23 @@ button.cur-module:hover { background: #cfe2ec; }
 .cur-hours { font-size: 13px; color: #556269; padding-top: 2px; }
 .cur-file { text-align: right; }
 .cur-missing { font-size: 12.5px; line-height: 1.5; color: #66737a; }
+.cur-topics { margin-top: 18px; border-top: 1px solid #dce5e9; padding-top: 16px; }
+.cur-topics ol { margin-bottom: 14px; }
+.cur-topics .cur-file { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 4px 16px; }
+.cur-topics .cur-module { display: table; }
+.cur-semester li.is-editing { display: block; }
+.cur-link.is-danger { color: #9a4534; }
+.mm-cur button:disabled { opacity: .55; cursor: default; }
+.cur-form { display: grid; grid-template-columns: 110px 110px minmax(0, 1fr); gap: 14px; padding: 18px; border-radius: 14px; background: #edf4f7; }
+.cur-form .is-wide { grid-column: 1 / -1; }
+.cur-form label { font-size: 12.5px; font-weight: 600; color: #556269; }
+.cur-form input, .cur-form select { display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border: 1px solid #9bb0bf; border-radius: 10px; background: white; color: #161f24; font: 500 14px/1.5 Manrope, sans-serif; }
+.cur-form .cur-message { margin: 0; }
+.cur-form-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 @media (max-width: 760px) {
+  .cur-form { grid-template-columns: 1fr 1fr; }
+  .cur-form label:nth-of-type(5) { grid-column: 1 / -1; }
+  .cur-topics .cur-file { justify-content: flex-start; }
   .cur-heading { flex-direction: column; }
   .cur-semester li { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px 10px; }
   .cur-file { grid-column: 2 / -1; text-align: left; }

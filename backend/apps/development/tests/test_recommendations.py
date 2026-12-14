@@ -14,7 +14,8 @@ from rest_framework.test import APIClient
 from apps.accounts.models import StudentProfile
 from apps.assessments.content import MCQ_QUESTIONS
 from apps.assessments.models import AssessmentAttempt, CognitiveQuestion, CognitiveResponse
-from apps.development.content_loader import bundled_contents, import_bundle, publish_module
+from apps.development.content_loader import import_bundle, publish_module
+from apps.development.tests.legacy import bundled_contents
 from apps.development.models import DevelopmentAnswer, DevelopmentEnrollment, DevelopmentModule, DevelopmentSession
 from apps.development.progress import snapshot_question
 from apps.development.recommendations import learning_focus

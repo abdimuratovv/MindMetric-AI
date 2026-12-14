@@ -1,4 +1,6 @@
-export default function ClusterCatalogue({ modules, clusters, selectedCluster, onSelect, c, busy, onOpen }) {
+import IndependentTopics from './IndependentTopics.jsx';
+
+export default function ClusterCatalogue({ modules, topics, clusters, selectedCluster, onSelect, c, busy, onOpen }) {
   // Older servers expose only the academic catalogue.
   const choices = clusters?.length ? clusters : [{ id: 1, title: c.academicCluster, module_count: modules.length }];
   const active = choices.find((cluster) => cluster.id === selectedCluster) || choices[0];
@@ -33,6 +35,8 @@ export default function ClusterCatalogue({ modules, clusters, selectedCluster, o
         <p className="dev-note">{module.recommendation?.reason}</p>
         <button className="dev-button" disabled={busy} onClick={() => onOpen(module)}>{module.enrollment_id ? c.resume : c.start} →</button>
       </article>)}</div>
+      <IndependentTopics key={active.id} topics={topics.filter((topic) => !topic.module_key && topic.cluster === active.id)}
+        note={c.independentClusterNote} c={c} />
     </div>
   </section>;
 }

@@ -12,7 +12,9 @@ from django.test import SimpleTestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient
 from apps.accounts.models import StudentProfile
-from apps.development.content_loader import bundled_contents, import_bundle, publish_module
+from apps.development.content_loader import import_bundle, publish_module
+from apps.development.content_loader import bundled_contents as current_contents
+from apps.development.tests.legacy import bundled_contents
 from apps.development.models import DevelopmentModule, DevelopmentSession
 from apps.development.progress import enroll, start_session
 from apps.development.translations import bundled_translation, validate_translation
@@ -66,13 +68,13 @@ class ClusterThreeRelease(ContentDatabaseCase):
     def test_combined_release_is_idempotent_and_preserves_pinned_cluster2(self):
         call_command('activate_development_cluster2', stdout=StringIO())
         user = get_user_model().objects.create_user('pinned3@university.edu')
-        row = enroll(user, 'conditions-comparisons')
+        row = enroll(user, 'cpp-foundations-control')
         session = start_session(user, row.pk, 'precheck')
         pinned = deepcopy(session.question_snapshot)
         old = list(DevelopmentModule.objects.values_list('pk', 'content_hash', 'content_snapshot'))
         for _ in range(2):
             call_command('activate_development_cluster3', stdout=StringIO())
-        self.assertEqual(DevelopmentModule.objects.count(), 16)
+        self.assertEqual(DevelopmentModule.objects.count(), 11)
         self.assertEqual(old, list(DevelopmentModule.objects.filter(cluster__in=[1, 2]).values_list('pk', 'content_hash', 'content_snapshot')))
         session.refresh_from_db(); self.assertEqual(pinned, session.question_snapshot)
         self.assertFalse(IndicatorScore.objects.exists())
@@ -91,7 +93,7 @@ class ClusterThreeRelease(ContentDatabaseCase):
 
     @patch.dict(os.environ, {'RENDER': ''})
     def test_missing_topic_and_missing_locale_fail_before_writes(self):
-        with patch('apps.development.management.commands.activate_development_cluster3.bundled_contents', return_value=bundled_contents(None)[:-1]):
+        with patch('apps.development.management.commands.activate_development_cluster3.bundled_contents', return_value=current_contents(None)[:-1]):
             with self.assertRaises(CommandError):
                 call_command('activate_development_cluster3', stdout=StringIO())
         with patch('apps.development.translations.bundled_translation', return_value=None):

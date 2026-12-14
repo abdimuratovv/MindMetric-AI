@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { getCurriculum, openCurriculumFile, uploadCurriculumFile } from '../../api/curriculum.js';
 import LanguageSwitcher from '../../components/LanguageSwitcher.jsx';
 import { useLanguage } from '../../i18n/LanguageContext.jsx';
+import TopicEditor from './TopicEditor.jsx';
 import { curriculumCopy } from './copy.js';
 import './curriculum.css';
 
@@ -14,22 +15,23 @@ const fileKeys = (subjects) => new Set(subjects.flatMap((subject) => [
 ]));
 
 /**
- * The university's approved syllabi: official documents,
- * lecture topics with their PDFs, and the platform modules that really teach
- * the same topic. Every signed-in role reads it; admins also upload the PDFs.
+ * The university's approved syllabi, for staff only: official documents,
+ * independent-work topics (what students see under the modules), and lecture
+ * topics with their PDFs. Teachers maintain it; admins only read it.
  */
-export default function CurriculumPage({ user, goTo }) {
+export default function CurriculumPage({ user }) {
   const { language } = useLanguage();
   const c = curriculumCopy[language];
-  const isAdmin = user.role === 'admin';
+  const canEdit = user.role === 'teacher';
   const [subjects, setSubjects] = useState(null);
+  const [modules, setModules] = useState([]);
   const [selected, setSelected] = useState(null);
   const [loadError, setLoadError] = useState(false);
   const [message, setMessage] = useState(null); // {text, error}
   const [progress, setProgress] = useState(null); // {done, all} while uploading
 
   const load = useCallback(() => getCurriculum()
-    .then((data) => { setSubjects(data); setLoadError(false); })
+    .then((data) => { setSubjects(data.subjects); setModules(data.modules); setLoadError(false); })
     .catch(() => setLoadError(true)), []);
   useEffect(() => { load(); }, [load, language]);
 
@@ -68,12 +70,6 @@ export default function CurriculumPage({ user, goTo }) {
       files.filter((file) => !known.has(keyOf(file))).map((file) => file.name));
   };
 
-  // Students can follow the link; staff have no development screen, so it is a plain label for them.
-  const openModule = user.role !== 'student' ? null : (module) => {
-    sessionStorage.setItem(`mindmetric-development:${user.id}:cluster`, String(module.cluster));
-    goTo('development');
-  };
-
   const subject = subjects && (subjects.find((item) => item.key === selected) || subjects[0]);
 
   return (
@@ -96,7 +92,7 @@ export default function CurriculumPage({ user, goTo }) {
 
       {subject && (
         <>
-          {isAdmin && (
+          {canEdit && (
             <div className="cur-upload">
               <FileButton className="cur-button" multiple disabled={Boolean(progress)} onFiles={uploadMany}>{c.uploadAll}</FileButton>
               <small>{c.uploadHint}</small>
@@ -142,22 +138,24 @@ export default function CurriculumPage({ user, goTo }) {
             {subject.translated && <p className="cur-note">{c.translated}</p>}
           </section>
 
+          <TopicEditor key={subject.key} subject={subject} modules={modules} language={language} c={c} canEdit={canEdit} onChanged={load} />
+
           {subject.methods.length > 0 && (
             <section className="cur-panel">
               <h3>{c.methods}</h3>
               <p className="cur-note">{c.methodsNote}</p>
               <ul className="cur-methods">
                 {subject.methods.map((method) => (
-                  <li key={method.module.key}><span>{method.title}</span><ModuleLink c={c} module={method.module} onOpen={openModule} /></li>
+                  <li key={method.module.key}><span>{method.title}</span><ModuleLabel c={c} module={method.module} /></li>
                 ))}
               </ul>
             </section>
           )}
 
           {subject.semesters.map((semester) => (
-            <details key={`${subject.key}-${semester.number}`} className="cur-panel cur-semester" open={semester.number === 1}>
+            <details key={`${subject.key}-${semester.number}`} className="cur-panel cur-semester">
               <summary>
-                <h3>{c.semester(semester.number)}</h3>
+                <h3>{c.lectures}: {c.semester(semester.number)}</h3>
                 <span>{c.coverage(readyCount(semester.lectures), semester.lectures.length)}</span>
               </summary>
               <ol>
@@ -167,15 +165,15 @@ export default function CurriculumPage({ user, goTo }) {
                     <div className="cur-topic">
                       <strong>{lecture.title}</strong>
                       {lecture.details && <p>{lecture.details}</p>}
-                      {lecture.modules.map((module) => <ModuleLink key={module.key} c={c} module={module} onOpen={openModule} />)}
+                      {lecture.modules.map((module) => <ModuleLabel key={module.key} c={c} module={module} />)}
                     </div>
                     <span className="cur-hours">{c.hours(lecture.hours)}</span>
                     <div className="cur-file">
                       {lecture.file.size && (
                         <button type="button" className="cur-button is-secondary" aria-label={c.openLabel(lecture.title)} onClick={() => open(lecture.file.key)}>{c.open} (PDF)</button>
                       )}
-                      {!lecture.file.size && !isAdmin && <span className="cur-missing">{c.missing}</span>}
-                      {!lecture.file.size && isAdmin && (
+                      {!lecture.file.size && !canEdit && <span className="cur-missing">{c.missing}</span>}
+                      {!lecture.file.size && canEdit && (
                         <FileButton className="cur-button is-secondary" disabled={Boolean(progress)} label={c.uploadLabel(lecture.title)}
                           onFiles={(files) => upload([[lecture.file.key, files[0]]])}>{c.upload}</FileButton>
                       )}
@@ -191,10 +189,8 @@ export default function CurriculumPage({ user, goTo }) {
   );
 }
 
-function ModuleLink({ c, module, onOpen }) {
-  const text = `${c.module}: ${module.title}${module.partial ? ` (${c.partial})` : ''}`;
-  if (!onOpen) return <span className="cur-module">{text}</span>;
-  return <button type="button" className="cur-module" onClick={() => onOpen(module)}>{text} →</button>;
+function ModuleLabel({ c, module }) {
+  return <span className="cur-module">{c.module}: {module.title}{module.partial && ` (${c.partial})`}</span>;
 }
 
 /** A file picker that looks like a button and stays reachable from the keyboard. */

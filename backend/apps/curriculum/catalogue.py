@@ -159,9 +159,15 @@ _HISOB_2 = [
      'Циркуляция векторного поля. Теорема Стокса', 'Потенциальное и соленоидальное векторное поле.'),
 ]
 
+def _taught(module_key, lectures):
+    """Lectures fully covered by one module: {lecture number: [(key, partial)]}."""
+    return {number: [(module_key, False)] for number in lectures}
+
+
 SUBJECTS = [
     {
         'key': 'dasturlash',
+        'cluster': 2,  # where students find its topics that have no module yet
         'code': 'DAS1110',
         'year': '2026–2027',
         'credits': '6 + 4',
@@ -175,11 +181,9 @@ SUBJECTS = [
         'documents': [('dasturlash-dasturi-uz', 'uz')],
         'semesters': [
             {'number': 1, 'lectures': _DASTURLASH_1, 'modules': {
-                1: [('algorithmization-flowcharts', True)],
-                2: [('algorithmization-flowcharts', True)],
-                3: [('conditions-comparisons', False)],
-                4: [('loops-recursion', False)],
-                8: [('loops-recursion', True)],
+                **_taught('cpp-foundations-control', range(1, 6)),
+                **_taught('cpp-arrays-functions-memory', range(6, 11)),
+                **_taught('cpp-strings-files-oop', range(11, 16)),
             }},
             {'number': 2, 'lectures': _DASTURLASH_2, 'modules': {}},
         ],
@@ -192,6 +196,7 @@ SUBJECTS = [
     },
     {
         'key': 'hisob',
+        'cluster': 1,
         'code': 'HIS1112',
         'year': '2026–2027',
         'credits': '12',
@@ -205,8 +210,12 @@ SUBJECTS = [
         'documents': [('hisob-dasturi-uz', 'uz'), ('hisob-dasturi-ru', 'ru')],
         'semesters': [
             {'number': 1, 'lectures': _HISOB_1, 'modules': {
-                1: [('functions-sequences-combinatorics', True)],
-                2: [('functions-sequences-combinatorics', True)],
+                **_taught('calc-limits-continuity', range(1, 6)),
+                **_taught('calc-derivatives', range(6, 11)),
+                # Lecture 14 (irrational functions) has no material yet.
+                **_taught('calc-integrals', (11, 12, 13, 15)),
+                16: [('calc-integrals', True)],
+                **_taught('calc-improper-series', range(17, 22)),
             }},
             {'number': 2, 'lectures': _HISOB_2, 'modules': {}},
         ],
@@ -226,3 +235,5 @@ FILE_KEYS = frozenset(
     for subject in SUBJECTS for semester in subject['semesters']
     for number in range(1, len(semester['lectures']) + 1)
 )
+
+SUBJECTS_BY_KEY = {subject['key']: subject for subject in SUBJECTS}

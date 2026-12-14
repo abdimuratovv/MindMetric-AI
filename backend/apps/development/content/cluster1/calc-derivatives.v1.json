@@ -1,0 +1,717 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "lecture-06",
+      "filename": "hisob-1-06.pdf",
+      "sha256": "c7aa52350cda965cb7deb6d38d30370ea3615c4f2c86d3f028ca49cca803d1ed"
+    },
+    {
+      "id": "lecture-07",
+      "filename": "hisob-1-07.pdf",
+      "sha256": "32f563cac7b59d629352a7c1720bb7123a725f3563f55d6924d463ff1bbb4780"
+    },
+    {
+      "id": "lecture-08",
+      "filename": "hisob-1-08.pdf",
+      "sha256": "0d016a1458ec1dc489f6a9d2e8a2fc6c4ef501580f8d44947d13c7b71c93df1d"
+    },
+    {
+      "id": "lecture-09",
+      "filename": "hisob-1-09.pdf",
+      "sha256": "97a181ac75ee2282995162535f874e98b3a99558bd151251f7a6662fa44976cc"
+    },
+    {
+      "id": "lecture-10",
+      "filename": "hisob-1-10.pdf",
+      "sha256": "bbf60b451d1a36258b9a8e7cbafb42cc10c28028d8bdd311c7a75f1dfdf9670a"
+    }
+  ],
+  "module": {
+    "key": "calc-derivatives",
+    "version": 1,
+    "order": 2,
+    "title_uz": "Hisob 1: hosila va uning tatbiqlari",
+    "title_ru": "Вычисление 1: производная и её применения",
+    "content_language": "uz",
+    "indicator_keys": [
+      "math"
+    ],
+    "status": "draft",
+    "review_status": "internally_checked",
+    "diagnostic_coverage_note_uz": "Diagnostika savollari bilan xarita hali tasdiqlanmagan. Boshlang‘ich tekshiruv mavzu bo‘yicha dastlabki dalil beradi."
+  },
+  "skills": [
+    {
+      "key": "calc-derivative",
+      "title_uz": "Hosila va differensiallash qoidalari",
+      "indicator_keys": [
+        "math"
+      ],
+      "prerequisite_keys": []
+    },
+    {
+      "key": "calc-chain-higher",
+      "title_uz": "Murakkab funksiya va yuqori tartibli hosila",
+      "indicator_keys": [
+        "math"
+      ],
+      "prerequisite_keys": [
+        "calc-derivative"
+      ]
+    },
+    {
+      "key": "calc-lhopital-theorems",
+      "title_uz": "Lopital qoidasi, differensial va o‘rta qiymat",
+      "indicator_keys": [
+        "math"
+      ],
+      "prerequisite_keys": [
+        "calc-chain-higher"
+      ]
+    },
+    {
+      "key": "calc-monotonicity",
+      "title_uz": "Monotonlik, ekstremum va qavariqlik",
+      "indicator_keys": [
+        "math"
+      ],
+      "prerequisite_keys": [
+        "calc-lhopital-theorems"
+      ]
+    },
+    {
+      "key": "calc-full-study",
+      "title_uz": "Funksiyani to‘la tekshirish va asimptotalar",
+      "indicator_keys": [
+        "math"
+      ],
+      "prerequisite_keys": [
+        "calc-monotonicity"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "key": "calc-derivative-lesson",
+      "skill_key": "calc-derivative",
+      "title_uz": "Hosila va differensiallash qoidalari",
+      "theory_uz": [
+        "Hosila — funksiya orttirmasining argument orttirmasiga nisbati limiti: f′(x) = lim Δy/Δx, Δx → 0.",
+        "Geometrik ma’nosi: urinmaning burchak koeffitsiyenti. Mexanik ma’nosi: s(t) yo‘lning hosilasi — tezlik.",
+        "Jadval: (xⁿ)′ = nxⁿ⁻¹, (eˣ)′ = eˣ, (ln x)′ = 1/x, (sin x)′ = cos x, (cos x)′ = −sin x, o‘zgarmasning hosilasi 0.",
+        "Qoidalar: (u ± v)′ = u′ ± v′, (uv)′ = u′v + uv′, (u/v)′ = (u′v − uv′)/v². Differensiallanuvchi funksiya uzluksiz, aksi har doim ham to‘g‘ri emas."
+      ],
+      "worked_example": {
+        "prompt_uz": "f(x) = x²·sin x funksiyaning hosilasini toping.",
+        "solution_steps_uz": [
+          "Ko‘paytma qoidasi: u = x², v = sin x.",
+          "f′ = 2x sin x + x² cos x."
+        ],
+        "answer_uz": "2x sin x + x² cos x"
+      }
+    },
+    {
+      "key": "calc-chain-higher-lesson",
+      "skill_key": "calc-chain-higher",
+      "title_uz": "Murakkab funksiya va yuqori tartibli hosila",
+      "theory_uz": [
+        "Murakkab funksiya: y = f(u), u = g(x) bo‘lsa, y′ = f′(u)·g′(x). Tashqi hosila ichki hosilaga ko‘paytiriladi.",
+        "Ikkinchi tartibli hosila y″ — hosilaning hosilasi; mexanikada u tezlanishni bildiradi.",
+        "Oshkormas funksiyada tenglikning ikkala tomoni x bo‘yicha differensiallanadi va y′ ajratib olinadi.",
+        "Parametrik berilganda y′ₓ = y′ₜ / x′ₜ. Teskari funksiya uchun x′ᵧ = 1/y′ₓ."
+      ],
+      "worked_example": {
+        "prompt_uz": "y = (x² + 1)³ ning hosilasini toping.",
+        "solution_steps_uz": [
+          "Tashqi funksiya u³, ichki u = x² + 1.",
+          "y′ = 3(x² + 1)²·2x = 6x(x² + 1)²."
+        ],
+        "answer_uz": "6x(x² + 1)²"
+      }
+    },
+    {
+      "key": "calc-lhopital-theorems-lesson",
+      "skill_key": "calc-lhopital-theorems",
+      "title_uz": "Lopital qoidasi, differensial va o‘rta qiymat",
+      "theory_uz": [
+        "Lopital qoidasi: 0/0 yoki ∞/∞ noaniqlikda lim f/g = lim f′/g′ (o‘ng limit mavjud bo‘lsa). Surat va maxraj alohida differensiallanadi.",
+        "Differensial: dy = f′(x)·dx — orttirmaning chiziqli bosh qismi; kichik dx da Δy ≈ dy.",
+        "Roll teoremasi: [a, b] da uzluksiz, ichida differensiallanuvchi f uchun f(a) = f(b) bo‘lsa, (a, b) da f′(c) = 0 bo‘lgan c bor.",
+        "Lagranj teoremasi: xuddi shu shartlarda f(b) − f(a) = f′(c)(b − a), c ∈ (a, b)."
+      ],
+      "worked_example": {
+        "prompt_uz": "lim (ln x)/(x − 1) ni toping (x → 1).",
+        "solution_steps_uz": [
+          "0/0 noaniqlik, Lopital: (1/x)/1.",
+          "x → 1 da limit 1."
+        ],
+        "answer_uz": "1"
+      }
+    },
+    {
+      "key": "calc-monotonicity-lesson",
+      "skill_key": "calc-monotonicity",
+      "title_uz": "Monotonlik, ekstremum va qavariqlik",
+      "theory_uz": [
+        "Intervalda f′(x) > 0 bo‘lsa funksiya o‘sadi, f′(x) < 0 bo‘lsa kamayadi.",
+        "f′(x) = 0 yoki mavjud bo‘lmagan nuqtalar kritik nuqtalar. f′ ishorasi + dan − ga o‘zgarsa maksimum, − dan + ga o‘zgarsa minimum.",
+        "Kesmadagi eng katta va eng kichik qiymat kritik nuqtalar va uchlardagi qiymatlar orasidan tanlanadi.",
+        "f″ > 0 bo‘lsa grafikning qavariqligi pastga (botiq), f″ < 0 bo‘lsa qavariqligi yuqoriga."
+      ],
+      "worked_example": {
+        "prompt_uz": "f(x) = x² − 4x ning o‘sish oralig‘ini toping.",
+        "solution_steps_uz": [
+          "f′ = 2x − 4.",
+          "f′ > 0 bo‘lganda x > 2."
+        ],
+        "answer_uz": "(2; ∞)"
+      }
+    },
+    {
+      "key": "calc-full-study-lesson",
+      "skill_key": "calc-full-study",
+      "title_uz": "Funksiyani to‘la tekshirish va asimptotalar",
+      "theory_uz": [
+        "Tekshirish tartibi: aniqlanish sohasi, juft-toqlik, o‘qlar bilan kesishish, monotonlik va ekstremum, qavariqlik va egilish nuqtalari, asimptotalar, grafik.",
+        "Egilish nuqtasi — f″ ishorasi o‘zgaradigan nuqta.",
+        "Vertikal asimptota x = a: x → a da f(x) cheksizlikka intiladi. Gorizontal asimptota y = b: x → ∞ da f(x) → b.",
+        "Og‘ma asimptota y = kx + b: k = lim f(x)/x, b = lim (f(x) − kx)."
+      ],
+      "worked_example": {
+        "prompt_uz": "y = (x² + 1)/x funksiyaning og‘ma asimptotasini toping.",
+        "solution_steps_uz": [
+          "y = x + 1/x.",
+          "x → ∞ da 1/x → 0, asimptota y = x."
+        ],
+        "answer_uz": "y = x"
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "key": "calc-derivative-practice-1",
+      "skill_key": "calc-derivative",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "f(x) = x³ − 4x bo‘lsa, f′(2) nechaga teng?",
+      "options": [],
+      "answer_key": {
+        "value": "8"
+      },
+      "solution_steps_uz": [
+        "f′(x) = 3x² − 4.",
+        "f′(2) = 12 − 4 = 8."
+      ],
+      "common_error_uz": "f(2) ni hisoblab qo‘yish.",
+      "hint_uz": "Avval hosilani toping, keyin x ni qo‘ying.",
+      "source": {
+        "id": "lecture-06",
+        "origin": "authored",
+        "locator": "lecture-06/calc-derivative"
+      }
+    },
+    {
+      "key": "calc-derivative-practice-2",
+      "skill_key": "calc-derivative",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "f(x) = (x² + 1)(x − 3) bo‘lsa, f′(1) nechaga teng?",
+      "options": [],
+      "answer_key": {
+        "value": "-2"
+      },
+      "solution_steps_uz": [
+        "f′ = 2x(x − 3) + (x² + 1).",
+        "f′(1) = 2·(−2) + 2 = −2."
+      ],
+      "common_error_uz": "Ko‘paytma hosilasini hosilalar ko‘paytmasi deb olish.",
+      "hint_uz": "(uv)′ = u′v + uv′ qoidasini qo‘llang.",
+      "source": {
+        "id": "lecture-06",
+        "origin": "authored",
+        "locator": "lecture-06/calc-derivative"
+      }
+    },
+    {
+      "key": "calc-derivative-precheck",
+      "skill_key": "calc-derivative",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Jism s(t) = 2t² + 3t qonuni bilan harakatlanadi. t = 4 dagi tezligi nechaga teng?",
+      "options": [],
+      "answer_key": {
+        "value": "19"
+      },
+      "solution_steps_uz": [
+        "v(t) = s′(t) = 4t + 3.",
+        "v(4) = 19."
+      ],
+      "common_error_uz": "s(4) ni tezlik deb olish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-06",
+        "origin": "authored",
+        "locator": "lecture-06/calc-derivative"
+      }
+    },
+    {
+      "key": "calc-derivative-postcheck",
+      "skill_key": "calc-derivative",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Jism s(t) = 3t² + 5t qonuni bilan harakatlanadi. t = 2 dagi tezligi nechaga teng?",
+      "options": [],
+      "answer_key": {
+        "value": "17"
+      },
+      "solution_steps_uz": [
+        "v(t) = s′(t) = 6t + 5.",
+        "v(2) = 17."
+      ],
+      "common_error_uz": "s(2) ni tezlik deb olish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-06",
+        "origin": "authored",
+        "locator": "lecture-06/calc-derivative"
+      }
+    },
+    {
+      "key": "calc-chain-higher-practice-1",
+      "skill_key": "calc-chain-higher",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "f(x) = (2x + 1)⁵ bo‘lsa, f′(0) nechaga teng?",
+      "options": [],
+      "answer_key": {
+        "value": "10"
+      },
+      "solution_steps_uz": [
+        "f′ = 5(2x + 1)⁴·2.",
+        "f′(0) = 10."
+      ],
+      "common_error_uz": "Ichki funksiya hosilasini unutish.",
+      "hint_uz": "Tashqi hosilani ichki hosilaga ko‘paytiring.",
+      "source": {
+        "id": "lecture-07",
+        "origin": "authored",
+        "locator": "lecture-07/calc-chain-higher"
+      }
+    },
+    {
+      "key": "calc-chain-higher-practice-2",
+      "skill_key": "calc-chain-higher",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "y = x⁴ − 2x² bo‘lsa, y″(1) nechaga teng?",
+      "options": [],
+      "answer_key": {
+        "value": "8"
+      },
+      "solution_steps_uz": [
+        "y′ = 4x³ − 4x, y″ = 12x² − 4.",
+        "y″(1) = 8."
+      ],
+      "common_error_uz": "Birinchi hosilada to‘xtash.",
+      "hint_uz": "Hosilani ikki marta oling.",
+      "source": {
+        "id": "lecture-07",
+        "origin": "authored",
+        "locator": "lecture-07/calc-chain-higher"
+      }
+    },
+    {
+      "key": "calc-chain-higher-precheck",
+      "skill_key": "calc-chain-higher",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "f(x) = √(x² + 9) bo‘lsa, f′(4) nechaga teng? Javobni kasr ko‘rinishida yozing.",
+      "options": [],
+      "answer_key": {
+        "value": "4/5"
+      },
+      "solution_steps_uz": [
+        "f′ = x/√(x² + 9).",
+        "f′(4) = 4/5."
+      ],
+      "common_error_uz": "Ichki hosila 2x ni unutish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-07",
+        "origin": "authored",
+        "locator": "lecture-07/calc-chain-higher"
+      }
+    },
+    {
+      "key": "calc-chain-higher-postcheck",
+      "skill_key": "calc-chain-higher",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "f(x) = √(x² + 144) bo‘lsa, f′(5) nechaga teng? Javobni kasr ko‘rinishida yozing.",
+      "options": [],
+      "answer_key": {
+        "value": "5/13"
+      },
+      "solution_steps_uz": [
+        "f′ = x/√(x² + 144).",
+        "f′(5) = 5/13."
+      ],
+      "common_error_uz": "Ichki hosila 2x ni unutish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-07",
+        "origin": "authored",
+        "locator": "lecture-07/calc-chain-higher"
+      }
+    },
+    {
+      "key": "calc-lhopital-theorems-practice-1",
+      "skill_key": "calc-lhopital-theorems",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "lim (eˣ − 1 − x)/x² ni hisoblang (x → 0). Javobni kasr ko‘rinishida yozing.",
+      "options": [],
+      "answer_key": {
+        "value": "1/2"
+      },
+      "solution_steps_uz": [
+        "Lopital: (eˣ − 1)/(2x).",
+        "Yana bir marta: eˣ/2 → 1/2."
+      ],
+      "common_error_uz": "Bir marta qo‘llab to‘xtash.",
+      "hint_uz": "Noaniqlik saqlansa, qoidani takrorlang.",
+      "source": {
+        "id": "lecture-08",
+        "origin": "authored",
+        "locator": "lecture-08/calc-lhopital-theorems"
+      }
+    },
+    {
+      "key": "calc-lhopital-theorems-practice-2",
+      "skill_key": "calc-lhopital-theorems",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "y = x³, x = 2, dx = 0,1 uchun dy ni hisoblang.",
+      "options": [],
+      "answer_key": {
+        "value": "1.2"
+      },
+      "solution_steps_uz": [
+        "dy = 3x²·dx.",
+        "3·4·0,1 = 1,2."
+      ],
+      "common_error_uz": "Δy ni aniq hisoblash.",
+      "hint_uz": "dy = f′(x)·dx formulasini qo‘llang.",
+      "source": {
+        "id": "lecture-08",
+        "origin": "authored",
+        "locator": "lecture-08/calc-lhopital-theorems"
+      }
+    },
+    {
+      "key": "calc-lhopital-theorems-precheck",
+      "skill_key": "calc-lhopital-theorems",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "f(x) = x² uchun [1, 5] kesmada Lagranj teoremasidagi c ni toping.",
+      "options": [],
+      "answer_key": {
+        "value": "3"
+      },
+      "solution_steps_uz": [
+        "(25 − 1)/(5 − 1) = 6.",
+        "2c = 6, c = 3."
+      ],
+      "common_error_uz": "O‘rtacha o‘zgarish 6 ni c deb yozish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-08",
+        "origin": "authored",
+        "locator": "lecture-08/calc-lhopital-theorems"
+      }
+    },
+    {
+      "key": "calc-lhopital-theorems-postcheck",
+      "skill_key": "calc-lhopital-theorems",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "f(x) = x² uchun [2, 8] kesmada Lagranj teoremasidagi c ni toping.",
+      "options": [],
+      "answer_key": {
+        "value": "5"
+      },
+      "solution_steps_uz": [
+        "(64 − 4)/(8 − 2) = 10.",
+        "2c = 10, c = 5."
+      ],
+      "common_error_uz": "O‘rtacha o‘zgarishni c deb yozish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-08",
+        "origin": "authored",
+        "locator": "lecture-08/calc-lhopital-theorems"
+      }
+    },
+    {
+      "key": "calc-monotonicity-practice-1",
+      "skill_key": "calc-monotonicity",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "f(x) = x² − 6x + 1 funksiyaning minimum nuqtasi x nechaga teng?",
+      "options": [],
+      "answer_key": {
+        "value": "3"
+      },
+      "solution_steps_uz": [
+        "f′ = 2x − 6 = 0.",
+        "x = 3."
+      ],
+      "common_error_uz": "Minimum qiymatni nuqta o‘rniga yozish.",
+      "hint_uz": "Hosilani nolga tenglang.",
+      "source": {
+        "id": "lecture-09",
+        "origin": "authored",
+        "locator": "lecture-09/calc-monotonicity"
+      }
+    },
+    {
+      "key": "calc-monotonicity-practice-2",
+      "skill_key": "calc-monotonicity",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "f(x) = x³ − 3x funksiyaning lokal maksimum qiymatini toping.",
+      "options": [],
+      "answer_key": {
+        "value": "2"
+      },
+      "solution_steps_uz": [
+        "f′ = 3x² − 3 = 0, x = ±1; maksimum x = −1 da.",
+        "f(−1) = 2."
+      ],
+      "common_error_uz": "Maksimum nuqtasi −1 ni javob deb yozish.",
+      "hint_uz": "Savol nuqtani emas, qiymatni so‘rayapti.",
+      "source": {
+        "id": "lecture-09",
+        "origin": "authored",
+        "locator": "lecture-09/calc-monotonicity"
+      }
+    },
+    {
+      "key": "calc-monotonicity-precheck",
+      "skill_key": "calc-monotonicity",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "f(x) = x³ − 12x funksiyaning [0, 3] kesmadagi eng kichik qiymatini toping.",
+      "options": [],
+      "answer_key": {
+        "value": "-16"
+      },
+      "solution_steps_uz": [
+        "f′ = 3x² − 12 = 0, kesmada x = 2.",
+        "f(0) = 0, f(2) = −16, f(3) = −9. Eng kichigi −16."
+      ],
+      "common_error_uz": "Faqat kesma uchlarini tekshirish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-09",
+        "origin": "authored",
+        "locator": "lecture-09/calc-monotonicity"
+      }
+    },
+    {
+      "key": "calc-monotonicity-postcheck",
+      "skill_key": "calc-monotonicity",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "f(x) = x³ − 27x funksiyaning [0, 4] kesmadagi eng kichik qiymatini toping.",
+      "options": [],
+      "answer_key": {
+        "value": "-54"
+      },
+      "solution_steps_uz": [
+        "f′ = 3x² − 27 = 0, kesmada x = 3.",
+        "f(0) = 0, f(3) = −54, f(4) = −44. Eng kichigi −54."
+      ],
+      "common_error_uz": "Faqat kesma uchlarini tekshirish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-09",
+        "origin": "authored",
+        "locator": "lecture-09/calc-monotonicity"
+      }
+    },
+    {
+      "key": "calc-full-study-practice-1",
+      "skill_key": "calc-full-study",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "y = (2x + 1)/(x − 3) funksiyaning vertikal asimptotasi x = a. a ni toping.",
+      "options": [],
+      "answer_key": {
+        "value": "3"
+      },
+      "solution_steps_uz": [
+        "Maxraj x = 3 da nol, surat esa 7 ga teng, ya’ni nol emas.",
+        "Asimptota x = 3."
+      ],
+      "common_error_uz": "Gorizontal asimptota 2 ni yozish.",
+      "hint_uz": "Maxraj nolga aylanadigan nuqtani toping.",
+      "source": {
+        "id": "lecture-10",
+        "origin": "authored",
+        "locator": "lecture-10/calc-full-study"
+      }
+    },
+    {
+      "key": "calc-full-study-practice-2",
+      "skill_key": "calc-full-study",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "y = (6x² + 1)/(2x² − x) funksiyaning gorizontal asimptotasi y = b. b ni toping.",
+      "options": [],
+      "answer_key": {
+        "value": "3"
+      },
+      "solution_steps_uz": [
+        "x² ga bo‘lamiz: (6 + 1/x²)/(2 − 1/x).",
+        "Limit 6/2 = 3."
+      ],
+      "common_error_uz": "Vertikal asimptota qiymatini yozish.",
+      "hint_uz": "x → ∞ dagi limitni hisoblang.",
+      "source": {
+        "id": "lecture-10",
+        "origin": "authored",
+        "locator": "lecture-10/calc-full-study"
+      }
+    },
+    {
+      "key": "calc-full-study-precheck",
+      "skill_key": "calc-full-study",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "y = x³ − 6x² + 5 egilish nuqtasining abssissasini toping.",
+      "options": [],
+      "answer_key": {
+        "value": "2"
+      },
+      "solution_steps_uz": [
+        "y″ = 6x − 12.",
+        "y″ = 0 va ishora o‘zgaradi: x = 2."
+      ],
+      "common_error_uz": "Ekstremum nuqtasi bilan adashtirish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-10",
+        "origin": "authored",
+        "locator": "lecture-10/calc-full-study"
+      }
+    },
+    {
+      "key": "calc-full-study-postcheck",
+      "skill_key": "calc-full-study",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "y = x³ + 9x² − 4 egilish nuqtasining abssissasini toping.",
+      "options": [],
+      "answer_key": {
+        "value": "-3"
+      },
+      "solution_steps_uz": [
+        "y″ = 6x + 18.",
+        "y″ = 0 va ishora o‘zgaradi: x = −3."
+      ],
+      "common_error_uz": "Ekstremum nuqtasi bilan adashtirish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-10",
+        "origin": "authored",
+        "locator": "lecture-10/calc-full-study"
+      }
+    }
+  ],
+  "diagnostic_links": [],
+  "blueprint": {
+    "precheck_order": [
+      "calc-derivative-precheck",
+      "calc-chain-higher-precheck",
+      "calc-lhopital-theorems-precheck",
+      "calc-monotonicity-precheck",
+      "calc-full-study-precheck"
+    ],
+    "practice_order": [
+      "calc-derivative-practice-1",
+      "calc-chain-higher-practice-1",
+      "calc-lhopital-theorems-practice-1",
+      "calc-monotonicity-practice-1",
+      "calc-full-study-practice-1",
+      "calc-derivative-practice-2",
+      "calc-chain-higher-practice-2",
+      "calc-lhopital-theorems-practice-2",
+      "calc-monotonicity-practice-2",
+      "calc-full-study-practice-2"
+    ],
+    "postcheck_order": [
+      "calc-derivative-postcheck",
+      "calc-chain-higher-postcheck",
+      "calc-lhopital-theorems-postcheck",
+      "calc-monotonicity-postcheck",
+      "calc-full-study-postcheck"
+    ],
+    "matched_pairs": [
+      {
+        "skill_key": "calc-derivative",
+        "difficulty": "medium",
+        "precheck_key": "calc-derivative-precheck",
+        "postcheck_key": "calc-derivative-postcheck"
+      },
+      {
+        "skill_key": "calc-chain-higher",
+        "difficulty": "medium",
+        "precheck_key": "calc-chain-higher-precheck",
+        "postcheck_key": "calc-chain-higher-postcheck"
+      },
+      {
+        "skill_key": "calc-lhopital-theorems",
+        "difficulty": "medium",
+        "precheck_key": "calc-lhopital-theorems-precheck",
+        "postcheck_key": "calc-lhopital-theorems-postcheck"
+      },
+      {
+        "skill_key": "calc-monotonicity",
+        "difficulty": "medium",
+        "precheck_key": "calc-monotonicity-precheck",
+        "postcheck_key": "calc-monotonicity-postcheck"
+      },
+      {
+        "skill_key": "calc-full-study",
+        "difficulty": "medium",
+        "precheck_key": "calc-full-study-precheck",
+        "postcheck_key": "calc-full-study-postcheck"
+      }
+    ],
+    "unseen_postcheck_sets": 1,
+    "comparison_note_uz": "Ko‘nikma va tahririy qiyinlik bo‘yicha juftlangan; statistik tenglashtirish va umumiy qobiliyat o‘sishi da’vosi yo‘q.",
+    "exhaustion_note_uz": "Bitta mustaqil yakuniy tekshiruv to‘plami bor. Yangi bank bo‘lmasa qayta o‘sish o‘lchovi olinmaydi."
+  }
+}

@@ -7,6 +7,7 @@ from django.db.models.query import prefetch_related_objects
 
 from apps.assessments.models import AssessmentAttempt, CognitiveResponse
 from apps.scoring.models import IndicatorScore
+from .content_loader import ARCHIVED_MODULE_KEYS
 from .models import DevelopmentEnrollment, DevelopmentModule, DevelopmentSession
 
 
@@ -41,7 +42,8 @@ REASONS = {
 
 def visible_catalogue(student):
     enrollments = {row.module.key: row for row in DevelopmentEnrollment.objects.filter(student=student)
-                   .select_related('module').order_by('module__version')}
+                   .select_related('module').order_by('module__version')
+                   if not (row.module.status == 'retired' and row.module.key in ARCHIVED_MODULE_KEYS)}
     selected = {}
     for module in DevelopmentModule.objects.filter(status='published').order_by('cluster', 'order', 'key', '-version'):
         selected.setdefault(module.key, module.pk)

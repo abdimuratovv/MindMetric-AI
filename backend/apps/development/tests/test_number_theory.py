@@ -4,7 +4,8 @@ import math
 from pathlib import Path
 
 from django.test import SimpleTestCase
-from apps.development.content_loader import BUNDLED_CONTENT, bundled_contents
+from apps.development.content_loader import BUNDLED_CONTENT
+from apps.development.tests.legacy import bundled_contents
 from apps.development.validation import validate_content
 
 

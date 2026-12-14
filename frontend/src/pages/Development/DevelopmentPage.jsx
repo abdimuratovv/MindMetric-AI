@@ -4,6 +4,7 @@ import {
   answerDevelopmentQuestion, completeDevelopmentLesson, enrollDevelopment, finishDevelopmentSession,
   getDevelopmentCapabilities, getDevelopmentEnrollment, getDevelopmentHint, getDevelopmentPlan, startDevelopmentSession,
 } from '../../api/development.js';
+import { getIndependentTopics } from '../../api/curriculum.js';
 import { useLanguage } from '../../i18n/LanguageContext.jsx';
 import LanguageSwitcher from '../../components/LanguageSwitcher.jsx';
 import PlanOverview from './PlanOverview.jsx';
@@ -11,6 +12,7 @@ import ClusterRecommendation from './ClusterRecommendation.jsx';
 import SkillProgress from './SkillProgress.jsx';
 import ClusterCatalogue from './ClusterCatalogue.jsx';
 import { CourseNotation, MiniProjects, StudyFiles } from './LearningResources.jsx';
+import IndependentTopics from './IndependentTopics.jsx';
 import ContentText from './ContentText.jsx';
 import { developmentCopy } from './copy.js';
 import './development.css';
@@ -32,6 +34,7 @@ export default function DevelopmentPage({ user, goTo }) {
   const [notationOpen, setNotationOpen] = useState(true);
   const [modules, setModules] = useState([]);
   const [plan, setPlan] = useState(null);
+  const [topics, setTopics] = useState([]);
   const [available, setAvailable] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -92,8 +95,13 @@ export default function DevelopmentPage({ user, goTo }) {
         if (cancelled) return;
         setAvailable(caps.available);
         if (!caps.available) return;
-        const result = await getDevelopmentPlan();
+        const [result, topicRows] = await Promise.all([
+          getDevelopmentPlan(),
+          // The modules must stay usable without this list; the banner offers a retry.
+          getIndependentTopics().catch((err) => { if (!cancelled) setError(err.message); return []; }),
+        ]);
         if (cancelled) return;
+        setTopics(topicRows);
         setModules(result.modules);
         setPlan(result);
         const requested = Number(sessionStorage.getItem(`${selectedKey}:requested-cluster`));
@@ -253,7 +261,7 @@ export default function DevelopmentPage({ user, goTo }) {
       {!enrollment ? <>
         <ClusterRecommendation guidance={plan?.clusterRecommendation} onOpen={(id) => selectCluster(id)} />
         <PlanOverview plan={plan} c={c} busy={busy} onOpen={openModule} />
-        <ClusterCatalogue modules={modules} clusters={plan?.clusters} selectedCluster={selectedCluster}
+        <ClusterCatalogue modules={modules} topics={topics} clusters={plan?.clusters} selectedCluster={selectedCluster}
           onSelect={selectCluster} c={c} busy={busy} onOpen={openModule} />
       </> : <>
         <div className="dev-module-title"><div><p className="dev-eyebrow">{c.module} / {enrollment.module.topic_number || `1.${enrollment.module.order}`}</p>
@@ -336,7 +344,7 @@ export default function DevelopmentPage({ user, goTo }) {
               const lesson = enrollment.lessons[lessonIndex];
               const done = enrollment.completed_lesson_keys.includes(lesson.key);
               return <article className="dev-panel dev-lesson" lang={lesson.content_language}><p className="dev-eyebrow">{c.study} / {lessonIndex + 1}</p>
-                <h3 ref={lessonHeading} tabIndex={-1}>{lesson.title}</h3>{lesson.theory.map((line, index) => <p key={index}>{line}</p>)}
+                <h3 ref={lessonHeading} tabIndex={-1}>{lesson.title}</h3>{lesson.theory.map((line, index) => <div className="dev-theory" key={index}><ContentText text={line} /></div>)}
                 <details className="dev-example" open={expandedExamples.includes(lesson.key)} onToggle={(event) => {
                   const open = event.currentTarget.open;
                   setExpandedExamples((keys) => {
@@ -361,6 +369,8 @@ export default function DevelopmentPage({ user, goTo }) {
           </section>}
           {!enrollment.learning_locked && <MiniProjects projects={enrollment.projects} expanded={expandedProjects}
             onToggle={toggleProject} c={c} />}
+          <IndependentTopics topics={topics.filter((topic) => topic.module_key === enrollment.module.key)}
+            note={c.independentModuleNote} c={c} />
           {!enrollment.learning_locked && <StudyFiles files={enrollment.study_files} c={c} />}
           {enrollment.checks.length > 0 && <details className="dev-panel dev-review"><summary>{c.mistakes}</summary>
             {enrollment.checks.map((check) => <section key={check.id}><h3>{c[check.purpose]} · {check.score}%</h3>

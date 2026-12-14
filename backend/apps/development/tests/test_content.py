@@ -163,7 +163,7 @@ class ImportTests(ContentDatabaseCase):
     def test_missing_diagnostic_fails_before_any_writes(self):
         CognitiveQuestion.objects.filter(key='math-easy-2').delete()
         with self.assertRaisesMessage(CommandError, 'Missing diagnostic question: math-easy-2'):
-            call_command('seed_development_content', stdout=StringIO())
+            call_command('seed_development_content', path=str(BUNDLED_CONTENT), stdout=StringIO())
         self.assertEqual(DevelopmentModule.objects.count(), 0)
 
     def test_partial_write_failure_rolls_back_entire_import(self):

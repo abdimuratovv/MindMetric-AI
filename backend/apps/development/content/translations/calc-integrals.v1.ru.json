@@ -1,0 +1,303 @@
+{
+  "module_key": "calc-integrals",
+  "version": 1,
+  "language": "ru",
+  "title": "Вычисление 1: неопределённый и определённый интеграл",
+  "skills": {
+    "calc-antiderivative": "Первообразная и методы интегрирования",
+    "calc-rational-integrals": "Интегрирование рациональных функций",
+    "calc-trig-integrals": "Интегрирование тригонометрических функций",
+    "calc-definite-integral": "Определённый интеграл и формула Ньютона-Лейбница",
+    "calc-areas": "Применения интеграла: площади"
+  },
+  "lessons": {
+    "calc-antiderivative-lesson": {
+      "title": "Первообразная и методы интегрирования",
+      "theory": [
+        "Если F′(x) = f(x), то F — первообразная f. Все первообразные имеют вид F(x) + C: ∫f(x)dx = F(x) + C.",
+        "Таблица: ∫xⁿdx = xⁿ⁺¹/(n + 1) + C (n ≠ −1), ∫dx/x = ln|x| + C, ∫eˣdx = eˣ + C, ∫cos x dx = sin x + C, ∫sin x dx = −cos x + C.",
+        "Замена переменной: при u = g(x) имеем ∫f(g(x))g′(x)dx = ∫f(u)du.",
+        "Интегрирование по частям: ∫u dv = uv − ∫v du. Чтобы найти постоянную C, нужно одно значение F."
+      ],
+      "worked_example": {
+        "prompt": "Найдите интеграл ∫2x(x² + 1)³dx.",
+        "solution_steps": [
+          "u = x² + 1, du = 2x dx.",
+          "∫u³du = u⁴/4 + C."
+        ],
+        "answer": "(x² + 1)⁴/4 + C"
+      }
+    },
+    "calc-rational-integrals-lesson": {
+      "title": "Интегрирование рациональных функций",
+      "theory": [
+        "Рациональная дробь — отношение двух многочленов. Если степень числителя не меньше степени знаменателя, сначала выделяют целую часть.",
+        "Правильную дробь раскладывают на простейшие: (px + q)/((x − a)(x − b)) = A/(x − a) + B/(x − b).",
+        "Чтобы найти A, умножают обе части на (x − a) и подставляют x = a.",
+        "Простейшие интегралы: ∫dx/(x − a) = ln|x − a| + C, ∫dx/(x² + a²) = (1/a) arctg(x/a) + C."
+      ],
+      "worked_example": {
+        "prompt": "Разложите 1/(x² − 1) на простейшие дроби.",
+        "solution_steps": [
+          "x² − 1 = (x − 1)(x + 1).",
+          "A = 1/2, B = −1/2."
+        ],
+        "answer": "(1/2)/(x − 1) − (1/2)/(x + 1)"
+      }
+    },
+    "calc-trig-integrals-lesson": {
+      "title": "Интегрирование тригонометрических функций",
+      "theory": [
+        "sinᵐx·cosⁿx: если степень нечётна, отделяют один множитель и делают замену u = sin x или u = cos x.",
+        "Чётные степени понижают: sin²x = (1 − cos 2x)/2, cos²x = (1 + cos 2x)/2.",
+        "Произведения переводят в сумму: sin a·cos b = (sin(a − b) + sin(a + b))/2.",
+        "Универсальная подстановка t = tg(x/2): sin x = 2t/(1 + t²), cos x = (1 − t²)/(1 + t²), dx = 2dt/(1 + t²)."
+      ],
+      "worked_example": {
+        "prompt": "Найдите интеграл ∫cos³x dx.",
+        "solution_steps": [
+          "cos³x = (1 − sin²x)·cos x.",
+          "u = sin x: ∫(1 − u²)du = u − u³/3 + C."
+        ],
+        "answer": "sin x − sin³x/3 + C"
+      }
+    },
+    "calc-definite-integral-lesson": {
+      "title": "Определённый интеграл и формула Ньютона-Лейбница",
+      "theory": [
+        "Определённый интеграл — предел сумм Римана: отрезок делят на части, на каждой берут f(ξᵢ)·Δxᵢ и складывают.",
+        "Формула Ньютона-Лейбница: ∫ₐᵇ f(x)dx = F(b) − F(a).",
+        "Свойства: линейность, аддитивность по отрезку, при перестановке пределов знак меняется.",
+        "Теорема о среднем: для непрерывной f есть такое c, что ∫ₐᵇ f(x)dx = f(c)(b − a). f(c) — среднее значение функции."
+      ],
+      "worked_example": {
+        "prompt": "Вычислите ∫₁² 3x²dx.",
+        "solution_steps": [
+          "F(x) = x³.",
+          "F(2) − F(1) = 8 − 1 = 7."
+        ],
+        "answer": "7"
+      }
+    },
+    "calc-areas-lesson": {
+      "title": "Применения интеграла: площади",
+      "theory": [
+        "Если на [a, b] f(x) ≥ 0, площадь криволинейной трапеции S = ∫ₐᵇ f(x)dx. Если f(x) ≤ 0, берут модуль интеграла.",
+        "Площадь между двумя кривыми: S = ∫ₐᵇ (f(x) − g(x))dx, где f(x) ≥ g(x).",
+        "Пределы часто являются точками пересечения: их находят из уравнения f(x) = g(x).",
+        "Объём тела вращения вокруг Ox: V = π∫ₐᵇ f²(x)dx."
+      ],
+      "worked_example": {
+        "prompt": "Найдите площадь, ограниченную y = x², y = 0, x = 0, x = 3.",
+        "solution_steps": [
+          "S = ∫₀³ x²dx.",
+          "S = 27/3 = 9."
+        ],
+        "answer": "9"
+      }
+    }
+  },
+  "exercises": {
+    "calc-antiderivative-practice-1": {
+      "prompt": "F′(x) = 2x + 3 и F(0) = 1. Чему равно F(2)?",
+      "options": {},
+      "solution_steps": [
+        "F = x² + 3x + C, C = 1.",
+        "F(2) = 4 + 6 + 1 = 11."
+      ],
+      "common_error": "Не учитывают C.",
+      "hint": "Сначала найдите C по F(0)."
+    },
+    "calc-antiderivative-practice-2": {
+      "prompt": "F′(x) = x·eˣ и F(0) = −1. Чему равно F(1)?",
+      "options": {},
+      "solution_steps": [
+        "По частям: F = (x − 1)eˣ + C.",
+        "Из F(0) = −1 получаем C = 0; F(1) = 0."
+      ],
+      "common_error": "Интегрируют множители по отдельности.",
+      "hint": "Возьмите u = x, dv = eˣdx."
+    },
+    "calc-antiderivative-precheck": {
+      "prompt": "F′(x) = 3x² и F(1) = 5. Чему равно F(2)?",
+      "options": {},
+      "solution_steps": [
+        "F = x³ + C, C = 4.",
+        "F(2) = 8 + 4 = 12."
+      ],
+      "common_error": "Берут C = 5.",
+      "hint": null
+    },
+    "calc-antiderivative-postcheck": {
+      "prompt": "F′(x) = 4x³ и F(1) = 3. Чему равно F(2)?",
+      "options": {},
+      "solution_steps": [
+        "F = x⁴ + C, C = 2.",
+        "F(2) = 16 + 2 = 18."
+      ],
+      "common_error": "Берут C = 3.",
+      "hint": null
+    },
+    "calc-rational-integrals-practice-1": {
+      "prompt": "Найдите A в разложении 1/((x − 1)(x + 2)) = A/(x − 1) + B/(x + 2). Ответ запишите дробью.",
+      "options": {},
+      "solution_steps": [
+        "Умножаем на (x − 1) и подставляем x = 1.",
+        "A = 1/(1 + 2) = 1/3."
+      ],
+      "common_error": "Подставляют x = −2 и находят B.",
+      "hint": "Для A возьмите x = 1."
+    },
+    "calc-rational-integrals-practice-2": {
+      "prompt": "Найдите A в разложении (5x − 1)/((x − 2)(x + 1)) = A/(x − 2) + B/(x + 1).",
+      "options": {},
+      "solution_steps": [
+        "x = 2: A = (5·2 − 1)/(2 + 1).",
+        "A = 9/3 = 3."
+      ],
+      "common_error": "Забывают подставить x в числитель.",
+      "hint": "Подставьте x = 2 в числитель и второй множитель."
+    },
+    "calc-rational-integrals-precheck": {
+      "prompt": "Найдите A в разложении (3x + 5)/((x − 1)(x + 3)) = A/(x − 1) + B/(x + 3).",
+      "options": {},
+      "solution_steps": [
+        "x = 1: A = (3 + 5)/(1 + 3).",
+        "A = 2."
+      ],
+      "common_error": "Находят B вместо A.",
+      "hint": null
+    },
+    "calc-rational-integrals-postcheck": {
+      "prompt": "Найдите A в разложении (8x + 2)/((x − 2)(x + 4)) = A/(x − 2) + B/(x + 4).",
+      "options": {},
+      "solution_steps": [
+        "x = 2: A = (16 + 2)/(2 + 4).",
+        "A = 3."
+      ],
+      "common_error": "Находят B вместо A.",
+      "hint": null
+    },
+    "calc-trig-integrals-practice-1": {
+      "prompt": "F′(x) = sin²x·cos x и F(0) = 0. Чему равно F(π/2)? Ответ запишите дробью.",
+      "options": {},
+      "solution_steps": [
+        "u = sin x: F = sin³x/3.",
+        "F(π/2) = 1/3."
+      ],
+      "common_error": "Забывают разделить на новую степень.",
+      "hint": "Сделайте замену u = sin x."
+    },
+    "calc-trig-integrals-practice-2": {
+      "prompt": "F′(x) = sin³x и F(0) = 0. Чему равно F(π/2)? Ответ запишите дробью.",
+      "options": {},
+      "solution_steps": [
+        "sin³x = (1 − cos²x)·sin x, F = −cos x + cos³x/3 + 2/3.",
+        "F(π/2) = 2/3."
+      ],
+      "common_error": "Забывают условие F(0) = 0.",
+      "hint": "Отделите один множитель sin x."
+    },
+    "calc-trig-integrals-precheck": {
+      "prompt": "F′(x) = cos³x·sin x и F(0) = 0. Чему равно F(π/2)? Ответ запишите дробью.",
+      "options": {},
+      "solution_steps": [
+        "u = cos x: F = (1 − cos⁴x)/4.",
+        "F(π/2) = 1/4."
+      ],
+      "common_error": "Теряют знак минус в du.",
+      "hint": null
+    },
+    "calc-trig-integrals-postcheck": {
+      "prompt": "F′(x) = sin⁴x·cos x и F(0) = 0. Чему равно F(π/2)? Ответ запишите дробью.",
+      "options": {},
+      "solution_steps": [
+        "u = sin x: F = sin⁵x/5.",
+        "F(π/2) = 1/5."
+      ],
+      "common_error": "Забывают разделить на новую степень.",
+      "hint": null
+    },
+    "calc-definite-integral-practice-1": {
+      "prompt": "Вычислите ∫₀³ x²dx.",
+      "options": {},
+      "solution_steps": [
+        "F = x³/3.",
+        "27/3 − 0 = 9."
+      ],
+      "common_error": "Забывают разделить на 3.",
+      "hint": "Сначала найдите первообразную."
+    },
+    "calc-definite-integral-practice-2": {
+      "prompt": "Вычислите ∫₁⁴ (2x − 1)dx.",
+      "options": {},
+      "solution_steps": [
+        "F = x² − x.",
+        "(16 − 4) − (1 − 1) = 12."
+      ],
+      "common_error": "Вычисляют только F(4).",
+      "hint": "Вычислите F(b) − F(a)."
+    },
+    "calc-definite-integral-precheck": {
+      "prompt": "Найдите среднее значение f(x) = x² на отрезке [0, 3].",
+      "options": {},
+      "solution_steps": [
+        "∫₀³ x²dx = 9.",
+        "9/3 = 3."
+      ],
+      "common_error": "Принимают интеграл за среднее значение.",
+      "hint": null
+    },
+    "calc-definite-integral-postcheck": {
+      "prompt": "Найдите среднее значение f(x) = 3x² на отрезке [0, 4].",
+      "options": {},
+      "solution_steps": [
+        "∫₀⁴ 3x²dx = 64.",
+        "64/4 = 16."
+      ],
+      "common_error": "Принимают интеграл за среднее значение.",
+      "hint": null
+    },
+    "calc-areas-practice-1": {
+      "prompt": "Найдите площадь между y = x и y = x². Ответ запишите дробью.",
+      "options": {},
+      "solution_steps": [
+        "Пересечение: x = 0 и x = 1.",
+        "∫₀¹ (x − x²)dx = 1/2 − 1/3 = 1/6."
+      ],
+      "common_error": "Путают, какая функция выше.",
+      "hint": "Сначала найдите точки пересечения."
+    },
+    "calc-areas-practice-2": {
+      "prompt": "Найдите площадь, ограниченную y = 4 − x² и осью Ox. Ответ запишите дробью.",
+      "options": {},
+      "solution_steps": [
+        "Пересечение: x = ±2.",
+        "∫ (4 − x²)dx = 16 − 16/3 = 32/3."
+      ],
+      "common_error": "Считают только от 0 до 2.",
+      "hint": "Возьмите обе точки пересечения."
+    },
+    "calc-areas-precheck": {
+      "prompt": "Найдите площадь между y = 2x и y = x². Ответ запишите дробью.",
+      "options": {},
+      "solution_steps": [
+        "Пересечение: x = 0 и x = 2.",
+        "4 − 8/3 = 4/3."
+      ],
+      "common_error": "Неверно берут пределы.",
+      "hint": null
+    },
+    "calc-areas-postcheck": {
+      "prompt": "Найдите площадь между y = 3x и y = x². Ответ запишите дробью.",
+      "options": {},
+      "solution_steps": [
+        "Пересечение: x = 0 и x = 3.",
+        "27/2 − 9 = 9/2."
+      ],
+      "common_error": "Неверно берут пределы.",
+      "hint": null
+    }
+  },
+  "source_hash": "66c8e025317b083f30df3676764dc0b089c16514bf47fe29a95ec613bfa870fc"
+}

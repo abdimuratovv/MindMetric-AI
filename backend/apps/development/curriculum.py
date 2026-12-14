@@ -2,12 +2,12 @@
 
 CLUSTERS = {
     1: {
-        'uz': ('Intellektual akademik blok', 'Matematika, mantiq va diskret savodxonlik.'),
-        'ru': ('Интеллектуальный академический блок', 'Математика, логика и дискретная грамотность.'),
+        'uz': ('Intellektual akademik blok', 'Hisob (Calculus): limit, hosila, integral va qatorlar.'),
+        'ru': ('Интеллектуальный академический блок', 'Вычисление (Calculus): пределы, производные, интегралы и ряды.'),
     },
     2: {
-        'uz': ('Algoritmik-amaliy blok', 'Algoritmlar, shartlar, sikllar va amaliy yechimlar.'),
-        'ru': ('Алгоритмико-практический блок', 'Алгоритмы, условия, циклы и практические решения.'),
+        'uz': ('Algoritmik-amaliy blok', 'Dasturlash (C++): algoritmlar, massivlar, funksiyalar, fayllar va OYD.'),
+        'ru': ('Алгоритмико-практический блок', 'Программирование (C++): алгоритмы, массивы, функции, файлы и ООП.'),
     },
     3: {
         'uz': ('Shaxsiy-psixologik blok', 'Debugging, jamoaviy ish, code review va hujjatdan o‘rganish.'),

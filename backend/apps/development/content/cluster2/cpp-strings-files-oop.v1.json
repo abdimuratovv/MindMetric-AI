@@ -1,0 +1,826 @@
+{
+  "schema_version": 2,
+  "sources": [
+    {
+      "id": "lecture-11",
+      "filename": "dasturlash-1-11.pdf",
+      "sha256": "e8b59a515eb2e12ad3497a660f4d8ef2b5dac3b7c3b22d8331fcfa15b186ce1a"
+    },
+    {
+      "id": "lecture-12",
+      "filename": "dasturlash-1-12.pdf",
+      "sha256": "ee5c11d8b9677177408c157f2b8c54cb4b93015200d8b3aaba3e1490bb3acbd9"
+    },
+    {
+      "id": "lecture-13",
+      "filename": "dasturlash-1-13.pdf",
+      "sha256": "1a3bf2cb63e33eb6347604c8e75cf8012958a80792b777ae1386c873ef9b99f4"
+    },
+    {
+      "id": "lecture-14",
+      "filename": "dasturlash-1-14.pdf",
+      "sha256": "23f7ff93ca6d758d9231e11793d9d5915024bbfd55f291d429a411d4211e1b39"
+    },
+    {
+      "id": "lecture-15",
+      "filename": "dasturlash-1-15.pdf",
+      "sha256": "ebc1d399600b62df81b466c850575f3eaafddda064b94031ae94ced37d417502"
+    }
+  ],
+  "module": {
+    "key": "cpp-strings-files-oop",
+    "version": 1,
+    "order": 3,
+    "title_uz": "Dasturlash 1: satrlar, fayllar, saralash va OYD",
+    "title_ru": "Программирование 1: строки, файлы, сортировка и ООП",
+    "content_language": "uz",
+    "indicator_keys": [
+      "algorithmic",
+      "problem_solving"
+    ],
+    "status": "draft",
+    "review_status": "internally_checked",
+    "diagnostic_coverage_note_uz": "Diagnostika savollari bilan xarita hali tasdiqlanmagan. Boshlang‘ich tekshiruv mavzu bo‘yicha dastlabki dalil beradi.",
+    "cluster": 2,
+    "topic_number": "2.3"
+  },
+  "skills": [
+    {
+      "key": "cpp-std-string",
+      "title_uz": "string turidagi satrlar",
+      "indicator_keys": [
+        "algorithmic",
+        "problem_solving"
+      ],
+      "prerequisite_keys": []
+    },
+    {
+      "key": "cpp-files",
+      "title_uz": "Fayllar va oqimlar",
+      "indicator_keys": [
+        "algorithmic",
+        "problem_solving"
+      ],
+      "prerequisite_keys": [
+        "cpp-std-string"
+      ]
+    },
+    {
+      "key": "cpp-sorting",
+      "title_uz": "Saralash algoritmlari",
+      "indicator_keys": [
+        "algorithmic",
+        "problem_solving"
+      ],
+      "prerequisite_keys": [
+        "cpp-files"
+      ]
+    },
+    {
+      "key": "cpp-classes",
+      "title_uz": "Sinf, obyekt va konstruktorlar",
+      "indicator_keys": [
+        "algorithmic",
+        "problem_solving"
+      ],
+      "prerequisite_keys": [
+        "cpp-sorting"
+      ]
+    },
+    {
+      "key": "cpp-object-arrays",
+      "title_uz": "Obyektlar massivi va sinflar munosabati",
+      "indicator_keys": [
+        "algorithmic",
+        "problem_solving"
+      ],
+      "prerequisite_keys": [
+        "cpp-classes"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "key": "cpp-std-string-lesson",
+      "skill_key": "cpp-std-string",
+      "title_uz": "string turidagi satrlar",
+      "theory_uz": [
+        "string — <string> kutubxonasidagi satr sinfi. U hajmini o‘zi boshqaradi: s = a + b satrlarni ulaydi, == ularning matnini taqqoslaydi.",
+        "s.length() belgilar (baytlar) sonini, s[i] esa i-indeksdagi belgini beradi; indekslar 0 dan boshlanadi.",
+        "s.substr(p, k) — p indeksdan boshlab k ta belgi. s.find(x) x ning birinchi indeksini qaytaradi, topilmasa string::npos.",
+        "cin >> s birinchi bo‘sh joygacha o‘qiydi, getline(cin, s) esa butun qatorni o‘qiydi."
+      ],
+      "worked_example": {
+        "prompt_uz": "s.substr(1, 3) nimani beradi?\n```cpp\nstring s = \"dastur\";\n```",
+        "solution_steps_uz": [
+          "Indekslar: d(0), a(1), s(2), t(3), u(4), r(5).",
+          "1-indeksdan 3 ta belgi: \"ast\"."
+        ],
+        "answer_uz": "ast"
+      }
+    },
+    {
+      "key": "cpp-files-lesson",
+      "skill_key": "cpp-files",
+      "title_uz": "Fayllar va oqimlar",
+      "theory_uz": [
+        "Fayllar bilan ishlash uchun <fstream> ulanadi: ofstream yozadi, ifstream o‘qiydi, fstream ikkalasini ham bajaradi.",
+        "ofstream f(\"a.txt\"); faylni yangidan yaratadi va eski mazmunini o‘chiradi. ios::app rejimida ma’lumot fayl oxiriga qo‘shiladi.",
+        "Ochilganini if (!f) yoki f.is_open() bilan tekshiring va oxirida f.close() chaqiring.",
+        "f >> x bo‘sh joygacha bo‘lgan qiymatni, getline(f, s) butun qatorni o‘qiydi. while (f >> x) fayl tugaguncha o‘qiydi."
+      ],
+      "worked_example": {
+        "prompt_uz": "a.txt ichida 2 5 8 yozilgan. s qancha bo‘ladi?\n```cpp\nifstream f(\"a.txt\");\nint x, s = 0;\nwhile (f >> x) s += x;\n```",
+        "solution_steps_uz": [
+          "Sikl 2, 5 va 8 ni ketma-ket o‘qiydi.",
+          "s = 2 + 5 + 8 = 15."
+        ],
+        "answer_uz": "15"
+      }
+    },
+    {
+      "key": "cpp-sorting-lesson",
+      "skill_key": "cpp-sorting",
+      "title_uz": "Saralash algoritmlari",
+      "theory_uz": [
+        "Saralash — elementlarni o‘sish yoki kamayish tartibida joylashtirish. Sodda usullar: pufakchasimon, tanlab va qo‘shib saralash.",
+        "Pufakchasimon usulda qo‘shni juftlar solishtirilib, noto‘g‘ri tartibdagilari almashtiriladi. Birinchi o‘tishdan keyin eng katta element oxiriga chiqadi.",
+        "Tanlab saralashda qolgan qismdan eng kichik element topilib, qismning boshiga qo‘yiladi. Qo‘shib saralashda navbatdagi element chapdagi tartiblangan qismning kerakli joyiga kiritiladi.",
+        "Uchala usulning murakkabligi O(n²): elementlar soni 2 marta oshsa, amallar taxminan 4 marta ko‘payadi."
+      ],
+      "worked_example": {
+        "prompt_uz": "5, 2, 9, 1 massivida pufakchasimon saralashning birinchi o‘tishidan keyin nima hosil bo‘ladi?",
+        "solution_steps_uz": [
+          "5 > 2 — almashadi: 2, 5, 9, 1.",
+          "5 < 9 — qoladi; 9 > 1 — almashadi: 2, 5, 1, 9."
+        ],
+        "answer_uz": "2, 5, 1, 9"
+      }
+    },
+    {
+      "key": "cpp-classes-lesson",
+      "skill_key": "cpp-classes",
+      "title_uz": "Sinf, obyekt va konstruktorlar",
+      "theory_uz": [
+        "Sinf (class) — maydonlar va metodlarni birlashtiruvchi yangi tur; obyekt — sinfning aniq nusxasi. Har bir obyektning o‘z maydonlari bor.",
+        "private a’zolar faqat sinf ichidan, public a’zolar tashqaridan ham ko‘rinadi. class da hech narsa yozilmasa, a’zolar private bo‘ladi.",
+        "Konstruktor sinf bilan bir nomda, qaytariladigan tursiz bo‘ladi va obyekt yaratilganda avtomatik ishlaydi. Destruktor ~ bilan boshlanadi va obyekt yo‘q bo‘lganda ishlaydi.",
+        "Inkapsulyatsiya — maydonlarni yashirib, ularga metodlar orqali murojaat qilish: metod noto‘g‘ri qiymatni o‘tkazmasligi mumkin."
+      ],
+      "worked_example": {
+        "prompt_uz": "b.value() qancha?\n```cpp\nclass Box {\n    int v;\npublic:\n    Box(int x) : v(x) {}\n    void twice() { v *= 2; }\n    int value() const { return v; }\n};\nBox b(6);\nb.twice();\n```",
+        "solution_steps_uz": [
+          "Konstruktor v = 6 qiladi.",
+          "twice() dan keyin v = 12."
+        ],
+        "answer_uz": "12"
+      }
+    },
+    {
+      "key": "cpp-object-arrays-lesson",
+      "skill_key": "cpp-object-arrays",
+      "title_uz": "Obyektlar massivi va sinflar munosabati",
+      "theory_uz": [
+        "Obyektlar massivida har bir element — obyekt: t[i].metod() ko‘rinishida murojaat qilinadi. Ko‘rsatkich orqali p->metod() ishlatiladi.",
+        "Initsializatsiya ro‘yxatida berilmagan elementlar parametrsiz konstruktor bilan yaratiladi; bunday konstruktor bo‘lmasa, kompilyatsiya xatosi chiqadi.",
+        "new T[n] bilan yaratilgan massiv delete[] bilan o‘chiriladi. O‘lchami o‘zgaradigan to‘plam uchun vector<T> qulay.",
+        "Sinflar orasida bog‘liqlik, assotsiatsiya, agregatsiya, kompozitsiya va vorislik bo‘ladi. Kompozitsiyada qism butunsiz yashamaydi."
+      ],
+      "worked_example": {
+        "prompt_uz": "t[2].get() qancha?\n```cpp\nclass P {\n    int v;\npublic:\n    P() : v(1) {}\n    P(int x) : v(x) {}\n    int get() const { return v; }\n};\nP t[3] = { P(7), P(9) };\n```",
+        "solution_steps_uz": [
+          "t[0] va t[1] parametrli konstruktor bilan yaratiladi.",
+          "t[2] berilmagan, P() ishlaydi: 1."
+        ],
+        "answer_uz": "1"
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "key": "cpp-std-string-practice-1",
+      "skill_key": "cpp-std-string",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nstring a = \"olma\", b = \"zor\";\nstring c = a + b;\ncout << c.length();\n```",
+      "options": [],
+      "answer_key": {
+        "value": "7"
+      },
+      "solution_steps_uz": [
+        "c = \"olmazor\".",
+        "Uzunligi 4 + 3 = 7."
+      ],
+      "common_error_uz": "Faqat bitta satr uzunligini yozish.",
+      "hint_uz": "+ satrlarni ulaydi.",
+      "source": {
+        "id": "lecture-11",
+        "origin": "authored",
+        "locator": "lecture-11/cpp-std-string"
+      }
+    },
+    {
+      "key": "cpp-std-string-practice-2",
+      "skill_key": "cpp-std-string",
+      "purpose": "practice",
+      "format": "single",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nstring s = \"kompyuter\";\ncout << s.substr(3, 4);\n```",
+      "options": [
+        {
+          "id": "a",
+          "text_uz": "mpyu",
+          "feedback_uz": "Bu 2-indeksdan boshlanadi."
+        },
+        {
+          "id": "b",
+          "text_uz": "pyuter",
+          "feedback_uz": "Bunda 4 ta emas, qolgan hamma belgi olingan."
+        },
+        {
+          "id": "c",
+          "text_uz": "pyut",
+          "feedback_uz": "3-indeksdan 4 ta belgi olingan."
+        }
+      ],
+      "answer_key": {
+        "option_id": "c"
+      },
+      "solution_steps_uz": [
+        "Indekslar: k(0), o(1), m(2), p(3).",
+        "3-indeksdan 4 ta belgi: pyut."
+      ],
+      "common_error_uz": "Indeksni 1 dan sanash yoki ikkinchi sonni oxirgi indeks deb olish.",
+      "hint_uz": "Ikkinchi argument — belgilar soni.",
+      "source": {
+        "id": "lecture-11",
+        "origin": "authored",
+        "locator": "lecture-11/cpp-std-string"
+      }
+    },
+    {
+      "key": "cpp-std-string-precheck",
+      "skill_key": "cpp-std-string",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nstring s = \"programma\";\ncout << s.find('r') + s.length();\n```",
+      "options": [],
+      "answer_key": {
+        "value": "10"
+      },
+      "solution_steps_uz": [
+        "Birinchi 'r' indeksi 1, uzunlik 9.",
+        "1 + 9 = 10."
+      ],
+      "common_error_uz": "Oxirgi 'r' indeksini olish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-11",
+        "origin": "authored",
+        "locator": "lecture-11/cpp-std-string"
+      }
+    },
+    {
+      "key": "cpp-std-string-postcheck",
+      "skill_key": "cpp-std-string",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nstring s = \"algoritm\";\ncout << s.find('i') + s.length();\n```",
+      "options": [],
+      "answer_key": {
+        "value": "13"
+      },
+      "solution_steps_uz": [
+        "'i' indeksi 5, uzunlik 8.",
+        "5 + 8 = 13."
+      ],
+      "common_error_uz": "Indeksni 1 dan sanash.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-11",
+        "origin": "authored",
+        "locator": "lecture-11/cpp-std-string"
+      }
+    },
+    {
+      "key": "cpp-files-practice-1",
+      "skill_key": "cpp-files",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "data.txt ichida 4 9 1 6 yozilgan. Ekranga nima chiqadi?\n```cpp\nifstream f(\"data.txt\");\nint x, c = 0;\nwhile (f >> x)\n    if (x > 3) c++;\ncout << c;\n```",
+      "options": [],
+      "answer_key": {
+        "value": "3"
+      },
+      "solution_steps_uz": [
+        "3 dan katta sonlar: 4, 9, 6.",
+        "c = 3."
+      ],
+      "common_error_uz": "Yig‘indini chiqaradi deb o‘ylash.",
+      "hint_uz": "c har mos son uchun 1 ga oshadi.",
+      "source": {
+        "id": "lecture-12",
+        "origin": "authored",
+        "locator": "lecture-12/cpp-files"
+      }
+    },
+    {
+      "key": "cpp-files-practice-2",
+      "skill_key": "cpp-files",
+      "purpose": "practice",
+      "format": "single",
+      "difficulty": "medium",
+      "prompt_uz": "a.txt da matn bor. ofstream f(\"a.txt\", ios::app); f << \"OK\"; bajarilsa nima bo‘ladi?",
+      "options": [
+        {
+          "id": "a",
+          "text_uz": "OK fayl boshiga yoziladi",
+          "feedback_uz": "app rejimi boshiga yozmaydi."
+        },
+        {
+          "id": "b",
+          "text_uz": "Eski matn saqlanadi, oxiriga OK qo‘shiladi",
+          "feedback_uz": "ios::app oxiriga qo‘shadi."
+        },
+        {
+          "id": "c",
+          "text_uz": "Eski matn o‘chib, faqat OK qoladi",
+          "feedback_uz": "Bu ios::app siz ochilganda bo‘ladi."
+        }
+      ],
+      "answer_key": {
+        "option_id": "b"
+      },
+      "solution_steps_uz": [
+        "ios::app — qo‘shib yozish rejimi.",
+        "Eski mazmun saqlanadi."
+      ],
+      "common_error_uz": "Har qanday ofstream faylni tozalaydi deb o‘ylash.",
+      "hint_uz": "app — append, ya’ni qo‘shish.",
+      "source": {
+        "id": "lecture-12",
+        "origin": "authored",
+        "locator": "lecture-12/cpp-files"
+      }
+    },
+    {
+      "key": "cpp-files-precheck",
+      "skill_key": "cpp-files",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "n.txt ichida 7 3 12 5 yozilgan. Ekranga nima chiqadi?\n```cpp\nifstream f(\"n.txt\");\nint x, m = 0;\nwhile (f >> x)\n    if (x > m) m = x;\ncout << m;\n```",
+      "options": [],
+      "answer_key": {
+        "value": "12"
+      },
+      "solution_steps_uz": [
+        "m har kattaroq son uchrasa yangilanadi: 7, keyin 12.",
+        "Javob: 12."
+      ],
+      "common_error_uz": "Oxirgi o‘qilgan sonni yozish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-12",
+        "origin": "authored",
+        "locator": "lecture-12/cpp-files"
+      }
+    },
+    {
+      "key": "cpp-files-postcheck",
+      "skill_key": "cpp-files",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "m.txt ichida 14 6 9 2 yozilgan. Ekranga nima chiqadi?\n```cpp\nifstream f(\"m.txt\");\nint x, m = 1000;\nwhile (f >> x)\n    if (x < m) m = x;\ncout << m;\n```",
+      "options": [],
+      "answer_key": {
+        "value": "2"
+      },
+      "solution_steps_uz": [
+        "m har kichikroq son uchrasa yangilanadi: 14, 6, keyin 2.",
+        "Javob: 2."
+      ],
+      "common_error_uz": "Birinchi o‘qilgan sonni yozish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-12",
+        "origin": "authored",
+        "locator": "lecture-12/cpp-files"
+      }
+    },
+    {
+      "key": "cpp-sorting-practice-1",
+      "skill_key": "cpp-sorting",
+      "purpose": "practice",
+      "format": "single",
+      "difficulty": "easy",
+      "prompt_uz": "7, 3, 8, 2, 5 massivida pufakchasimon saralashning 1-o‘tishidan keyin (o‘sish tartibi) massiv qanday bo‘ladi?",
+      "options": [
+        {
+          "id": "a",
+          "text_uz": "3, 7, 8, 2, 5",
+          "feedback_uz": "Bu faqat birinchi almashtirish."
+        },
+        {
+          "id": "b",
+          "text_uz": "3, 7, 2, 5, 8",
+          "feedback_uz": "Qo‘shni juftlar ketma-ket almashtirilgan, 8 oxirida."
+        },
+        {
+          "id": "c",
+          "text_uz": "2, 3, 5, 7, 8",
+          "feedback_uz": "Bu to‘liq saralangan massiv."
+        }
+      ],
+      "answer_key": {
+        "option_id": "b"
+      },
+      "solution_steps_uz": [
+        "7, 3 almashadi; 7, 8 qoladi; 8, 2 almashadi; 8, 5 almashadi.",
+        "Natija: 3, 7, 2, 5, 8."
+      ],
+      "common_error_uz": "O‘tishni to‘liq saralash deb tushunish.",
+      "hint_uz": "Har bir qo‘shni juftni navbat bilan tekshiring.",
+      "source": {
+        "id": "lecture-13",
+        "origin": "authored",
+        "locator": "lecture-13/cpp-sorting"
+      }
+    },
+    {
+      "key": "cpp-sorting-practice-2",
+      "skill_key": "cpp-sorting",
+      "purpose": "practice",
+      "format": "single",
+      "difficulty": "medium",
+      "prompt_uz": "29, 10, 14, 37, 13 massivida tanlab saralashning 1-o‘tishidan keyin massiv qanday bo‘ladi?",
+      "options": [
+        {
+          "id": "a",
+          "text_uz": "10, 29, 14, 37, 13",
+          "feedback_uz": "Eng kichik 10 birinchi element bilan almashgan."
+        },
+        {
+          "id": "b",
+          "text_uz": "10, 13, 14, 29, 37",
+          "feedback_uz": "Bu to‘liq saralangan massiv."
+        },
+        {
+          "id": "c",
+          "text_uz": "10, 14, 29, 13, 37",
+          "feedback_uz": "Bu pufakchasimon usulning bitta o‘tishi."
+        }
+      ],
+      "answer_key": {
+        "option_id": "a"
+      },
+      "solution_steps_uz": [
+        "Eng kichik element: 10.",
+        "U 29 bilan almashadi: 10, 29, 14, 37, 13."
+      ],
+      "common_error_uz": "Tanlab saralashni pufakchasimon bilan adashtirish.",
+      "hint_uz": "1-o‘tishda faqat bitta almashtirish bo‘ladi.",
+      "source": {
+        "id": "lecture-13",
+        "origin": "authored",
+        "locator": "lecture-13/cpp-sorting"
+      }
+    },
+    {
+      "key": "cpp-sorting-precheck",
+      "skill_key": "cpp-sorting",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "4, 1, 3, 2 massivini pufakchasimon usulda to‘liq saralashda nechta almashtirish bajariladi?",
+      "options": [],
+      "answer_key": {
+        "value": "4"
+      },
+      "solution_steps_uz": [
+        "1-o‘tish: 4 uch marta almashadi — 1, 3, 2, 4.",
+        "2-o‘tish: 3 va 2 almashadi. Jami: 4."
+      ],
+      "common_error_uz": "O‘tishlar sonini yozish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-13",
+        "origin": "authored",
+        "locator": "lecture-13/cpp-sorting"
+      }
+    },
+    {
+      "key": "cpp-sorting-postcheck",
+      "skill_key": "cpp-sorting",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "5, 3, 1, 4, 2 massivini pufakchasimon usulda to‘liq saralashda nechta almashtirish bajariladi?",
+      "options": [],
+      "answer_key": {
+        "value": "7"
+      },
+      "solution_steps_uz": [
+        "1-o‘tishda 4 ta almashtirish: 3, 1, 4, 2, 5.",
+        "Keyingi o‘tishlarda yana 3 ta. Jami: 7."
+      ],
+      "common_error_uz": "O‘tishlar sonini yozish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-13",
+        "origin": "authored",
+        "locator": "lecture-13/cpp-sorting"
+      }
+    },
+    {
+      "key": "cpp-classes-practice-1",
+      "skill_key": "cpp-classes",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nclass Counter {\n    int c;\npublic:\n    Counter() : c(0) {}\n    void inc() { c++; }\n    int get() const { return c; }\n};\nint main() {\n    Counter a, b;\n    a.inc(); a.inc(); b.inc();\n    cout << a.get() * 10 + b.get();\n}\n```",
+      "options": [],
+      "answer_key": {
+        "value": "21"
+      },
+      "solution_steps_uz": [
+        "a uchun inc() 2 marta, b uchun 1 marta chaqirilgan.",
+        "2 · 10 + 1 = 21."
+      ],
+      "common_error_uz": "Ikkala obyekt bitta c ni bo‘lishadi deb o‘ylash.",
+      "hint_uz": "Har bir obyektning o‘z maydoni bor.",
+      "source": {
+        "id": "lecture-14",
+        "origin": "authored",
+        "locator": "lecture-14/cpp-classes"
+      }
+    },
+    {
+      "key": "cpp-classes-practice-2",
+      "skill_key": "cpp-classes",
+      "purpose": "practice",
+      "format": "single",
+      "difficulty": "medium",
+      "prompt_uz": "class ichida kirish turi yozilmagan maydon qanday bo‘ladi?",
+      "options": [
+        {
+          "id": "a",
+          "text_uz": "public",
+          "feedback_uz": "public odatiy holat struct uchun."
+        },
+        {
+          "id": "b",
+          "text_uz": "protected",
+          "feedback_uz": "protected aniq yozilishi kerak."
+        },
+        {
+          "id": "c",
+          "text_uz": "private",
+          "feedback_uz": "class da odatiy kirish turi private."
+        }
+      ],
+      "answer_key": {
+        "option_id": "c"
+      },
+      "solution_steps_uz": [
+        "class va struct odatiy kirish turi bilan farqlanadi.",
+        "class da bu private."
+      ],
+      "common_error_uz": "struct qoidasi bilan adashtirish.",
+      "hint_uz": "Inkapsulyatsiya uchun yopiq holat odatiy qilingan.",
+      "source": {
+        "id": "lecture-14",
+        "origin": "authored",
+        "locator": "lecture-14/cpp-classes"
+      }
+    },
+    {
+      "key": "cpp-classes-precheck",
+      "skill_key": "cpp-classes",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nclass Mark {\n    int v = 0;\npublic:\n    void set(int x) { if (x >= 0 && x <= 100) v = x; }\n    int get() const { return v; }\n};\nint main() {\n    Mark m;\n    m.set(85);\n    m.set(150);\n    cout << m.get();\n}\n```",
+      "options": [],
+      "answer_key": {
+        "value": "85"
+      },
+      "solution_steps_uz": [
+        "set(85) v ni 85 qiladi.",
+        "150 shartdan o‘tmaydi, v = 85 qoladi."
+      ],
+      "common_error_uz": "Oxirgi chaqiruv har doim qiymatni yozadi deb o‘ylash.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-14",
+        "origin": "authored",
+        "locator": "lecture-14/cpp-classes"
+      }
+    },
+    {
+      "key": "cpp-classes-postcheck",
+      "skill_key": "cpp-classes",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nclass Age {\n    int v = 0;\npublic:\n    void set(int x) { if (x > 0 && x < 120) v = x; }\n    int get() const { return v; }\n};\nint main() {\n    Age a;\n    a.set(19);\n    a.set(-5);\n    cout << a.get();\n}\n```",
+      "options": [],
+      "answer_key": {
+        "value": "19"
+      },
+      "solution_steps_uz": [
+        "set(19) v ni 19 qiladi.",
+        "-5 shartdan o‘tmaydi, v = 19 qoladi."
+      ],
+      "common_error_uz": "Oxirgi chaqiruv har doim qiymatni yozadi deb o‘ylash.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-14",
+        "origin": "authored",
+        "locator": "lecture-14/cpp-classes"
+      }
+    },
+    {
+      "key": "cpp-object-arrays-practice-1",
+      "skill_key": "cpp-object-arrays",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nclass P {\n    int v;\npublic:\n    P() : v(5) {}\n    P(int x) : v(x) {}\n    int get() const { return v; }\n};\nint main() {\n    P t[4] = { P(2), P(8) };\n    int s = 0;\n    for (int i = 0; i < 4; i++) s += t[i].get();\n    cout << s;\n}\n```",
+      "options": [],
+      "answer_key": {
+        "value": "20"
+      },
+      "solution_steps_uz": [
+        "Qiymatlar: 2, 8, 5, 5.",
+        "Yig‘indi: 20."
+      ],
+      "common_error_uz": "Berilmagan elementlarni 0 deb olish.",
+      "hint_uz": "Parametrsiz konstruktor nima yozishiga qarang.",
+      "source": {
+        "id": "lecture-15",
+        "origin": "authored",
+        "locator": "lecture-15/cpp-object-arrays"
+      }
+    },
+    {
+      "key": "cpp-object-arrays-practice-2",
+      "skill_key": "cpp-object-arrays",
+      "purpose": "practice",
+      "format": "single",
+      "difficulty": "medium",
+      "prompt_uz": "P *d = new P[10]; bilan yaratilgan massiv qanday o‘chiriladi?",
+      "options": [
+        {
+          "id": "a",
+          "text_uz": "free(d);",
+          "feedback_uz": "free new bilan ajratilgan xotira uchun emas."
+        },
+        {
+          "id": "b",
+          "text_uz": "delete[] d;",
+          "feedback_uz": "new[] ga delete[] mos keladi."
+        },
+        {
+          "id": "c",
+          "text_uz": "delete d;",
+          "feedback_uz": "Bu bitta obyekt uchun."
+        }
+      ],
+      "answer_key": {
+        "option_id": "b"
+      },
+      "solution_steps_uz": [
+        "Massiv new[] bilan ajratilgan.",
+        "Demak delete[] d; kerak."
+      ],
+      "common_error_uz": "Qavslarsiz delete ishlatish.",
+      "hint_uz": "Ajratish va bo‘shatish shakli juft bo‘lishi kerak.",
+      "source": {
+        "id": "lecture-15",
+        "origin": "authored",
+        "locator": "lecture-15/cpp-object-arrays"
+      }
+    },
+    {
+      "key": "cpp-object-arrays-precheck",
+      "skill_key": "cpp-object-arrays",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nclass S {\npublic:\n    int ball;\n    S(int b) : ball(b) {}\n};\nint main() {\n    S g[3] = { S(70), S(91), S(84) };\n    int k = 0;\n    for (int i = 1; i < 3; i++)\n        if (g[i].ball > g[k].ball) k = i;\n    cout << g[k].ball;\n}\n```",
+      "options": [],
+      "answer_key": {
+        "value": "91"
+      },
+      "solution_steps_uz": [
+        "k eng katta balli obyekt indeksini saqlaydi.",
+        "Eng katta ball: 91."
+      ],
+      "common_error_uz": "Indeks bilan ballni adashtirish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-15",
+        "origin": "authored",
+        "locator": "lecture-15/cpp-object-arrays"
+      }
+    },
+    {
+      "key": "cpp-object-arrays-postcheck",
+      "skill_key": "cpp-object-arrays",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nclass S {\npublic:\n    int ball;\n    S(int b) : ball(b) {}\n};\nint main() {\n    S g[3] = { S(88), S(63), S(95) };\n    int k = 0;\n    for (int i = 1; i < 3; i++)\n        if (g[i].ball < g[k].ball) k = i;\n    cout << g[k].ball;\n}\n```",
+      "options": [],
+      "answer_key": {
+        "value": "63"
+      },
+      "solution_steps_uz": [
+        "k eng kichik balli obyekt indeksini saqlaydi.",
+        "Eng kichik ball: 63."
+      ],
+      "common_error_uz": "Indeks bilan ballni adashtirish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-15",
+        "origin": "authored",
+        "locator": "lecture-15/cpp-object-arrays"
+      }
+    }
+  ],
+  "diagnostic_links": [],
+  "blueprint": {
+    "precheck_order": [
+      "cpp-std-string-precheck",
+      "cpp-files-precheck",
+      "cpp-sorting-precheck",
+      "cpp-classes-precheck",
+      "cpp-object-arrays-precheck"
+    ],
+    "practice_order": [
+      "cpp-std-string-practice-1",
+      "cpp-files-practice-1",
+      "cpp-sorting-practice-1",
+      "cpp-classes-practice-1",
+      "cpp-object-arrays-practice-1",
+      "cpp-std-string-practice-2",
+      "cpp-files-practice-2",
+      "cpp-sorting-practice-2",
+      "cpp-classes-practice-2",
+      "cpp-object-arrays-practice-2"
+    ],
+    "postcheck_order": [
+      "cpp-std-string-postcheck",
+      "cpp-files-postcheck",
+      "cpp-sorting-postcheck",
+      "cpp-classes-postcheck",
+      "cpp-object-arrays-postcheck"
+    ],
+    "matched_pairs": [
+      {
+        "skill_key": "cpp-std-string",
+        "difficulty": "medium",
+        "precheck_key": "cpp-std-string-precheck",
+        "postcheck_key": "cpp-std-string-postcheck"
+      },
+      {
+        "skill_key": "cpp-files",
+        "difficulty": "medium",
+        "precheck_key": "cpp-files-precheck",
+        "postcheck_key": "cpp-files-postcheck"
+      },
+      {
+        "skill_key": "cpp-sorting",
+        "difficulty": "medium",
+        "precheck_key": "cpp-sorting-precheck",
+        "postcheck_key": "cpp-sorting-postcheck"
+      },
+      {
+        "skill_key": "cpp-classes",
+        "difficulty": "medium",
+        "precheck_key": "cpp-classes-precheck",
+        "postcheck_key": "cpp-classes-postcheck"
+      },
+      {
+        "skill_key": "cpp-object-arrays",
+        "difficulty": "medium",
+        "precheck_key": "cpp-object-arrays-precheck",
+        "postcheck_key": "cpp-object-arrays-postcheck"
+      }
+    ],
+    "unseen_postcheck_sets": 1,
+    "comparison_note_uz": "Ko‘nikma va tahririy qiyinlik bo‘yicha juftlangan; statistik tenglashtirish va umumiy qobiliyat o‘sishi da’vosi yo‘q.",
+    "exhaustion_note_uz": "Bitta mustaqil yakuniy tekshiruv to‘plami bor. Yangi bank bo‘lmasa qayta o‘sish o‘lchovi olinmaydi."
+  },
+  "notation_uz": [
+    "Kod C++ tilida berilgan. Alohida yozilmagan bo‘lsa, kerakli kutubxonalar ulangan va using namespace std; yozilgan deb hisoblanadi.",
+    "cout faqat ko‘rsatilgan qiymatlarni chiqaradi; bo‘sh joy va yangi qator faqat kodda yozilganida chiqadi.",
+    "Savollarda butun sonli o‘zgaruvchilar o‘z turi chegarasidan chiqmaydi."
+  ]
+}

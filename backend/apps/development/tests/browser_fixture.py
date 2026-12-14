@@ -18,7 +18,8 @@ from rest_framework_simplejwt.tokens import AccessToken
 from apps.accounts.models import StudentProfile
 from apps.assessments.content import MCQ_QUESTIONS
 from apps.assessments.models import CognitiveQuestion
-from apps.development.content_loader import BUNDLED_CONTENT, bundled_contents, import_bundle, publish_module, read_content
+from apps.development.content_loader import BUNDLED_CONTENT, import_bundle, publish_module, read_content
+from apps.development.tests.legacy import bundled_contents
 
 call_command('migrate', verbosity=0, interactive=False)
 if os.environ.get('DEVELOPMENT_BROWSER_CLUSTERS') == 'all':

@@ -12,7 +12,8 @@ from rest_framework.test import APIClient
 from apps.accounts.models import StudentProfile
 from apps.assessments.content import MCQ_QUESTIONS
 from apps.assessments.models import CognitiveQuestion
-from apps.development.content_loader import bundled_contents,import_bundle,publish_module
+from apps.development.content_loader import import_bundle, publish_module
+from apps.development.tests.legacy import bundled_contents
 from apps.development.models import DevelopmentAnswer,DevelopmentModule,DevelopmentSession
 from apps.development.progress import start_session,submit_answer,finish_session,complete_lesson
 from apps.development.translations import DIRECTORY,bundled_translation,validate_translation

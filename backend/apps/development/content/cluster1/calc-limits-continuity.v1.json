@@ -1,0 +1,733 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "lecture-01",
+      "filename": "hisob-1-01.pdf",
+      "sha256": "5a893c4b9dd541ea1b35d581efe3ddb54b02a9bf3832ae7c75a1c4f4df02a573"
+    },
+    {
+      "id": "lecture-02",
+      "filename": "hisob-1-02.pdf",
+      "sha256": "a6b7dc59c4dd9d4540d23ecf96808a61009f01f09615f7fe2c9326f1e44357dd"
+    },
+    {
+      "id": "lecture-03",
+      "filename": "hisob-1-03.pdf",
+      "sha256": "c59fefd72259806e3352871c2b4162e6382d9292e9f55d8131f3a49a06a92d80"
+    },
+    {
+      "id": "lecture-04",
+      "filename": "hisob-1-04.pdf",
+      "sha256": "254708f90b0076dc7deeb7bc4b165253066b788df2c8e1396fec59efbf985712"
+    },
+    {
+      "id": "lecture-05",
+      "filename": "hisob-1-05.pdf",
+      "sha256": "c69cdab7ab68a5761f34ef094a2626f7bcd039bad0547a47865b71ed630befad"
+    }
+  ],
+  "module": {
+    "key": "calc-limits-continuity",
+    "version": 1,
+    "order": 1,
+    "title_uz": "Hisob 1: limit, uzluksizlik va koordinatalar",
+    "title_ru": "Вычисление 1: предел, непрерывность и координаты",
+    "content_language": "uz",
+    "indicator_keys": [
+      "math"
+    ],
+    "status": "draft",
+    "review_status": "internally_checked",
+    "diagnostic_coverage_note_uz": "Diagnostika savollari bilan xarita hali tasdiqlanmagan. Boshlang‘ich tekshiruv mavzu bo‘yicha dastlabki dalil beradi."
+  },
+  "skills": [
+    {
+      "key": "calc-sequence-limit",
+      "title_uz": "Sonli ketma-ketlik va uning limiti",
+      "indicator_keys": [
+        "math"
+      ],
+      "prerequisite_keys": []
+    },
+    {
+      "key": "calc-function-limit",
+      "title_uz": "Funksiya limiti va noaniqliklar",
+      "indicator_keys": [
+        "math"
+      ],
+      "prerequisite_keys": [
+        "calc-sequence-limit"
+      ]
+    },
+    {
+      "key": "calc-remarkable-limits",
+      "title_uz": "Ajoyib limitlar va ekvivalentlar",
+      "indicator_keys": [
+        "math"
+      ],
+      "prerequisite_keys": [
+        "calc-function-limit"
+      ]
+    },
+    {
+      "key": "calc-continuity",
+      "title_uz": "Uzluksizlik va uzilish nuqtalari",
+      "indicator_keys": [
+        "math"
+      ],
+      "prerequisite_keys": [
+        "calc-remarkable-limits"
+      ]
+    },
+    {
+      "key": "calc-polar-conics",
+      "title_uz": "Qutb koordinatalari va ikkinchi tartibli chiziqlar",
+      "indicator_keys": [
+        "math"
+      ],
+      "prerequisite_keys": [
+        "calc-continuity"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "key": "calc-sequence-limit-lesson",
+      "skill_key": "calc-sequence-limit",
+      "title_uz": "Sonli ketma-ketlik va uning limiti",
+      "theory_uz": [
+        "Sonli ketma-ketlik — har bir natural n ga aₙ son mos qo‘yilgan qoida. Masalan, aₙ = 1/n: 1, 1/2, 1/3, …",
+        "a soni ketma-ketlikning limiti deyiladi, agar har qanday ε > 0 uchun shunday N topilsaki, n > N da |aₙ − a| < ε bo‘lsa. Limiti bor ketma-ketlik yaqinlashuvchi, aks holda uzoqlashuvchi.",
+        "Yaqinlashuvchi ketma-ketliklar uchun yig‘indi, ko‘paytma va bo‘linmaning limiti limitlarning yig‘indisi, ko‘paytmasi va bo‘linmasiga teng (maxraj limiti noldan farqli). 1/n → 0, |q| < 1 bo‘lsa qⁿ → 0.",
+        "n ga bog‘liq kasrda surat va maxrajni n ning eng katta darajasiga bo‘ling. Monoton va chegaralangan ketma-ketlik albatta yaqinlashadi."
+      ],
+      "worked_example": {
+        "prompt_uz": "lim (3n + 1)/(n + 2) ni toping (n → ∞).",
+        "solution_steps_uz": [
+          "Surat va maxrajni n ga bo‘lamiz: (3 + 1/n)/(1 + 2/n).",
+          "1/n → 0, shuning uchun limit 3/1 = 3."
+        ],
+        "answer_uz": "3"
+      }
+    },
+    {
+      "key": "calc-function-limit-lesson",
+      "skill_key": "calc-function-limit",
+      "title_uz": "Funksiya limiti va noaniqliklar",
+      "theory_uz": [
+        "x → a da f(x) → b bo‘lsa, b funksiyaning limiti deyiladi: x a ga yetarlicha yaqin bo‘lganda f(x) b ga istalgancha yaqin bo‘ladi. a nuqtaning o‘zida funksiya aniqlanmagan bo‘lishi mumkin.",
+        "Chap (x → a − 0) va o‘ng (x → a + 0) limitlar mavjud va teng bo‘lsagina limit mavjud.",
+        "Avval x = a ni qo‘yib ko‘ring. 0/0 noaniqlik chiqsa, surat va maxrajni ko‘paytuvchilarga ajrating yoki ildizli ifodani qo‘shmasiga ko‘paytiring.",
+        "x → ∞ da ∞/∞ noaniqlik eng katta darajaga bo‘lish bilan ochiladi."
+      ],
+      "worked_example": {
+        "prompt_uz": "lim (x² − 4)/(x − 2) ni toping (x → 2).",
+        "solution_steps_uz": [
+          "0/0 noaniqlik: x² − 4 = (x − 2)(x + 2).",
+          "Qisqartirgach x + 2 qoladi, limit 4."
+        ],
+        "answer_uz": "4"
+      }
+    },
+    {
+      "key": "calc-remarkable-limits-lesson",
+      "skill_key": "calc-remarkable-limits",
+      "title_uz": "Ajoyib limitlar va ekvivalentlar",
+      "theory_uz": [
+        "Birinchi ajoyib limit: x → 0 da sin x / x → 1 (x radianlarda).",
+        "Ikkinchi ajoyib limit: n → ∞ da (1 + 1/n)ⁿ → e ≈ 2,718.",
+        "x → 0 da ekvivalentlar: sin x ~ x, tg x ~ x, ln(1 + x) ~ x, eˣ − 1 ~ x, 1 − cos x ~ x²/2.",
+        "Ekvivalent bilan almashtirish faqat ko‘paytma va bo‘linmada xavfsiz; yig‘indi yoki ayirmada bosh hadlar qisqarib ketishi mumkin."
+      ],
+      "worked_example": {
+        "prompt_uz": "lim sin 3x / x ni toping (x → 0).",
+        "solution_steps_uz": [
+          "sin 3x ~ 3x.",
+          "3x/x = 3."
+        ],
+        "answer_uz": "3"
+      }
+    },
+    {
+      "key": "calc-continuity-lesson",
+      "skill_key": "calc-continuity",
+      "title_uz": "Uzluksizlik va uzilish nuqtalari",
+      "theory_uz": [
+        "f funksiya x₀ nuqtada uzluksiz, agar: f(x₀) aniqlangan, x → x₀ da limit mavjud va limit f(x₀) ga teng.",
+        "Tuzatib bo‘ladigan uzilish: chap va o‘ng limitlar teng, lekin f(x₀) yo‘q yoki boshqacha. 1-tur (sakrash): chekli chap va o‘ng limitlar har xil. 2-tur: bir tomonlama limitlardan biri cheksiz yoki mavjud emas.",
+        "Bo‘lak-bo‘lak berilgan funksiya ulanish nuqtasida uzluksiz bo‘lishi uchun ikkala formula shu nuqtada bir xil qiymat berishi kerak.",
+        "Kesmada uzluksiz funksiya eng katta va eng kichik qiymatiga erishadi hamda oraliq qiymatlarning barchasini qabul qiladi."
+      ],
+      "worked_example": {
+        "prompt_uz": "f(x) = (x² − 1)/(x − 1) funksiyaning x = 1 dagi uzilishi qanday tuzatiladi?",
+        "solution_steps_uz": [
+          "x ≠ 1 da f(x) = x + 1.",
+          "Limit 2 ga teng, demak f(1) = 2 deb olinadi."
+        ],
+        "answer_uz": "f(1) = 2"
+      }
+    },
+    {
+      "key": "calc-polar-conics-lesson",
+      "skill_key": "calc-polar-conics",
+      "title_uz": "Qutb koordinatalari va ikkinchi tartibli chiziqlar",
+      "theory_uz": [
+        "Qutb koordinatalari (r, φ): r — qutbgacha masofa, φ — qutb o‘qidan burchak. Bog‘lanish: x = r cos φ, y = r sin φ, r = √(x² + y²), tg φ = y/x (chorakni hisobga olib).",
+        "Aylana: (x − a)² + (y − b)² = R². Umumiy ko‘rinishdagi tenglamada to‘la kvadrat ajratiladi.",
+        "Ellips: x²/a² + y²/b² = 1 (a > b), fokuslar (±c, 0), c² = a² − b². Giperbola: x²/a² − y²/b² = 1, c² = a² + b².",
+        "Parabola y² = 2px: fokusi (p/2, 0), direktrisasi x = −p/2."
+      ],
+      "worked_example": {
+        "prompt_uz": "(1, √3) nuqtaning qutb koordinatalarini toping.",
+        "solution_steps_uz": [
+          "r = √(1 + 3) = 2.",
+          "tg φ = √3, nuqta 1-chorakda: φ = π/3."
+        ],
+        "answer_uz": "(2, π/3)"
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "key": "calc-sequence-limit-practice-1",
+      "skill_key": "calc-sequence-limit",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "lim (6n² − n)/(2n² + 5) ni hisoblang (n → ∞).",
+      "options": [],
+      "answer_key": {
+        "value": "3"
+      },
+      "solution_steps_uz": [
+        "n² ga bo‘lamiz: (6 − 1/n)/(2 + 5/n²).",
+        "Limit: 6/2 = 3."
+      ],
+      "common_error_uz": "Faqat ozod hadlarni solishtirish.",
+      "hint_uz": "Eng katta darajaga bo‘ling.",
+      "source": {
+        "id": "lecture-01",
+        "origin": "authored",
+        "locator": "lecture-01/calc-sequence-limit"
+      }
+    },
+    {
+      "key": "calc-sequence-limit-practice-2",
+      "skill_key": "calc-sequence-limit",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "lim (4n + 7)/(n² + 1) ni hisoblang (n → ∞).",
+      "options": [],
+      "answer_key": {
+        "value": "0"
+      },
+      "solution_steps_uz": [
+        "n² ga bo‘lamiz: (4/n + 7/n²)/(1 + 1/n²).",
+        "Surat 0 ga intiladi: limit 0."
+      ],
+      "common_error_uz": "Limitni 4 deb olish.",
+      "hint_uz": "Surat va maxrajning darajalarini solishtiring.",
+      "source": {
+        "id": "lecture-01",
+        "origin": "authored",
+        "locator": "lecture-01/calc-sequence-limit"
+      }
+    },
+    {
+      "key": "calc-sequence-limit-precheck",
+      "skill_key": "calc-sequence-limit",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "lim (8n − 3)/(2n + 9) ni hisoblang (n → ∞).",
+      "options": [],
+      "answer_key": {
+        "value": "4"
+      },
+      "solution_steps_uz": [
+        "n ga bo‘lamiz: (8 − 3/n)/(2 + 9/n).",
+        "Limit: 8/2 = 4."
+      ],
+      "common_error_uz": "Ozod hadlar nisbatini olish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-01",
+        "origin": "authored",
+        "locator": "lecture-01/calc-sequence-limit"
+      }
+    },
+    {
+      "key": "calc-sequence-limit-postcheck",
+      "skill_key": "calc-sequence-limit",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "lim (15n + 4)/(5n − 1) ni hisoblang (n → ∞).",
+      "options": [],
+      "answer_key": {
+        "value": "3"
+      },
+      "solution_steps_uz": [
+        "n ga bo‘lamiz: (15 + 4/n)/(5 − 1/n).",
+        "Limit: 15/5 = 3."
+      ],
+      "common_error_uz": "Ozod hadlar nisbatini olish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-01",
+        "origin": "authored",
+        "locator": "lecture-01/calc-sequence-limit"
+      }
+    },
+    {
+      "key": "calc-function-limit-practice-1",
+      "skill_key": "calc-function-limit",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "lim (x² − 9)/(x − 3) ni hisoblang (x → 3).",
+      "options": [],
+      "answer_key": {
+        "value": "6"
+      },
+      "solution_steps_uz": [
+        "x² − 9 = (x − 3)(x + 3).",
+        "Limit x + 3 → 6."
+      ],
+      "common_error_uz": "0/0 ni 0 deb hisoblash.",
+      "hint_uz": "Suratni ko‘paytuvchilarga ajrating.",
+      "source": {
+        "id": "lecture-02",
+        "origin": "authored",
+        "locator": "lecture-02/calc-function-limit"
+      }
+    },
+    {
+      "key": "calc-function-limit-practice-2",
+      "skill_key": "calc-function-limit",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "lim (√(x + 4) − 2)/x ni hisoblang (x → 0). Javobni kasr ko‘rinishida yozing.",
+      "options": [],
+      "answer_key": {
+        "value": "1/4"
+      },
+      "solution_steps_uz": [
+        "Qo‘shmasiga ko‘paytiramiz: x/(x(√(x + 4) + 2)).",
+        "1/(√4 + 2) = 1/4."
+      ],
+      "common_error_uz": "Limitni 0 deb olish.",
+      "hint_uz": "Ildizli ifodaning qo‘shmasidan foydalaning.",
+      "source": {
+        "id": "lecture-02",
+        "origin": "authored",
+        "locator": "lecture-02/calc-function-limit"
+      }
+    },
+    {
+      "key": "calc-function-limit-precheck",
+      "skill_key": "calc-function-limit",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "lim (x² + 4x − 5)/(x − 1) ni hisoblang (x → 1).",
+      "options": [],
+      "answer_key": {
+        "value": "6"
+      },
+      "solution_steps_uz": [
+        "x² + 4x − 5 = (x − 1)(x + 5).",
+        "x + 5 → 6."
+      ],
+      "common_error_uz": "0/0 ni 0 deb hisoblash.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-02",
+        "origin": "authored",
+        "locator": "lecture-02/calc-function-limit"
+      }
+    },
+    {
+      "key": "calc-function-limit-postcheck",
+      "skill_key": "calc-function-limit",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "lim (x² + 5x − 14)/(x − 2) ni hisoblang (x → 2).",
+      "options": [],
+      "answer_key": {
+        "value": "9"
+      },
+      "solution_steps_uz": [
+        "x² + 5x − 14 = (x − 2)(x + 7).",
+        "x + 7 → 9."
+      ],
+      "common_error_uz": "0/0 ni 0 deb hisoblash.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-02",
+        "origin": "authored",
+        "locator": "lecture-02/calc-function-limit"
+      }
+    },
+    {
+      "key": "calc-remarkable-limits-practice-1",
+      "skill_key": "calc-remarkable-limits",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "lim sin 5x / x ni hisoblang (x → 0).",
+      "options": [],
+      "answer_key": {
+        "value": "5"
+      },
+      "solution_steps_uz": [
+        "sin 5x ~ 5x.",
+        "5x/x = 5."
+      ],
+      "common_error_uz": "Javobni 1 deb yozish.",
+      "hint_uz": "Sinus argumentiga ekvivalent qo‘llang.",
+      "source": {
+        "id": "lecture-03",
+        "origin": "authored",
+        "locator": "lecture-03/calc-remarkable-limits"
+      }
+    },
+    {
+      "key": "calc-remarkable-limits-practice-2",
+      "skill_key": "calc-remarkable-limits",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "lim (1 − cos 4x)/x² ni hisoblang (x → 0).",
+      "options": [],
+      "answer_key": {
+        "value": "8"
+      },
+      "solution_steps_uz": [
+        "1 − cos 4x ~ (4x)²/2 = 8x².",
+        "8x²/x² = 8."
+      ],
+      "common_error_uz": "Argumentni kvadratga oshirishni unutish.",
+      "hint_uz": "1 − cos t ~ t²/2 bo‘lib, t = 4x.",
+      "source": {
+        "id": "lecture-03",
+        "origin": "authored",
+        "locator": "lecture-03/calc-remarkable-limits"
+      }
+    },
+    {
+      "key": "calc-remarkable-limits-precheck",
+      "skill_key": "calc-remarkable-limits",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "lim tg 6x / sin 2x ni hisoblang (x → 0).",
+      "options": [],
+      "answer_key": {
+        "value": "3"
+      },
+      "solution_steps_uz": [
+        "tg 6x ~ 6x, sin 2x ~ 2x.",
+        "6x/2x = 3."
+      ],
+      "common_error_uz": "Argument koeffitsientlarini ayirish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-03",
+        "origin": "authored",
+        "locator": "lecture-03/calc-remarkable-limits"
+      }
+    },
+    {
+      "key": "calc-remarkable-limits-postcheck",
+      "skill_key": "calc-remarkable-limits",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "lim ln(1 + 8x)/(e²ˣ − 1) ni hisoblang (x → 0).",
+      "options": [],
+      "answer_key": {
+        "value": "4"
+      },
+      "solution_steps_uz": [
+        "ln(1 + 8x) ~ 8x, e²ˣ − 1 ~ 2x.",
+        "8x/2x = 4."
+      ],
+      "common_error_uz": "Argument koeffitsientlarini ayirish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-03",
+        "origin": "authored",
+        "locator": "lecture-03/calc-remarkable-limits"
+      }
+    },
+    {
+      "key": "calc-continuity-practice-1",
+      "skill_key": "calc-continuity",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "f(x) = (x² − 25)/(x − 5), x ≠ 5, va f(5) = a. a ning qanday qiymatida f uzluksiz?",
+      "options": [],
+      "answer_key": {
+        "value": "10"
+      },
+      "solution_steps_uz": [
+        "x ≠ 5 da f(x) = x + 5.",
+        "Limit 10, demak a = 10."
+      ],
+      "common_error_uz": "a = 0 deb olish.",
+      "hint_uz": "Uzluksizlik limit va qiymat tengligini talab qiladi.",
+      "source": {
+        "id": "lecture-04",
+        "origin": "authored",
+        "locator": "lecture-04/calc-continuity"
+      }
+    },
+    {
+      "key": "calc-continuity-practice-2",
+      "skill_key": "calc-continuity",
+      "purpose": "practice",
+      "format": "single",
+      "difficulty": "medium",
+      "prompt_uz": "f(x) = |x|/x funksiyaning x = 0 dagi uzilishi qaysi turga kiradi?",
+      "options": [
+        {
+          "id": "a",
+          "text_uz": "Tuzatib bo‘ladigan",
+          "feedback_uz": "Buning uchun chap va o‘ng limitlar teng bo‘lishi kerak."
+        },
+        {
+          "id": "b",
+          "text_uz": "2-tur",
+          "feedback_uz": "2-turda limit cheksiz yoki mavjud emas."
+        },
+        {
+          "id": "c",
+          "text_uz": "1-tur (sakrash)",
+          "feedback_uz": "Chap limit −1, o‘ng limit 1: chekli va har xil."
+        }
+      ],
+      "answer_key": {
+        "option_id": "c"
+      },
+      "solution_steps_uz": [
+        "x > 0 da f = 1, x < 0 da f = −1.",
+        "Chekli sakrash bor."
+      ],
+      "common_error_uz": "Har qanday aniqlanmagan nuqtani tuzatib bo‘ladi deb o‘ylash.",
+      "hint_uz": "Chap va o‘ng limitlarni alohida hisoblang.",
+      "source": {
+        "id": "lecture-04",
+        "origin": "authored",
+        "locator": "lecture-04/calc-continuity"
+      }
+    },
+    {
+      "key": "calc-continuity-precheck",
+      "skill_key": "calc-continuity",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "f(x) = kx + 1 (x ≤ 2) va f(x) = x² + 3 (x > 2). k ning qanday qiymatida f uzluksiz?",
+      "options": [],
+      "answer_key": {
+        "value": "3"
+      },
+      "solution_steps_uz": [
+        "x = 2 da: 2k + 1 = 2² + 3 = 7.",
+        "k = 3."
+      ],
+      "common_error_uz": "Faqat bitta formulaga qo‘yish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-04",
+        "origin": "authored",
+        "locator": "lecture-04/calc-continuity"
+      }
+    },
+    {
+      "key": "calc-continuity-postcheck",
+      "skill_key": "calc-continuity",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "f(x) = kx − 2 (x ≤ 3) va f(x) = x² + 1 (x > 3). k ning qanday qiymatida f uzluksiz?",
+      "options": [],
+      "answer_key": {
+        "value": "4"
+      },
+      "solution_steps_uz": [
+        "x = 3 da: 3k − 2 = 3² + 1 = 10.",
+        "k = 4."
+      ],
+      "common_error_uz": "Faqat bitta formulaga qo‘yish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-04",
+        "origin": "authored",
+        "locator": "lecture-04/calc-continuity"
+      }
+    },
+    {
+      "key": "calc-polar-conics-practice-1",
+      "skill_key": "calc-polar-conics",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "(6, 8) nuqtaning qutb radiusi r nechaga teng?",
+      "options": [],
+      "answer_key": {
+        "value": "10"
+      },
+      "solution_steps_uz": [
+        "r = √(6² + 8²).",
+        "√100 = 10."
+      ],
+      "common_error_uz": "Koordinatalarni shunchaki qo‘shish.",
+      "hint_uz": "Pifagor teoremasidan foydalaning.",
+      "source": {
+        "id": "lecture-05",
+        "origin": "authored",
+        "locator": "lecture-05/calc-polar-conics"
+      }
+    },
+    {
+      "key": "calc-polar-conics-practice-2",
+      "skill_key": "calc-polar-conics",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "x²/25 + y²/9 = 1 ellips uchun c (markazdan fokusgacha masofa) nechaga teng?",
+      "options": [],
+      "answer_key": {
+        "value": "4"
+      },
+      "solution_steps_uz": [
+        "a² = 25, b² = 9.",
+        "c² = 25 − 9 = 16, c = 4."
+      ],
+      "common_error_uz": "c² = a² + b² deb olish.",
+      "hint_uz": "Ellipsda c² = a² − b².",
+      "source": {
+        "id": "lecture-05",
+        "origin": "authored",
+        "locator": "lecture-05/calc-polar-conics"
+      }
+    },
+    {
+      "key": "calc-polar-conics-precheck",
+      "skill_key": "calc-polar-conics",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "x² + y² − 6x + 8y = 0 aylananing radiusi nechaga teng?",
+      "options": [],
+      "answer_key": {
+        "value": "5"
+      },
+      "solution_steps_uz": [
+        "(x − 3)² + (y + 4)² = 9 + 16.",
+        "R² = 25, R = 5."
+      ],
+      "common_error_uz": "R² ni radius deb yozish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-05",
+        "origin": "authored",
+        "locator": "lecture-05/calc-polar-conics"
+      }
+    },
+    {
+      "key": "calc-polar-conics-postcheck",
+      "skill_key": "calc-polar-conics",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "x² + y² + 10x − 24y = 0 aylananing radiusi nechaga teng?",
+      "options": [],
+      "answer_key": {
+        "value": "13"
+      },
+      "solution_steps_uz": [
+        "(x + 5)² + (y − 12)² = 25 + 144.",
+        "R² = 169, R = 13."
+      ],
+      "common_error_uz": "R² ni radius deb yozish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-05",
+        "origin": "authored",
+        "locator": "lecture-05/calc-polar-conics"
+      }
+    }
+  ],
+  "diagnostic_links": [],
+  "blueprint": {
+    "precheck_order": [
+      "calc-sequence-limit-precheck",
+      "calc-function-limit-precheck",
+      "calc-remarkable-limits-precheck",
+      "calc-continuity-precheck",
+      "calc-polar-conics-precheck"
+    ],
+    "practice_order": [
+      "calc-sequence-limit-practice-1",
+      "calc-function-limit-practice-1",
+      "calc-remarkable-limits-practice-1",
+      "calc-continuity-practice-1",
+      "calc-polar-conics-practice-1",
+      "calc-sequence-limit-practice-2",
+      "calc-function-limit-practice-2",
+      "calc-remarkable-limits-practice-2",
+      "calc-continuity-practice-2",
+      "calc-polar-conics-practice-2"
+    ],
+    "postcheck_order": [
+      "calc-sequence-limit-postcheck",
+      "calc-function-limit-postcheck",
+      "calc-remarkable-limits-postcheck",
+      "calc-continuity-postcheck",
+      "calc-polar-conics-postcheck"
+    ],
+    "matched_pairs": [
+      {
+        "skill_key": "calc-sequence-limit",
+        "difficulty": "medium",
+        "precheck_key": "calc-sequence-limit-precheck",
+        "postcheck_key": "calc-sequence-limit-postcheck"
+      },
+      {
+        "skill_key": "calc-function-limit",
+        "difficulty": "medium",
+        "precheck_key": "calc-function-limit-precheck",
+        "postcheck_key": "calc-function-limit-postcheck"
+      },
+      {
+        "skill_key": "calc-remarkable-limits",
+        "difficulty": "medium",
+        "precheck_key": "calc-remarkable-limits-precheck",
+        "postcheck_key": "calc-remarkable-limits-postcheck"
+      },
+      {
+        "skill_key": "calc-continuity",
+        "difficulty": "medium",
+        "precheck_key": "calc-continuity-precheck",
+        "postcheck_key": "calc-continuity-postcheck"
+      },
+      {
+        "skill_key": "calc-polar-conics",
+        "difficulty": "medium",
+        "precheck_key": "calc-polar-conics-precheck",
+        "postcheck_key": "calc-polar-conics-postcheck"
+      }
+    ],
+    "unseen_postcheck_sets": 1,
+    "comparison_note_uz": "Ko‘nikma va tahririy qiyinlik bo‘yicha juftlangan; statistik tenglashtirish va umumiy qobiliyat o‘sishi da’vosi yo‘q.",
+    "exhaustion_note_uz": "Bitta mustaqil yakuniy tekshiruv to‘plami bor. Yangi bank bo‘lmasa qayta o‘sish o‘lchovi olinmaydi."
+  }
+}

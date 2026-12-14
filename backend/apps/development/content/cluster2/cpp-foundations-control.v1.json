@@ -1,0 +1,781 @@
+{
+  "schema_version": 2,
+  "sources": [
+    {
+      "id": "lecture-01",
+      "filename": "dasturlash-1-01.pdf",
+      "sha256": "3cb87abda452b611f3ce14e685cf5d2c82c88fd4ae5bccd2527a68bcf18021a0"
+    },
+    {
+      "id": "lecture-02",
+      "filename": "dasturlash-1-02.pdf",
+      "sha256": "0b96c50bc97fd611956ad13e28cebd77839a9bff093f20094808dcf90dba0564"
+    },
+    {
+      "id": "lecture-03",
+      "filename": "dasturlash-1-03.pdf",
+      "sha256": "b29ed3e7baead2e5d8450925d835d6bd325fafad184020f8cfdad598037b5ef9"
+    },
+    {
+      "id": "lecture-04",
+      "filename": "dasturlash-1-04.pdf",
+      "sha256": "90e41f5076e06b65bf34277db5a5fc3f35ddd837bd5b1707b5363ea191e8b914"
+    },
+    {
+      "id": "lecture-05",
+      "filename": "dasturlash-1-05.pdf",
+      "sha256": "e0ac8f32632ed21c10c88ce8375efbc74921e2f58892dc3baec89477a3c57891"
+    }
+  ],
+  "module": {
+    "key": "cpp-foundations-control",
+    "version": 1,
+    "order": 1,
+    "title_uz": "Dasturlash 1: asoslar, tarmoqlanish, sikllar va massivlar",
+    "title_ru": "Программирование 1: основы, ветвление, циклы и массивы",
+    "content_language": "uz",
+    "indicator_keys": [
+      "algorithmic",
+      "problem_solving"
+    ],
+    "status": "draft",
+    "review_status": "internally_checked",
+    "diagnostic_coverage_note_uz": "Diagnostika savollari bilan xarita hali tasdiqlanmagan. Boshlang‘ich tekshiruv mavzu bo‘yicha dastlabki dalil beradi.",
+    "cluster": 2,
+    "topic_number": "2.1"
+  },
+  "skills": [
+    {
+      "key": "cpp-algorithm-basics",
+      "title_uz": "Algoritm, kompilyator va identifikatorlar",
+      "indicator_keys": [
+        "algorithmic",
+        "problem_solving"
+      ],
+      "prerequisite_keys": []
+    },
+    {
+      "key": "cpp-types-io",
+      "title_uz": "Ma’lumot turlari, kirish-chiqarish va amallar",
+      "indicator_keys": [
+        "algorithmic",
+        "problem_solving"
+      ],
+      "prerequisite_keys": [
+        "cpp-algorithm-basics"
+      ]
+    },
+    {
+      "key": "cpp-branching",
+      "title_uz": "Tarmoqlanish: if va switch",
+      "indicator_keys": [
+        "algorithmic",
+        "problem_solving"
+      ],
+      "prerequisite_keys": [
+        "cpp-types-io"
+      ]
+    },
+    {
+      "key": "cpp-loops",
+      "title_uz": "Takrorlash: for, while, do-while",
+      "indicator_keys": [
+        "algorithmic",
+        "problem_solving"
+      ],
+      "prerequisite_keys": [
+        "cpp-branching"
+      ]
+    },
+    {
+      "key": "cpp-arrays-1d",
+      "title_uz": "Bir o‘lchovli massivlar",
+      "indicator_keys": [
+        "algorithmic",
+        "problem_solving"
+      ],
+      "prerequisite_keys": [
+        "cpp-loops"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "key": "cpp-algorithm-basics-lesson",
+      "skill_key": "cpp-algorithm-basics",
+      "title_uz": "Algoritm, kompilyator va identifikatorlar",
+      "theory_uz": [
+        "Algoritm — masalani yechish uchun bajariladigan amallarning aniq ketma-ketligi. Xossalari: diskretlik (alohida qadamlar), aniqlik (har bir qadam bir ma’noli), natijaviylik (chekli qadamdan keyin tugaydi), ommaviylik (shu turdagi barcha masalalarga yaraydi).",
+        "Algoritm so‘zlar bilan, blok-sxema, psevdokod yoki dasturlash tilida ifodalanadi. Blok-sxemada oval boshlash va tugatishni, parallelogramm kiritish va chiqarishni, to‘rtburchak amalni, romb esa shartni bildiradi.",
+        "Kompilyator butun dasturni bajarishdan oldin mashina kodiga o‘giradi; sintaksis xatosi bo‘lsa, bajariladigan fayl yaratilmaydi. Interpretator kodni ketma-ket o‘qib darhol bajaradi. C++ kompilyatsiya qilinadigan tildir.",
+        "Identifikator (nom) lotin harfi yoki _ bilan boshlanadi, keyin harf, raqam va _ keladi. Bo‘sh joy va - ishlatilmaydi, int yoki for kabi kalit so‘zlar nom bo‘la olmaydi. Katta va kichik harflar farqlanadi: sum va Sum — ikki xil nom."
+      ],
+      "worked_example": {
+        "prompt_uz": "2x, _x2, for, total-sum yozuvlaridan qaysi biri to‘g‘ri nom?",
+        "solution_steps_uz": [
+          "2x raqam bilan boshlanadi — noto‘g‘ri.",
+          "_x2 pastki chiziq bilan boshlanadi — to‘g‘ri.",
+          "for kalit so‘z, total-sum ichida esa - bor — ikkalasi ham noto‘g‘ri."
+        ],
+        "answer_uz": "_x2"
+      }
+    },
+    {
+      "key": "cpp-types-io-lesson",
+      "skill_key": "cpp-types-io",
+      "title_uz": "Ma’lumot turlari, kirish-chiqarish va amallar",
+      "theory_uz": [
+        "C++ dasturi #include satrlari, using namespace std; va int main() funksiyasidan iborat. Har bir buyruq ; bilan tugaydi.",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int a, b;\n    cin >> a >> b;\n    cout << a + b << endl;\n    return 0;\n}\n```",
+        "int butun son, double kasr son, char bitta belgi, bool esa true yoki false saqlaydi. cin >> x qiymatni o‘qiydi, cout << x chiqaradi.",
+        "Amallar: +, -, *, /, %. Ikkala operand butun bo‘lsa, / bo‘linmaning kasr qismini tashlaydi: 7 / 2 = 3, ammo 7.0 / 2 = 3.5. % qoldiqni beradi: 7 % 2 = 1.",
+        "Chiziqli algoritmda buyruqlar yozilgan tartibda bajariladi. a = a + 3; avval o‘ng tomonni hisoblab, natijani a ga yozadi; a += 3; shuning qisqa yozuvi."
+      ],
+      "worked_example": {
+        "prompt_uz": "int x = 17; bo‘lsa, x / 5 va x % 5 qancha?",
+        "solution_steps_uz": [
+          "17 ichida 5 soni 3 marta to‘liq bor: 17 / 5 = 3.",
+          "Qoldiq: 17 − 3 · 5 = 2, ya’ni 17 % 5 = 2."
+        ],
+        "answer_uz": "3; 2"
+      }
+    },
+    {
+      "key": "cpp-branching-lesson",
+      "skill_key": "cpp-branching",
+      "title_uz": "Tarmoqlanish: if va switch",
+      "theory_uz": [
+        "if (shart) ichidagi buyruq faqat shart rost bo‘lganda bajariladi, else esa yolg‘on holat uchun. Bir nechta buyruq { } ichiga olinadi. else if zanjirida faqat birinchi rost tarmoq bajariladi.",
+        "Taqqoslash amallari: ==, !=, <, >, <=, >=. Mantiqiy amallar: && (va), || (yoki), ! (inkor). = qiymat beradi, == esa tenglikni tekshiradi.",
+        "switch (n) mos case dan boshlab bajaradi. break bo‘lmasa, bajarilish keyingi case ga o‘tib ketadi; mos qiymat topilmasa default ishlaydi.",
+        "Ternar amali qisqa tanlov uchun: shart ? a : b — shart rost bo‘lsa a, aks holda b olinadi."
+      ],
+      "worked_example": {
+        "prompt_uz": "Kodda ball = 72 bo‘lsa, nima chiqadi?\n```cpp\nif (ball >= 86) cout << 'A';\nelse if (ball >= 71) cout << 'B';\nelse cout << 'C';\n```",
+        "solution_steps_uz": [
+          "72 >= 86 yolg‘on.",
+          "72 >= 71 rost, shuning uchun B chiqadi va zanjir tugaydi."
+        ],
+        "answer_uz": "B"
+      }
+    },
+    {
+      "key": "cpp-loops-lesson",
+      "skill_key": "cpp-loops",
+      "title_uz": "Takrorlash: for, while, do-while",
+      "theory_uz": [
+        "for (boshlash; shart; qadam) takrorlashlar soni oldindan ma’lum bo‘lganda qulay. Shart har bir takrorlashdan oldin tekshiriladi, qadam esa tanadan keyin bajariladi.",
+        "while (shart) avval shartni tekshiradi, shuning uchun tana bir marta ham bajarilmasligi mumkin. do { } while (shart); tanani kamida bir marta bajaradi.",
+        "break siklni to‘xtatadi, continue esa joriy takrorlashning qolgan qismini o‘tkazib yuboradi.",
+        "Yig‘indi s = 0 dan, ko‘paytma p = 1 dan boshlanadi. n % 10 sonning oxirgi raqamini beradi, n / 10 esa uni olib tashlaydi."
+      ],
+      "worked_example": {
+        "prompt_uz": "s qiymati qancha bo‘ladi?\n```cpp\nint s = 0;\nfor (int i = 1; i <= 4; i++) s += i;\n```",
+        "solution_steps_uz": [
+          "i qiymatlari: 1, 2, 3, 4.",
+          "s = 1 + 2 + 3 + 4 = 10."
+        ],
+        "answer_uz": "10"
+      }
+    },
+    {
+      "key": "cpp-arrays-1d-lesson",
+      "skill_key": "cpp-arrays-1d",
+      "title_uz": "Bir o‘lchovli massivlar",
+      "theory_uz": [
+        "Massiv — bir xil turdagi, ketma-ket joylashgan elementlar to‘plami. int a[5]; e’lonida 5 ta element bor, indekslari 0 dan 4 gacha.",
+        "int a[5] = {1, 2}; yozuvida qolgan elementlar 0 bo‘ladi. a[5] ga murojaat chegaradan chiqish hisoblanadi: kompilyator buni ushlamaydi, lekin dastur noto‘g‘ri ishlaydi.",
+        "Elementlar odatda for sikli bilan aylanib chiqiladi: i = 0 dan n − 1 gacha.",
+        "Eng katta elementni topishda birinchi element boshlang‘ich maksimum deb olinadi va qolganlari bilan solishtiriladi. Chiziqli qidiruv elementlarni birma-bir tekshiradi."
+      ],
+      "worked_example": {
+        "prompt_uz": "int a[] = {3, 9, 4}; massivining eng katta elementini toping.",
+        "solution_steps_uz": [
+          "m = 3 deb boshlaymiz.",
+          "9 > 3, shuning uchun m = 9; 4 esa kichik."
+        ],
+        "answer_uz": "9"
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "key": "cpp-algorithm-basics-practice-1",
+      "skill_key": "cpp-algorithm-basics",
+      "purpose": "practice",
+      "format": "single",
+      "difficulty": "easy",
+      "prompt_uz": "Qaysi biri C++ da to‘g‘ri o‘zgaruvchi nomi?",
+      "options": [
+        {
+          "id": "a",
+          "text_uz": "max_ball2",
+          "feedback_uz": "Harf bilan boshlanadi va faqat harf, raqam, _ dan iborat."
+        },
+        {
+          "id": "b",
+          "text_uz": "2ball",
+          "feedback_uz": "Nom raqam bilan boshlana olmaydi."
+        },
+        {
+          "id": "c",
+          "text_uz": "max-ball",
+          "feedback_uz": "- belgisi ayirish amali deb o‘qiladi."
+        }
+      ],
+      "answer_key": {
+        "option_id": "a"
+      },
+      "solution_steps_uz": [
+        "Birinchi belgi harf yoki _ bo‘lishi kerak.",
+        "Faqat max_ball2 barcha qoidalarga mos."
+      ],
+      "common_error_uz": "Raqam yoki - belgisiga ruxsat berilgan joyni adashtirish.",
+      "hint_uz": "Birinchi belgiga va ishlatilgan belgilarga qarang.",
+      "source": {
+        "id": "lecture-01",
+        "origin": "authored",
+        "locator": "lecture-01/cpp-algorithm-basics"
+      }
+    },
+    {
+      "key": "cpp-algorithm-basics-practice-2",
+      "skill_key": "cpp-algorithm-basics",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "sum, _sum, 2sum, int, Sum2, s-um yozuvlaridan nechtasi o‘zgaruvchi nomi bo‘la oladi?",
+      "options": [],
+      "answer_key": {
+        "value": "3"
+      },
+      "solution_steps_uz": [
+        "sum, _sum va Sum2 qoidaga mos.",
+        "2sum raqam bilan boshlanadi, int kalit so‘z, s-um ichida - bor.",
+        "Javob: 3."
+      ],
+      "common_error_uz": "Kalit so‘zni ham nom deb sanash.",
+      "hint_uz": "Kalit so‘zlarni alohida tekshiring.",
+      "source": {
+        "id": "lecture-01",
+        "origin": "authored",
+        "locator": "lecture-01/cpp-algorithm-basics"
+      }
+    },
+    {
+      "key": "cpp-algorithm-basics-precheck",
+      "skill_key": "cpp-algorithm-basics",
+      "purpose": "precheck",
+      "format": "single",
+      "difficulty": "medium",
+      "prompt_uz": "Qaysi xossa algoritm chekli sondagi qadamdan keyin tugashini talab qiladi?",
+      "options": [
+        {
+          "id": "a",
+          "text_uz": "Ommaviylik",
+          "feedback_uz": "Ommaviylik masalalar sinfiga yaroqlilikni bildiradi."
+        },
+        {
+          "id": "b",
+          "text_uz": "Natijaviylik",
+          "feedback_uz": "Chekli qadamda natija berish — natijaviylik."
+        },
+        {
+          "id": "c",
+          "text_uz": "Diskretlik",
+          "feedback_uz": "Diskretlik qadamlarga bo‘linishni bildiradi."
+        }
+      ],
+      "answer_key": {
+        "option_id": "b"
+      },
+      "solution_steps_uz": [
+        "Talab tugash va natija haqida.",
+        "Bu natijaviylik xossasi."
+      ],
+      "common_error_uz": "Diskretlik bilan adashtirish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-01",
+        "origin": "authored",
+        "locator": "lecture-01/cpp-algorithm-basics"
+      }
+    },
+    {
+      "key": "cpp-algorithm-basics-postcheck",
+      "skill_key": "cpp-algorithm-basics",
+      "purpose": "postcheck",
+      "format": "single",
+      "difficulty": "medium",
+      "prompt_uz": "Algoritm faqat 5 va 7 uchun emas, istalgan ikki butun son uchun ishlaydi. Bu qaysi xossa?",
+      "options": [
+        {
+          "id": "a",
+          "text_uz": "Ommaviylik",
+          "feedback_uz": "Bir turdagi barcha masalalarga yaraydi."
+        },
+        {
+          "id": "b",
+          "text_uz": "Aniqlik",
+          "feedback_uz": "Aniqlik har bir qadamning bir ma’noliligi."
+        },
+        {
+          "id": "c",
+          "text_uz": "Natijaviylik",
+          "feedback_uz": "Natijaviylik tugash haqida."
+        }
+      ],
+      "answer_key": {
+        "option_id": "a"
+      },
+      "solution_steps_uz": [
+        "Gap kirish ma’lumotlarining keng to‘plami haqida.",
+        "Bu ommaviylik."
+      ],
+      "common_error_uz": "Umumiylikni aniqlik bilan adashtirish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-01",
+        "origin": "authored",
+        "locator": "lecture-01/cpp-algorithm-basics"
+      }
+    },
+    {
+      "key": "cpp-types-io-practice-1",
+      "skill_key": "cpp-types-io",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint a = 29, b = 4;\ncout << a / b;\n```",
+      "options": [],
+      "answer_key": {
+        "value": "7"
+      },
+      "solution_steps_uz": [
+        "a va b butun, shuning uchun kasr qism tashlanadi.",
+        "29 / 4 = 7."
+      ],
+      "common_error_uz": "Natijani 7.25 deb yozish.",
+      "hint_uz": "Ikkala operandning turiga qarang.",
+      "source": {
+        "id": "lecture-02",
+        "origin": "authored",
+        "locator": "lecture-02/cpp-types-io"
+      }
+    },
+    {
+      "key": "cpp-types-io-practice-2",
+      "skill_key": "cpp-types-io",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint n = 5827;\ncout << n / 100 % 10;\n```",
+      "options": [],
+      "answer_key": {
+        "value": "8"
+      },
+      "solution_steps_uz": [
+        "5827 / 100 = 58.",
+        "58 % 10 = 8."
+      ],
+      "common_error_uz": "Oxirgi ikki raqamni olish.",
+      "hint_uz": "Amallar chapdan o‘ngga bajariladi.",
+      "source": {
+        "id": "lecture-02",
+        "origin": "authored",
+        "locator": "lecture-02/cpp-types-io"
+      }
+    },
+    {
+      "key": "cpp-types-io-precheck",
+      "skill_key": "cpp-types-io",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint s = 135;\ncout << s % 60;\n```",
+      "options": [],
+      "answer_key": {
+        "value": "15"
+      },
+      "solution_steps_uz": [
+        "135 ichida 60 soni 2 marta to‘liq bor.",
+        "Qoldiq: 135 − 120 = 15."
+      ],
+      "common_error_uz": "Qoldiq o‘rniga bo‘linmani yozish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-02",
+        "origin": "authored",
+        "locator": "lecture-02/cpp-types-io"
+      }
+    },
+    {
+      "key": "cpp-types-io-postcheck",
+      "skill_key": "cpp-types-io",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint m = 250;\ncout << m % 60;\n```",
+      "options": [],
+      "answer_key": {
+        "value": "10"
+      },
+      "solution_steps_uz": [
+        "250 ichida 60 soni 4 marta to‘liq bor.",
+        "Qoldiq: 250 − 240 = 10."
+      ],
+      "common_error_uz": "Qoldiq o‘rniga bo‘linmani yozish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-02",
+        "origin": "authored",
+        "locator": "lecture-02/cpp-types-io"
+      }
+    },
+    {
+      "key": "cpp-branching-practice-1",
+      "skill_key": "cpp-branching",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint x = -8;\nif (x < 0) x = -x;\ncout << x;\n```",
+      "options": [],
+      "answer_key": {
+        "value": "8"
+      },
+      "solution_steps_uz": [
+        "-8 < 0 rost.",
+        "x = -(-8) = 8."
+      ],
+      "common_error_uz": "Ishorani o‘zgartirishni unutish.",
+      "hint_uz": "Avval shartni tekshiring.",
+      "source": {
+        "id": "lecture-03",
+        "origin": "authored",
+        "locator": "lecture-03/cpp-branching"
+      }
+    },
+    {
+      "key": "cpp-branching-practice-2",
+      "skill_key": "cpp-branching",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint n = 2, s = 0;\nswitch (n) {\n    case 1: s += 1;\n    case 2: s += 10;\n    case 3: s += 100; break;\n    default: s += 1000;\n}\ncout << s;\n```",
+      "options": [],
+      "answer_key": {
+        "value": "110"
+      },
+      "solution_steps_uz": [
+        "Bajarilish case 2 dan boshlanadi: s = 10.",
+        "break yo‘q, shuning uchun case 3 ham bajariladi: s = 110."
+      ],
+      "common_error_uz": "Faqat case 2 bajarildi deb o‘ylash.",
+      "hint_uz": "break qayerda turganiga qarang.",
+      "source": {
+        "id": "lecture-03",
+        "origin": "authored",
+        "locator": "lecture-03/cpp-branching"
+      }
+    },
+    {
+      "key": "cpp-branching-precheck",
+      "skill_key": "cpp-branching",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint a = 9, b = 4;\nif (a % 2 == 0 || b % 2 == 0) a -= b;\nelse a += b;\ncout << a;\n```",
+      "options": [],
+      "answer_key": {
+        "value": "5"
+      },
+      "solution_steps_uz": [
+        "b % 2 == 0 rost, || uchun bittasi yetarli.",
+        "a = 9 − 4 = 5."
+      ],
+      "common_error_uz": "|| ni && deb o‘qish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-03",
+        "origin": "authored",
+        "locator": "lecture-03/cpp-branching"
+      }
+    },
+    {
+      "key": "cpp-branching-postcheck",
+      "skill_key": "cpp-branching",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint a = 8, b = 5;\nif (a % 2 == 0 && b % 2 == 0) a -= b;\nelse a += b;\ncout << a;\n```",
+      "options": [],
+      "answer_key": {
+        "value": "13"
+      },
+      "solution_steps_uz": [
+        "b toq, && uchun ikkalasi ham rost bo‘lishi kerak.",
+        "else bajariladi: a = 8 + 5 = 13."
+      ],
+      "common_error_uz": "&& ni || deb o‘qish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-03",
+        "origin": "authored",
+        "locator": "lecture-03/cpp-branching"
+      }
+    },
+    {
+      "key": "cpp-loops-practice-1",
+      "skill_key": "cpp-loops",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint k = 0;\nfor (int i = 2; i <= 10; i += 3) k++;\ncout << k;\n```",
+      "options": [],
+      "answer_key": {
+        "value": "3"
+      },
+      "solution_steps_uz": [
+        "i qiymatlari: 2, 5, 8.",
+        "Keyingi 11 shartga mos emas, k = 3."
+      ],
+      "common_error_uz": "11 ni ham sanash.",
+      "hint_uz": "i ning barcha qiymatlarini yozib chiqing.",
+      "source": {
+        "id": "lecture-04",
+        "origin": "authored",
+        "locator": "lecture-04/cpp-loops"
+      }
+    },
+    {
+      "key": "cpp-loops-practice-2",
+      "skill_key": "cpp-loops",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint s = 0;\nfor (int i = 1; i <= 10; i++) {\n    if (i % 2 == 0) continue;\n    if (i > 7) break;\n    s += i;\n}\ncout << s;\n```",
+      "options": [],
+      "answer_key": {
+        "value": "16"
+      },
+      "solution_steps_uz": [
+        "Juft i lar continue bilan o‘tkaziladi.",
+        "1 + 3 + 5 + 7 = 16; i = 9 da break ishlaydi."
+      ],
+      "common_error_uz": "9 ni ham qo‘shish.",
+      "hint_uz": "continue va break qaysi i da ishlashini kuzating.",
+      "source": {
+        "id": "lecture-04",
+        "origin": "authored",
+        "locator": "lecture-04/cpp-loops"
+      }
+    },
+    {
+      "key": "cpp-loops-precheck",
+      "skill_key": "cpp-loops",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint n = 4721, s = 0;\nwhile (n > 0) {\n    s += n % 10;\n    n /= 10;\n}\ncout << s;\n```",
+      "options": [],
+      "answer_key": {
+        "value": "14"
+      },
+      "solution_steps_uz": [
+        "Raqamlar birma-bir ajratiladi: 1, 2, 7, 4.",
+        "Yig‘indi: 14."
+      ],
+      "common_error_uz": "Raqamlar sonini yozish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-04",
+        "origin": "authored",
+        "locator": "lecture-04/cpp-loops"
+      }
+    },
+    {
+      "key": "cpp-loops-postcheck",
+      "skill_key": "cpp-loops",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint n = 6358, s = 0;\nwhile (n > 0) {\n    s += n % 10;\n    n /= 10;\n}\ncout << s;\n```",
+      "options": [],
+      "answer_key": {
+        "value": "22"
+      },
+      "solution_steps_uz": [
+        "Raqamlar birma-bir ajratiladi: 8, 5, 3, 6.",
+        "Yig‘indi: 22."
+      ],
+      "common_error_uz": "Raqamlar sonini yozish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-04",
+        "origin": "authored",
+        "locator": "lecture-04/cpp-loops"
+      }
+    },
+    {
+      "key": "cpp-arrays-1d-practice-1",
+      "skill_key": "cpp-arrays-1d",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint a[] = {4, 7, 1, 8, 3};\ncout << a[1] + a[3];\n```",
+      "options": [],
+      "answer_key": {
+        "value": "15"
+      },
+      "solution_steps_uz": [
+        "Indeks 0 dan boshlanadi: a[1] = 7, a[3] = 8.",
+        "7 + 8 = 15."
+      ],
+      "common_error_uz": "Indeksni 1 dan sanash.",
+      "hint_uz": "Birinchi elementning indeksi 0.",
+      "source": {
+        "id": "lecture-05",
+        "origin": "authored",
+        "locator": "lecture-05/cpp-arrays-1d"
+      }
+    },
+    {
+      "key": "cpp-arrays-1d-practice-2",
+      "skill_key": "cpp-arrays-1d",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint a[6] = {5, 2};\nint s = 0;\nfor (int i = 0; i < 6; i++) s += a[i];\ncout << s;\n```",
+      "options": [],
+      "answer_key": {
+        "value": "7"
+      },
+      "solution_steps_uz": [
+        "Berilmagan 4 ta element 0 ga teng.",
+        "s = 5 + 2 = 7."
+      ],
+      "common_error_uz": "Qolgan elementlarni tasodifiy deb o‘ylash.",
+      "hint_uz": "Qisman boshlang‘ich qiymat berilganda qolganlari nima bo‘lishini eslang.",
+      "source": {
+        "id": "lecture-05",
+        "origin": "authored",
+        "locator": "lecture-05/cpp-arrays-1d"
+      }
+    },
+    {
+      "key": "cpp-arrays-1d-precheck",
+      "skill_key": "cpp-arrays-1d",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint a[] = {12, 5, 27, 9, 14};\nint k = 0;\nfor (int i = 1; i < 5; i++)\n    if (a[i] > a[k]) k = i;\ncout << k;\n```",
+      "options": [],
+      "answer_key": {
+        "value": "2"
+      },
+      "solution_steps_uz": [
+        "k eng katta element indeksini saqlaydi.",
+        "Eng katta element 27, uning indeksi 2."
+      ],
+      "common_error_uz": "Indeks o‘rniga elementni yozish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-05",
+        "origin": "authored",
+        "locator": "lecture-05/cpp-arrays-1d"
+      }
+    },
+    {
+      "key": "cpp-arrays-1d-postcheck",
+      "skill_key": "cpp-arrays-1d",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint a[] = {31, 18, 42, 7, 25};\nint k = 0;\nfor (int i = 1; i < 5; i++)\n    if (a[i] < a[k]) k = i;\ncout << k;\n```",
+      "options": [],
+      "answer_key": {
+        "value": "3"
+      },
+      "solution_steps_uz": [
+        "k eng kichik element indeksini saqlaydi.",
+        "Eng kichik element 7, uning indeksi 3."
+      ],
+      "common_error_uz": "Indeks o‘rniga elementni yozish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-05",
+        "origin": "authored",
+        "locator": "lecture-05/cpp-arrays-1d"
+      }
+    }
+  ],
+  "diagnostic_links": [],
+  "blueprint": {
+    "precheck_order": [
+      "cpp-algorithm-basics-precheck",
+      "cpp-types-io-precheck",
+      "cpp-branching-precheck",
+      "cpp-loops-precheck",
+      "cpp-arrays-1d-precheck"
+    ],
+    "practice_order": [
+      "cpp-algorithm-basics-practice-1",
+      "cpp-types-io-practice-1",
+      "cpp-branching-practice-1",
+      "cpp-loops-practice-1",
+      "cpp-arrays-1d-practice-1",
+      "cpp-algorithm-basics-practice-2",
+      "cpp-types-io-practice-2",
+      "cpp-branching-practice-2",
+      "cpp-loops-practice-2",
+      "cpp-arrays-1d-practice-2"
+    ],
+    "postcheck_order": [
+      "cpp-algorithm-basics-postcheck",
+      "cpp-types-io-postcheck",
+      "cpp-branching-postcheck",
+      "cpp-loops-postcheck",
+      "cpp-arrays-1d-postcheck"
+    ],
+    "matched_pairs": [
+      {
+        "skill_key": "cpp-algorithm-basics",
+        "difficulty": "medium",
+        "precheck_key": "cpp-algorithm-basics-precheck",
+        "postcheck_key": "cpp-algorithm-basics-postcheck"
+      },
+      {
+        "skill_key": "cpp-types-io",
+        "difficulty": "medium",
+        "precheck_key": "cpp-types-io-precheck",
+        "postcheck_key": "cpp-types-io-postcheck"
+      },
+      {
+        "skill_key": "cpp-branching",
+        "difficulty": "medium",
+        "precheck_key": "cpp-branching-precheck",
+        "postcheck_key": "cpp-branching-postcheck"
+      },
+      {
+        "skill_key": "cpp-loops",
+        "difficulty": "medium",
+        "precheck_key": "cpp-loops-precheck",
+        "postcheck_key": "cpp-loops-postcheck"
+      },
+      {
+        "skill_key": "cpp-arrays-1d",
+        "difficulty": "medium",
+        "precheck_key": "cpp-arrays-1d-precheck",
+        "postcheck_key": "cpp-arrays-1d-postcheck"
+      }
+    ],
+    "unseen_postcheck_sets": 1,
+    "comparison_note_uz": "Ko‘nikma va tahririy qiyinlik bo‘yicha juftlangan; statistik tenglashtirish va umumiy qobiliyat o‘sishi da’vosi yo‘q.",
+    "exhaustion_note_uz": "Bitta mustaqil yakuniy tekshiruv to‘plami bor. Yangi bank bo‘lmasa qayta o‘sish o‘lchovi olinmaydi."
+  },
+  "notation_uz": [
+    "Kod C++ tilida berilgan. Alohida yozilmagan bo‘lsa, kerakli kutubxonalar ulangan va using namespace std; yozilgan deb hisoblanadi.",
+    "cout faqat ko‘rsatilgan qiymatlarni chiqaradi; bo‘sh joy va yangi qator faqat kodda yozilganida chiqadi.",
+    "Savollarda butun sonli o‘zgaruvchilar o‘z turi chegarasidan chiqmaydi."
+  ]
+}

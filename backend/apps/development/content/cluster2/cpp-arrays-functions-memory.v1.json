@@ -1,0 +1,730 @@
+{
+  "schema_version": 2,
+  "sources": [
+    {
+      "id": "lecture-06",
+      "filename": "dasturlash-1-06.pdf",
+      "sha256": "04a02ff0b18d880166e466c2ce9b30c7f1e61aa8ef9af8471140ccf5863c0ec4"
+    },
+    {
+      "id": "lecture-07",
+      "filename": "dasturlash-1-07.pdf",
+      "sha256": "d4cb5bb398a3a2cd03fcdb676559e880c5ca881f5c1d6ff7f404329d1d7af555"
+    },
+    {
+      "id": "lecture-08",
+      "filename": "dasturlash-1-08.pdf",
+      "sha256": "abc4c015ce5384744e52485e0914ff7e47baf6381f2aaebf0c25413d55b10f12"
+    },
+    {
+      "id": "lecture-09",
+      "filename": "dasturlash-1-09.pdf",
+      "sha256": "dfe0850779efb8b727845fb057bccd12ec9e56cf65bbd9fbac32223def9e9150"
+    },
+    {
+      "id": "lecture-10",
+      "filename": "dasturlash-1-10.pdf",
+      "sha256": "1b2639e7860f61e12f99b51c6b0dfc89e662d745615cfefbb3f8f88a0fb4e36a"
+    }
+  ],
+  "module": {
+    "key": "cpp-arrays-functions-memory",
+    "version": 1,
+    "order": 2,
+    "title_uz": "Dasturlash 1: matritsalar, funksiyalar, xotira va satrlar",
+    "title_ru": "Программирование 1: матрицы, функции, память и строки",
+    "content_language": "uz",
+    "indicator_keys": [
+      "algorithmic",
+      "problem_solving"
+    ],
+    "status": "draft",
+    "review_status": "internally_checked",
+    "diagnostic_coverage_note_uz": "Diagnostika savollari bilan xarita hali tasdiqlanmagan. Boshlang‘ich tekshiruv mavzu bo‘yicha dastlabki dalil beradi.",
+    "cluster": 2,
+    "topic_number": "2.2"
+  },
+  "skills": [
+    {
+      "key": "cpp-arrays-2d",
+      "title_uz": "Ikki o‘lchovli massivlar",
+      "indicator_keys": [
+        "algorithmic",
+        "problem_solving"
+      ],
+      "prerequisite_keys": []
+    },
+    {
+      "key": "cpp-functions",
+      "title_uz": "Funksiyalar va qayta yuklash",
+      "indicator_keys": [
+        "algorithmic",
+        "problem_solving"
+      ],
+      "prerequisite_keys": [
+        "cpp-arrays-2d"
+      ]
+    },
+    {
+      "key": "cpp-recursion",
+      "title_uz": "Rekursiv funksiyalar",
+      "indicator_keys": [
+        "algorithmic",
+        "problem_solving"
+      ],
+      "prerequisite_keys": [
+        "cpp-functions"
+      ]
+    },
+    {
+      "key": "cpp-pointers-memory",
+      "title_uz": "Ko‘rsatkichlar va dinamik xotira",
+      "indicator_keys": [
+        "algorithmic",
+        "problem_solving"
+      ],
+      "prerequisite_keys": [
+        "cpp-recursion"
+      ]
+    },
+    {
+      "key": "cpp-c-strings",
+      "title_uz": "char turidagi satrlar",
+      "indicator_keys": [
+        "algorithmic",
+        "problem_solving"
+      ],
+      "prerequisite_keys": [
+        "cpp-pointers-memory"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "key": "cpp-arrays-2d-lesson",
+      "skill_key": "cpp-arrays-2d",
+      "title_uz": "Ikki o‘lchovli massivlar",
+      "theory_uz": [
+        "int a[3][4]; — 3 qator va 4 ustunli jadval. a[i][j] da i qator indeksi, j ustun indeksi; ikkalasi ham 0 dan boshlanadi.",
+        "Elementlar xotirada qatorma-qator joylashadi. int b[2][3] = {1, 2, 3, 4, 5, 6}; yozuvida birinchi qator 1, 2, 3, ikkinchisi 4, 5, 6 bo‘ladi.",
+        "Jadval odatda ichma-ich ikki sikl bilan aylanib chiqiladi: tashqi sikl qatorlarni, ichki sikl ustunlarni o‘tadi.",
+        "Kvadrat matritsada asosiy diagonal elementlari i == j, yordamchi diagonal elementlari i + j == n − 1 shartiga mos keladi."
+      ],
+      "worked_example": {
+        "prompt_uz": "int a[2][3] = {{1, 2, 3}, {4, 5, 6}}; bo‘lsa, a[1][2] qancha?",
+        "solution_steps_uz": [
+          "a[1] — ikkinchi qator: 4, 5, 6.",
+          "Uning indeksi 2 bo‘lgan elementi 6."
+        ],
+        "answer_uz": "6"
+      }
+    },
+    {
+      "key": "cpp-functions-lesson",
+      "skill_key": "cpp-functions",
+      "title_uz": "Funksiyalar va qayta yuklash",
+      "theory_uz": [
+        "Funksiya — alohida vazifani bajaradigan nomli kod bloki: qaytariladigan tur, nom, parametrlar va tana. return natijani chaqirilgan joyga qaytaradi; void funksiya qiymat qaytarmaydi.",
+        "Oddiy parametr argumentning nusxasini oladi (qiymat bo‘yicha), shuning uchun asl o‘zgaruvchi o‘zgarmaydi. int &x havola parametri esa asl o‘zgaruvchini o‘zgartiradi.",
+        "Bir xil nomli, ammo parametrlari soni yoki turi bilan farqlanadigan funksiyalar e’lon qilish qayta yuklash deyiladi. Faqat qaytariladigan tur farqi yetarli emas.",
+        "Funksiya ichida e’lon qilingan lokal o‘zgaruvchi faqat shu funksiyada ko‘rinadi. Funksiya chaqirilishidan oldin e’lon (prototip) yoki to‘liq ta’rif yozilishi kerak."
+      ],
+      "worked_example": {
+        "prompt_uz": "f(5) qiymati qancha?\n```cpp\nint f(int x) { return x * x - 1; }\n```",
+        "solution_steps_uz": [
+          "x o‘rniga 5 qo‘yiladi.",
+          "5 · 5 − 1 = 24."
+        ],
+        "answer_uz": "24"
+      }
+    },
+    {
+      "key": "cpp-recursion-lesson",
+      "skill_key": "cpp-recursion",
+      "title_uz": "Rekursiv funksiyalar",
+      "theory_uz": [
+        "Rekursiv funksiya o‘zini o‘zi chaqiradi. Unda ikki qism bo‘lishi shart: to‘xtash (bazaviy) holati va soddaroq argument bilan rekursiv qadam.",
+        "```cpp\nlong long fact(int n) {\n    if (n <= 1) return 1;\n    return n * fact(n - 1);\n}\n```",
+        "Chaqiruvlar avval bazaviy holatgacha \"pastga\" tushadi, keyin natijalar teskari tartibda hisoblanadi.",
+        "Bazaviy holat bo‘lmasa yoki argument unga yaqinlashmasa, stek to‘ladi (stack overflow). O‘zingiz yozgan funksiyalarni .h fayliga chiqarib, #include \"...\" bilan ulaganda foydalanuvchi kutubxonasi hosil bo‘ladi."
+      ],
+      "worked_example": {
+        "prompt_uz": "fact(4) qanday hisoblanadi?\n```cpp\nint fact(int n) { return n <= 1 ? 1 : n * fact(n - 1); }\n```",
+        "solution_steps_uz": [
+          "fact(4) = 4 · fact(3), fact(3) = 3 · fact(2), fact(2) = 2 · fact(1).",
+          "fact(1) = 1, demak natija 4 · 3 · 2 · 1 = 24."
+        ],
+        "answer_uz": "24"
+      }
+    },
+    {
+      "key": "cpp-pointers-memory-lesson",
+      "skill_key": "cpp-pointers-memory",
+      "title_uz": "Ko‘rsatkichlar va dinamik xotira",
+      "theory_uz": [
+        "Ko‘rsatkich boshqa o‘zgaruvchining xotiradagi manzilini saqlaydi. &x — x ning manzili, *p — p ko‘rsatayotgan joydagi qiymat. int *p = &x; dan keyin *p = 25; x ni o‘zgartiradi.",
+        "Massiv nomi birinchi elementga ko‘rsatkich kabi ishlaydi: a[i] va *(a + i) bir xil. p + 1 keyingi elementga o‘tadi, keyingi baytga emas.",
+        "new dinamik xotirada joy ajratadi, delete bo‘shatadi: int *a = new int[n]; ... delete[] a;. Hajm dastur ishlayotgan paytda berilishi mumkin.",
+        "Tipik xatolar: boshlang‘ich qiymatsiz ko‘rsatkich, delete qilinmagan xotira (xotira sizishi) va bo‘shatilgan joyga murojaat. Bo‘sh ko‘rsatkich nullptr bilan belgilanadi."
+      ],
+      "worked_example": {
+        "prompt_uz": "x qiymati qancha bo‘ladi?\n```cpp\nint x = 10;\nint *p = &x;\n*p = *p + 7;\n```",
+        "solution_steps_uz": [
+          "p x ning manzilini saqlaydi, *p — x ning o‘zi.",
+          "x = 10 + 7 = 17."
+        ],
+        "answer_uz": "17"
+      }
+    },
+    {
+      "key": "cpp-c-strings-lesson",
+      "skill_key": "cpp-c-strings",
+      "title_uz": "char turidagi satrlar",
+      "theory_uz": [
+        "Belgi xotirada kod sifatida saqlanadi (ASCII): 'A' — 65, 'a' — 97, '0' — 48. char bilan butun son amallarini bajarish mumkin.",
+        "C-satr — oxiri '\\0' bilan belgilangan char massivi. char s[] = \"olma\"; 5 bayt egallaydi: 4 harf va '\\0'.",
+        "<cstring> funksiyalari: strlen — uzunlik ('\\0' hisobga olinmaydi), strcpy — nusxalash, strcat — ulash, strcmp — taqqoslash (teng bo‘lsa 0 qaytaradi).",
+        "Satrlarni == bilan taqqoslash manzillarni solishtiradi, matnni emas. Satr belgilarini '\\0' gacha sikl bilan aylanib chiqish mumkin."
+      ],
+      "worked_example": {
+        "prompt_uz": "strlen(s) qancha?\n```cpp\nchar s[] = \"kitob\";\n```",
+        "solution_steps_uz": [
+          "Harflar: k, i, t, o, b.",
+          "'\\0' hisoblanmaydi, uzunlik 5."
+        ],
+        "answer_uz": "5"
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "key": "cpp-arrays-2d-practice-1",
+      "skill_key": "cpp-arrays-2d",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint a[3][3] = {{2, 4, 6}, {1, 3, 5}, {7, 8, 9}};\ncout << a[2][0] + a[0][2];\n```",
+      "options": [],
+      "answer_key": {
+        "value": "13"
+      },
+      "solution_steps_uz": [
+        "a[2][0] = 7, a[0][2] = 6.",
+        "7 + 6 = 13."
+      ],
+      "common_error_uz": "Qator va ustun indekslarini almashtirish.",
+      "hint_uz": "Birinchi indeks qatorni bildiradi.",
+      "source": {
+        "id": "lecture-06",
+        "origin": "authored",
+        "locator": "lecture-06/cpp-arrays-2d"
+      }
+    },
+    {
+      "key": "cpp-arrays-2d-practice-2",
+      "skill_key": "cpp-arrays-2d",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint a[3][3] = {{2, 4, 6}, {1, 3, 5}, {7, 8, 9}};\nint s = 0;\nfor (int i = 0; i < 3; i++) s += a[i][i];\ncout << s;\n```",
+      "options": [],
+      "answer_key": {
+        "value": "14"
+      },
+      "solution_steps_uz": [
+        "Asosiy diagonal: 2, 3, 9.",
+        "Yig‘indi: 14."
+      ],
+      "common_error_uz": "Yordamchi diagonalni qo‘shish.",
+      "hint_uz": "a[i][i] da qator va ustun raqami bir xil.",
+      "source": {
+        "id": "lecture-06",
+        "origin": "authored",
+        "locator": "lecture-06/cpp-arrays-2d"
+      }
+    },
+    {
+      "key": "cpp-arrays-2d-precheck",
+      "skill_key": "cpp-arrays-2d",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint a[3][4];\nfor (int i = 0; i < 3; i++)\n    for (int j = 0; j < 4; j++)\n        a[i][j] = i * 4 + j;\ncout << a[2][1];\n```",
+      "options": [],
+      "answer_key": {
+        "value": "9"
+      },
+      "solution_steps_uz": [
+        "Qoida: a[i][j] = i · 4 + j.",
+        "a[2][1] = 2 · 4 + 1 = 9."
+      ],
+      "common_error_uz": "i va j ni almashtirish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-06",
+        "origin": "authored",
+        "locator": "lecture-06/cpp-arrays-2d"
+      }
+    },
+    {
+      "key": "cpp-arrays-2d-postcheck",
+      "skill_key": "cpp-arrays-2d",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint a[4][3];\nfor (int i = 0; i < 4; i++)\n    for (int j = 0; j < 3; j++)\n        a[i][j] = i * 3 + j;\ncout << a[3][2];\n```",
+      "options": [],
+      "answer_key": {
+        "value": "11"
+      },
+      "solution_steps_uz": [
+        "Qoida: a[i][j] = i · 3 + j.",
+        "a[3][2] = 3 · 3 + 2 = 11."
+      ],
+      "common_error_uz": "i va j ni almashtirish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-06",
+        "origin": "authored",
+        "locator": "lecture-06/cpp-arrays-2d"
+      }
+    },
+    {
+      "key": "cpp-functions-practice-1",
+      "skill_key": "cpp-functions",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nvoid add(int x) { x += 10; }\nint main() {\n    int a = 5;\n    add(a);\n    cout << a;\n}\n```",
+      "options": [],
+      "answer_key": {
+        "value": "5"
+      },
+      "solution_steps_uz": [
+        "x — a ning nusxasi.",
+        "Nusxa o‘zgaradi, a esa 5 bo‘lib qoladi."
+      ],
+      "common_error_uz": "a ni 15 deb o‘ylash.",
+      "hint_uz": "Parametr qanday uzatilganiga qarang.",
+      "source": {
+        "id": "lecture-07",
+        "origin": "authored",
+        "locator": "lecture-07/cpp-functions"
+      }
+    },
+    {
+      "key": "cpp-functions-practice-2",
+      "skill_key": "cpp-functions",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nvoid add(int &x) { x += 10; }\nint main() {\n    int a = 5;\n    add(a);\n    cout << a;\n}\n```",
+      "options": [],
+      "answer_key": {
+        "value": "15"
+      },
+      "solution_steps_uz": [
+        "x — a ning havolasi.",
+        "a = 5 + 10 = 15."
+      ],
+      "common_error_uz": "Havolani nusxa deb o‘ylash.",
+      "hint_uz": "Parametrdagi & belgisiga e’tibor bering.",
+      "source": {
+        "id": "lecture-07",
+        "origin": "authored",
+        "locator": "lecture-07/cpp-functions"
+      }
+    },
+    {
+      "key": "cpp-functions-precheck",
+      "skill_key": "cpp-functions",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint area(int a) { return a * a; }\nint area(int a, int b) { return a * b; }\nint main() { cout << area(4) + area(2, 7); }\n```",
+      "options": [],
+      "answer_key": {
+        "value": "30"
+      },
+      "solution_steps_uz": [
+        "area(4) bitta parametrli: 16. area(2, 7) ikki parametrli: 14.",
+        "16 + 14 = 30."
+      ],
+      "common_error_uz": "Ikkala chaqiruvga bitta funksiyani qo‘llash.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-07",
+        "origin": "authored",
+        "locator": "lecture-07/cpp-functions"
+      }
+    },
+    {
+      "key": "cpp-functions-postcheck",
+      "skill_key": "cpp-functions",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint box(int a) { return a * a * a; }\nint box(int a, int b) { return a * a * b; }\nint main() { cout << box(3) + box(2, 5); }\n```",
+      "options": [],
+      "answer_key": {
+        "value": "47"
+      },
+      "solution_steps_uz": [
+        "box(3) = 27, box(2, 5) = 2 · 2 · 5 = 20.",
+        "27 + 20 = 47."
+      ],
+      "common_error_uz": "Ikkala chaqiruvga bitta funksiyani qo‘llash.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-07",
+        "origin": "authored",
+        "locator": "lecture-07/cpp-functions"
+      }
+    },
+    {
+      "key": "cpp-recursion-practice-1",
+      "skill_key": "cpp-recursion",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint fact(int n) {\n    if (n <= 1) return 1;\n    return n * fact(n - 1);\n}\nint main() { cout << fact(5); }\n```",
+      "options": [],
+      "answer_key": {
+        "value": "120"
+      },
+      "solution_steps_uz": [
+        "fact(5) = 5 · 4 · 3 · 2 · 1.",
+        "Natija: 120."
+      ],
+      "common_error_uz": "Qo‘shish bilan adashtirish.",
+      "hint_uz": "Rekursiyani bazaviy holatgacha yoyib yozing.",
+      "source": {
+        "id": "lecture-08",
+        "origin": "authored",
+        "locator": "lecture-08/cpp-recursion"
+      }
+    },
+    {
+      "key": "cpp-recursion-practice-2",
+      "skill_key": "cpp-recursion",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint f(int n) {\n    if (n == 0) return 0;\n    return n % 10 + f(n / 10);\n}\nint main() { cout << f(5079); }\n```",
+      "options": [],
+      "answer_key": {
+        "value": "21"
+      },
+      "solution_steps_uz": [
+        "Har chaqiruv oxirgi raqamni qo‘shadi: 9, 7, 0, 5.",
+        "Yig‘indi: 21."
+      ],
+      "common_error_uz": "Raqamlar sonini yozish.",
+      "hint_uz": "n % 10 va n / 10 nima berishini eslang.",
+      "source": {
+        "id": "lecture-08",
+        "origin": "authored",
+        "locator": "lecture-08/cpp-recursion"
+      }
+    },
+    {
+      "key": "cpp-recursion-precheck",
+      "skill_key": "cpp-recursion",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint f(int n) {\n    if (n < 2) return n;\n    return f(n - 1) + f(n - 2);\n}\nint main() { cout << f(7); }\n```",
+      "options": [],
+      "answer_key": {
+        "value": "13"
+      },
+      "solution_steps_uz": [
+        "Qiymatlar: 0, 1, 1, 2, 3, 5, 8, 13.",
+        "f(7) = 13."
+      ],
+      "common_error_uz": "Ketma-ketlikni 1 dan boshlab sanash.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-08",
+        "origin": "authored",
+        "locator": "lecture-08/cpp-recursion"
+      }
+    },
+    {
+      "key": "cpp-recursion-postcheck",
+      "skill_key": "cpp-recursion",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint f(int n) {\n    if (n < 2) return n;\n    return f(n - 1) + f(n - 2);\n}\nint main() { cout << f(9); }\n```",
+      "options": [],
+      "answer_key": {
+        "value": "34"
+      },
+      "solution_steps_uz": [
+        "Qiymatlar: 0, 1, 1, 2, 3, 5, 8, 13, 21, 34.",
+        "f(9) = 34."
+      ],
+      "common_error_uz": "Ketma-ketlikni 1 dan boshlab sanash.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-08",
+        "origin": "authored",
+        "locator": "lecture-08/cpp-recursion"
+      }
+    },
+    {
+      "key": "cpp-pointers-memory-practice-1",
+      "skill_key": "cpp-pointers-memory",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint a = 4, b = 9;\nint *p = &a;\n*p = 6;\np = &b;\n*p += a;\ncout << b;\n```",
+      "options": [],
+      "answer_key": {
+        "value": "15"
+      },
+      "solution_steps_uz": [
+        "*p = 6 — a o‘zgaradi: a = 6.",
+        "Keyin p b ga o‘tadi: b = 9 + 6 = 15."
+      ],
+      "common_error_uz": "a ni eski qiymatida qoldirish.",
+      "hint_uz": "Har qadamda p qaysi o‘zgaruvchiga qarab turganini yozing.",
+      "source": {
+        "id": "lecture-09",
+        "origin": "authored",
+        "locator": "lecture-09/cpp-pointers-memory"
+      }
+    },
+    {
+      "key": "cpp-pointers-memory-practice-2",
+      "skill_key": "cpp-pointers-memory",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint a[5] = {10, 20, 30, 40, 50};\nint *p = a;\ncout << *(p + 2) + *p;\n```",
+      "options": [],
+      "answer_key": {
+        "value": "40"
+      },
+      "solution_steps_uz": [
+        "*(p + 2) = a[2] = 30, *p = a[0] = 10.",
+        "30 + 10 = 40."
+      ],
+      "common_error_uz": "*(p + 2) ni *p + 2 deb o‘qish.",
+      "hint_uz": "Qavs ichida avval manzil suriladi.",
+      "source": {
+        "id": "lecture-09",
+        "origin": "authored",
+        "locator": "lecture-09/cpp-pointers-memory"
+      }
+    },
+    {
+      "key": "cpp-pointers-memory-precheck",
+      "skill_key": "cpp-pointers-memory",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint n = 5;\nint *a = new int[n];\nfor (int i = 0; i < n; i++) a[i] = i * i;\ncout << *(a + 3);\ndelete[] a;\n```",
+      "options": [],
+      "answer_key": {
+        "value": "9"
+      },
+      "solution_steps_uz": [
+        "a[i] = i · i: 0, 1, 4, 9, 16.",
+        "*(a + 3) = a[3] = 9."
+      ],
+      "common_error_uz": "Uchinchi indeksni 1 dan sanash.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-09",
+        "origin": "authored",
+        "locator": "lecture-09/cpp-pointers-memory"
+      }
+    },
+    {
+      "key": "cpp-pointers-memory-postcheck",
+      "skill_key": "cpp-pointers-memory",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nint n = 6;\nint *a = new int[n];\nfor (int i = 0; i < n; i++) a[i] = 2 * i + 1;\ncout << *(a + 5);\ndelete[] a;\n```",
+      "options": [],
+      "answer_key": {
+        "value": "11"
+      },
+      "solution_steps_uz": [
+        "a[i] = 2 · i + 1: 1, 3, 5, 7, 9, 11.",
+        "*(a + 5) = a[5] = 11."
+      ],
+      "common_error_uz": "Indeksni 1 dan sanash.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-09",
+        "origin": "authored",
+        "locator": "lecture-09/cpp-pointers-memory"
+      }
+    },
+    {
+      "key": "cpp-c-strings-practice-1",
+      "skill_key": "cpp-c-strings",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nchar s[] = \"universitet\";\ncout << strlen(s);\n```",
+      "options": [],
+      "answer_key": {
+        "value": "11"
+      },
+      "solution_steps_uz": [
+        "Harflarni sanang: u-n-i-v-e-r-s-i-t-e-t.",
+        "Uzunlik 11."
+      ],
+      "common_error_uz": "'\\0' ni ham sanash.",
+      "hint_uz": "strlen oxirgi nol belgini sanamaydi.",
+      "source": {
+        "id": "lecture-10",
+        "origin": "authored",
+        "locator": "lecture-10/cpp-c-strings"
+      }
+    },
+    {
+      "key": "cpp-c-strings-practice-2",
+      "skill_key": "cpp-c-strings",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nchar c = 'A';\ncout << (int)(c + 3);\n```",
+      "options": [],
+      "answer_key": {
+        "value": "68"
+      },
+      "solution_steps_uz": [
+        "'A' kodi 65.",
+        "65 + 3 = 68."
+      ],
+      "common_error_uz": "Harfni chiqaradi deb o‘ylash.",
+      "hint_uz": "(int) natijani son sifatida chiqaradi.",
+      "source": {
+        "id": "lecture-10",
+        "origin": "authored",
+        "locator": "lecture-10/cpp-c-strings"
+      }
+    },
+    {
+      "key": "cpp-c-strings-precheck",
+      "skill_key": "cpp-c-strings",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nchar s[] = \"banana\";\nint c = 0;\nfor (int i = 0; s[i] != '\\0'; i++)\n    if (s[i] == 'a') c++;\ncout << c;\n```",
+      "options": [],
+      "answer_key": {
+        "value": "3"
+      },
+      "solution_steps_uz": [
+        "Satr belgilari: b, a, n, a, n, a.",
+        "'a' 3 marta uchraydi."
+      ],
+      "common_error_uz": "Barcha harflarni sanash.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-10",
+        "origin": "authored",
+        "locator": "lecture-10/cpp-c-strings"
+      }
+    },
+    {
+      "key": "cpp-c-strings-postcheck",
+      "skill_key": "cpp-c-strings",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Ekranga nima chiqadi?\n```cpp\nchar s[] = \"informatika\";\nint c = 0;\nfor (int i = 0; s[i] != '\\0'; i++)\n    if (s[i] == 'a') c++;\ncout << c;\n```",
+      "options": [],
+      "answer_key": {
+        "value": "2"
+      },
+      "solution_steps_uz": [
+        "Satr belgilari: i, n, f, o, r, m, a, t, i, k, a.",
+        "'a' 2 marta uchraydi."
+      ],
+      "common_error_uz": "Barcha harflarni sanash.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-10",
+        "origin": "authored",
+        "locator": "lecture-10/cpp-c-strings"
+      }
+    }
+  ],
+  "diagnostic_links": [],
+  "blueprint": {
+    "precheck_order": [
+      "cpp-arrays-2d-precheck",
+      "cpp-functions-precheck",
+      "cpp-recursion-precheck",
+      "cpp-pointers-memory-precheck",
+      "cpp-c-strings-precheck"
+    ],
+    "practice_order": [
+      "cpp-arrays-2d-practice-1",
+      "cpp-functions-practice-1",
+      "cpp-recursion-practice-1",
+      "cpp-pointers-memory-practice-1",
+      "cpp-c-strings-practice-1",
+      "cpp-arrays-2d-practice-2",
+      "cpp-functions-practice-2",
+      "cpp-recursion-practice-2",
+      "cpp-pointers-memory-practice-2",
+      "cpp-c-strings-practice-2"
+    ],
+    "postcheck_order": [
+      "cpp-arrays-2d-postcheck",
+      "cpp-functions-postcheck",
+      "cpp-recursion-postcheck",
+      "cpp-pointers-memory-postcheck",
+      "cpp-c-strings-postcheck"
+    ],
+    "matched_pairs": [
+      {
+        "skill_key": "cpp-arrays-2d",
+        "difficulty": "medium",
+        "precheck_key": "cpp-arrays-2d-precheck",
+        "postcheck_key": "cpp-arrays-2d-postcheck"
+      },
+      {
+        "skill_key": "cpp-functions",
+        "difficulty": "medium",
+        "precheck_key": "cpp-functions-precheck",
+        "postcheck_key": "cpp-functions-postcheck"
+      },
+      {
+        "skill_key": "cpp-recursion",
+        "difficulty": "medium",
+        "precheck_key": "cpp-recursion-precheck",
+        "postcheck_key": "cpp-recursion-postcheck"
+      },
+      {
+        "skill_key": "cpp-pointers-memory",
+        "difficulty": "medium",
+        "precheck_key": "cpp-pointers-memory-precheck",
+        "postcheck_key": "cpp-pointers-memory-postcheck"
+      },
+      {
+        "skill_key": "cpp-c-strings",
+        "difficulty": "medium",
+        "precheck_key": "cpp-c-strings-precheck",
+        "postcheck_key": "cpp-c-strings-postcheck"
+      }
+    ],
+    "unseen_postcheck_sets": 1,
+    "comparison_note_uz": "Ko‘nikma va tahririy qiyinlik bo‘yicha juftlangan; statistik tenglashtirish va umumiy qobiliyat o‘sishi da’vosi yo‘q.",
+    "exhaustion_note_uz": "Bitta mustaqil yakuniy tekshiruv to‘plami bor. Yangi bank bo‘lmasa qayta o‘sish o‘lchovi olinmaydi."
+  },
+  "notation_uz": [
+    "Kod C++ tilida berilgan. Alohida yozilmagan bo‘lsa, kerakli kutubxonalar ulangan va using namespace std; yozilgan deb hisoblanadi.",
+    "cout faqat ko‘rsatilgan qiymatlarni chiqaradi; bo‘sh joy va yangi qator faqat kodda yozilganida chiqadi.",
+    "Savollarda butun sonli o‘zgaruvchilar o‘z turi chegarasidan chiqmaydi."
+  ]
+}

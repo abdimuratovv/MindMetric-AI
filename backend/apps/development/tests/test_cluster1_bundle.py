@@ -13,7 +13,8 @@ from rest_framework.test import APIClient
 from apps.accounts.models import StudentProfile
 from apps.assessments.content import MCQ_QUESTIONS
 from apps.assessments.models import CognitiveQuestion
-from apps.development.content_loader import bundled_contents, import_bundle, import_content, publish_module
+from apps.development.content_loader import import_bundle, import_content, publish_module
+from apps.development.tests.legacy import bundled_contents
 from apps.development.models import DevelopmentAnswer, DevelopmentEnrollment, DevelopmentExercise, DevelopmentModule, DevelopmentSkill, DiagnosticSkillLink
 from apps.development.validation import ContentValidationError, validate_content
 from .test_content import ContentDatabaseCase
@@ -51,14 +52,14 @@ class BundleTests(ContentDatabaseCase):
         ids = list(DevelopmentExercise.objects.values_list('pk', 'key').order_by('pk'))
         call_command('seed_development_content', all=True, stdout=output)
         self.assertEqual(list(DevelopmentExercise.objects.values_list('pk', 'key').order_by('pk')), ids)
-        self.assertEqual(DevelopmentModule.objects.count(), 6)
+        self.assertEqual(DevelopmentModule.objects.count(), 4)
 
     def test_whole_bundle_dry_run_resolves_cross_module_dependencies_without_writes(self):
         output = StringIO()
         call_command('seed_development_content', all=True, dry_run=True, stdout=output)
         self.assertEqual(DevelopmentModule.objects.count(), 0)
         self.assertEqual(DevelopmentSkill.objects.count(), 0)
-        self.assertEqual(output.getvalue().count('Validated without writes'), 6)
+        self.assertEqual(output.getvalue().count('Validated without writes'), 4)
 
     def test_missing_diagnostic_in_last_module_prevents_entire_bundle(self):
         data = deepcopy(self.contents)

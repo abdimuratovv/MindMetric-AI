@@ -8,7 +8,10 @@ from django.core.management.base import CommandError
 from django.contrib.auth import get_user_model
 from apps.assessments.content import MCQ_QUESTIONS
 from apps.assessments.models import CognitiveQuestion
-from apps.development.content_loader import bundled_contents, publish_module
+from apps.development.content_loader import ARCHIVED_MODULE_KEYS, import_bundle, publish_module
+from apps.development.progress import enroll
+from apps.development.recommendations import visible_catalogue
+from apps.development.tests.legacy import bundled_contents
 from apps.development.models import DevelopmentModule, DevelopmentExercise
 from apps.development.translations import bundled_translation
 from .test_content import ContentDatabaseCase
@@ -27,13 +30,13 @@ class ReleaseTests(ContentDatabaseCase):
                     })
 
     @patch.dict(os.environ, {'RENDER': ''})
-    def test_release_publishes_six_modules_and_is_idempotent(self):
+    def test_release_publishes_four_modules_and_is_idempotent(self):
         output=StringIO()
         call_command('activate_development_cluster1',stdout=output)
         ids=list(DevelopmentExercise.objects.order_by('pk').values_list('pk',flat=True))
         call_command('activate_development_cluster1',stdout=output)
-        self.assertEqual(DevelopmentModule.objects.filter(status='published').count(),6)
-        self.assertEqual(len(ids),120)
+        self.assertEqual(DevelopmentModule.objects.filter(status='published').count(),4)
+        self.assertEqual(len(ids),80)
         self.assertEqual(list(DevelopmentExercise.objects.order_by('pk').values_list('pk',flat=True)),ids)
         self.assertEqual(get_user_model().objects.count(),0)
 
@@ -47,9 +50,11 @@ class ReleaseTests(ContentDatabaseCase):
     @patch.dict(os.environ, {'RENDER': ''})
     def test_missing_or_stale_russian_topic_blocks_both_releases_before_import(self):
         original = bundled_translation
-        for command in ('activate_development_cluster1', 'activate_development_cluster2'):
-            for key in ('mathematical-logic', 'sets-and-relations',
-                        'number-theory-discrete-mathematics', 'functions-sequences-combinatorics'):
+        calculus = ('calc-limits-continuity', 'calc-derivatives', 'calc-integrals', 'calc-improper-series')
+        programming = ('cpp-foundations-control', 'cpp-arrays-functions-memory', 'cpp-strings-files-oop')
+        for command, keys in (('activate_development_cluster1', calculus),
+                              ('activate_development_cluster2', calculus + programming)):
+            for key in keys:
                 for missing in (True, False):
                     def broken(topic, version):
                         value = original(topic, version)
@@ -70,10 +75,25 @@ class ReleaseTests(ContentDatabaseCase):
         def publish_then_fail(pk):
             nonlocal count
             count+=1
-            if count==6:
+            if count==4:
                 raise RuntimeError('publication failure')
             return publish_module(pk)
         with patch('apps.development.management.commands.activate_development_cluster1.publish_module',side_effect=publish_then_fail):
             with self.assertRaisesMessage(RuntimeError,'publication failure'):
                 call_command('activate_development_cluster1',stdout=StringIO())
         self.assertEqual(DevelopmentModule.objects.count(),0)
+
+    @patch.dict(os.environ, {'RENDER': ''})
+    def test_release_withdraws_replaced_courses_but_keeps_student_records(self):
+        for _, module, _ in import_bundle(bundled_contents()):
+            publish_module(module.pk)
+        student = get_user_model().objects.create_user('archived@university.edu')
+        row = enroll(student, 'arithmetic-algebra')
+        call_command('activate_development_cluster1', stdout=StringIO())
+        modules, enrollments = visible_catalogue(student)
+        self.assertFalse(ARCHIVED_MODULE_KEYS & {module.key for module in modules})
+        self.assertEqual(enrollments, {})
+        self.assertEqual(len(modules), 4)
+        row.refresh_from_db()
+        self.assertEqual(row.module.status, 'retired')
+

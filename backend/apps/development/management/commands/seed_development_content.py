@@ -2,7 +2,7 @@ from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.db import IntegrityError
 
-from apps.development.content_loader import BUNDLED_CONTENT, bundled_contents, import_bundle, import_content, read_content
+from apps.development.content_loader import bundled_contents, import_bundle, import_content, read_content
 from apps.development.validation import ContentValidationError
 
 
@@ -10,7 +10,7 @@ class Command(BaseCommand):
     help = 'Validate and import development content as draft, without creating accounts or scores.'
 
     def add_arguments(self, parser):
-        parser.add_argument('--path', default=None, help='UTF-8 JSON manifest; defaults to the 1.1 module.')
+        parser.add_argument('--path', default=None, help='UTF-8 JSON manifest; defaults to the first module of cluster one.')
         parser.add_argument('--all', action='store_true', help='Import all bundled modules atomically, prerequisite-first.')
         parser.add_argument('--cluster', choices=['1', '2', '3', 'all'], default='1', help='Bundle scope for --all; legacy default is cluster one.')
         parser.add_argument('--dry-run', action='store_true', help='Validate content and database references without writes.')
@@ -25,7 +25,7 @@ class Command(BaseCommand):
                 cluster = None if options['cluster'] == 'all' else int(options['cluster'])
                 results = import_bundle(bundled_contents(cluster=cluster), dry_run=options['dry_run'])
             else:
-                data = read_content(options['path'] or BUNDLED_CONTENT)
+                data = read_content(options['path']) if options['path'] else bundled_contents()[0]
                 module, changed = import_content(data, dry_run=options['dry_run'])
                 results = [(data, module, changed)]
         except (OSError, ContentValidationError, ValidationError, IntegrityError) as exc:

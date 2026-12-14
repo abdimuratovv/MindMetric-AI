@@ -1,0 +1,717 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "lecture-11",
+      "filename": "hisob-1-11.pdf",
+      "sha256": "840c8bb6194dddd2213344954b0b1dc0110fe8bc9b37f423af21a451b82d590a"
+    },
+    {
+      "id": "lecture-12",
+      "filename": "hisob-1-12.pdf",
+      "sha256": "40378b93f40a26f1a5214d7475082c0105434dd64deb5aeb7f2c4533531bb464"
+    },
+    {
+      "id": "lecture-13",
+      "filename": "hisob-1-13.pdf",
+      "sha256": "24f99f437194b0551e97bcb48288aebf1eb82840bd67c320c7367ead9c82e401"
+    },
+    {
+      "id": "lecture-15",
+      "filename": "hisob-1-15.pdf",
+      "sha256": "bdf0d9b0e1e3d2c5c3dea83c5f3a2d6e165606bad6fcaaed604952ce4c45cb29"
+    },
+    {
+      "id": "lecture-16",
+      "filename": "hisob-1-16.pdf",
+      "sha256": "a7c1ef76c0f5d799eed2068feabf2a0b3cdca32bd929db3cfef3913a0c8bbc54"
+    }
+  ],
+  "module": {
+    "key": "calc-integrals",
+    "version": 1,
+    "order": 3,
+    "title_uz": "Hisob 1: aniqmas va aniq integral",
+    "title_ru": "Вычисление 1: неопределённый и определённый интеграл",
+    "content_language": "uz",
+    "indicator_keys": [
+      "math"
+    ],
+    "status": "draft",
+    "review_status": "internally_checked",
+    "diagnostic_coverage_note_uz": "Diagnostika savollari bilan xarita hali tasdiqlanmagan. Boshlang‘ich tekshiruv mavzu bo‘yicha dastlabki dalil beradi."
+  },
+  "skills": [
+    {
+      "key": "calc-antiderivative",
+      "title_uz": "Boshlang‘ich funksiya va integrallash usullari",
+      "indicator_keys": [
+        "math"
+      ],
+      "prerequisite_keys": []
+    },
+    {
+      "key": "calc-rational-integrals",
+      "title_uz": "Ratsional funksiyalarni integrallash",
+      "indicator_keys": [
+        "math"
+      ],
+      "prerequisite_keys": [
+        "calc-antiderivative"
+      ]
+    },
+    {
+      "key": "calc-trig-integrals",
+      "title_uz": "Trigonometrik funksiyalarni integrallash",
+      "indicator_keys": [
+        "math"
+      ],
+      "prerequisite_keys": [
+        "calc-rational-integrals"
+      ]
+    },
+    {
+      "key": "calc-definite-integral",
+      "title_uz": "Aniq integral va Nyuton-Leybnits formulasi",
+      "indicator_keys": [
+        "math"
+      ],
+      "prerequisite_keys": [
+        "calc-trig-integrals"
+      ]
+    },
+    {
+      "key": "calc-areas",
+      "title_uz": "Aniq integralning tatbiqlari: yuzalar",
+      "indicator_keys": [
+        "math"
+      ],
+      "prerequisite_keys": [
+        "calc-definite-integral"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "key": "calc-antiderivative-lesson",
+      "skill_key": "calc-antiderivative",
+      "title_uz": "Boshlang‘ich funksiya va integrallash usullari",
+      "theory_uz": [
+        "F′(x) = f(x) bo‘lsa, F — f ning boshlang‘ich funksiyasi. Barcha boshlang‘ich funksiyalar F(x) + C ko‘rinishida: ∫f(x)dx = F(x) + C.",
+        "Jadval: ∫xⁿdx = xⁿ⁺¹/(n + 1) + C (n ≠ −1), ∫dx/x = ln|x| + C, ∫eˣdx = eˣ + C, ∫cos x dx = sin x + C, ∫sin x dx = −cos x + C.",
+        "O‘zgaruvchini almashtirish: u = g(x) bo‘lsa, ∫f(g(x))g′(x)dx = ∫f(u)du.",
+        "Bo‘laklab integrallash: ∫u dv = uv − ∫v du. O‘zgarmas C ni topish uchun F ning bitta qiymati kerak."
+      ],
+      "worked_example": {
+        "prompt_uz": "∫2x(x² + 1)³dx integralni toping.",
+        "solution_steps_uz": [
+          "u = x² + 1, du = 2x dx.",
+          "∫u³du = u⁴/4 + C."
+        ],
+        "answer_uz": "(x² + 1)⁴/4 + C"
+      }
+    },
+    {
+      "key": "calc-rational-integrals-lesson",
+      "skill_key": "calc-rational-integrals",
+      "title_uz": "Ratsional funksiyalarni integrallash",
+      "theory_uz": [
+        "Ratsional kasr — ikki ko‘phad nisbati. Surat darajasi maxrajnikidan kichik bo‘lmasa, avval butun qism ajratiladi.",
+        "To‘g‘ri kasr sodda kasrlarga yoyiladi: (px + q)/((x − a)(x − b)) = A/(x − a) + B/(x − b).",
+        "A ni topish uchun ikkala tomonni (x − a) ga ko‘paytirib, x = a qo‘yiladi.",
+        "Sodda integrallar: ∫dx/(x − a) = ln|x − a| + C, ∫dx/(x² + a²) = (1/a) arctg(x/a) + C."
+      ],
+      "worked_example": {
+        "prompt_uz": "1/(x² − 1) ni sodda kasrlarga yoying.",
+        "solution_steps_uz": [
+          "x² − 1 = (x − 1)(x + 1).",
+          "A = 1/2, B = −1/2."
+        ],
+        "answer_uz": "(1/2)/(x − 1) − (1/2)/(x + 1)"
+      }
+    },
+    {
+      "key": "calc-trig-integrals-lesson",
+      "skill_key": "calc-trig-integrals",
+      "title_uz": "Trigonometrik funksiyalarni integrallash",
+      "theory_uz": [
+        "sinᵐx·cosⁿx: daraja toq bo‘lsa, bitta ko‘paytuvchini ajratib, u = sin x yoki u = cos x almashtirish qilinadi.",
+        "Juft darajalar pasaytiriladi: sin²x = (1 − cos 2x)/2, cos²x = (1 + cos 2x)/2.",
+        "Ko‘paytmalar yig‘indiga o‘tkaziladi: sin a·cos b = (sin(a − b) + sin(a + b))/2.",
+        "Universal almashtirish t = tg(x/2): sin x = 2t/(1 + t²), cos x = (1 − t²)/(1 + t²), dx = 2dt/(1 + t²)."
+      ],
+      "worked_example": {
+        "prompt_uz": "∫cos³x dx integralni toping.",
+        "solution_steps_uz": [
+          "cos³x = (1 − sin²x)·cos x.",
+          "u = sin x: ∫(1 − u²)du = u − u³/3 + C."
+        ],
+        "answer_uz": "sin x − sin³x/3 + C"
+      }
+    },
+    {
+      "key": "calc-definite-integral-lesson",
+      "skill_key": "calc-definite-integral",
+      "title_uz": "Aniq integral va Nyuton-Leybnits formulasi",
+      "theory_uz": [
+        "Aniq integral — Riman yig‘indilarining limiti: kesma bo‘laklarga bo‘linadi, har bo‘lakda f(ξᵢ)·Δxᵢ olinadi va qo‘shiladi.",
+        "Nyuton-Leybnits formulasi: ∫ₐᵇ f(x)dx = F(b) − F(a).",
+        "Xossalar: chiziqlilik, kesma bo‘yicha qo‘shiluvchanlik, chegaralar almashsa ishora o‘zgaradi.",
+        "O‘rta qiymat haqidagi teorema: uzluksiz f uchun shunday c borki, ∫ₐᵇ f(x)dx = f(c)(b − a). f(c) — funksiyaning o‘rta qiymati."
+      ],
+      "worked_example": {
+        "prompt_uz": "∫₁² 3x²dx ni hisoblang.",
+        "solution_steps_uz": [
+          "F(x) = x³.",
+          "F(2) − F(1) = 8 − 1 = 7."
+        ],
+        "answer_uz": "7"
+      }
+    },
+    {
+      "key": "calc-areas-lesson",
+      "skill_key": "calc-areas",
+      "title_uz": "Aniq integralning tatbiqlari: yuzalar",
+      "theory_uz": [
+        "[a, b] da f(x) ≥ 0 bo‘lsa, egri chiziqli trapetsiya yuzi S = ∫ₐᵇ f(x)dx. f(x) ≤ 0 bo‘lsa, integralning moduli olinadi.",
+        "Ikki egri chiziq orasidagi yuza: S = ∫ₐᵇ (f(x) − g(x))dx, bunda f(x) ≥ g(x).",
+        "Chegaralar ko‘pincha chiziqlarning kesishish nuqtalari bo‘ladi: ular f(x) = g(x) tenglamadan topiladi.",
+        "Ox atrofida aylantirishdan hosil bo‘lgan jism hajmi: V = π∫ₐᵇ f²(x)dx."
+      ],
+      "worked_example": {
+        "prompt_uz": "y = x², y = 0, x = 0, x = 3 chiziqlar bilan chegaralangan yuzani toping.",
+        "solution_steps_uz": [
+          "S = ∫₀³ x²dx.",
+          "S = 27/3 = 9."
+        ],
+        "answer_uz": "9"
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "key": "calc-antiderivative-practice-1",
+      "skill_key": "calc-antiderivative",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "F′(x) = 2x + 3 va F(0) = 1. F(2) nechaga teng?",
+      "options": [],
+      "answer_key": {
+        "value": "11"
+      },
+      "solution_steps_uz": [
+        "F = x² + 3x + C, C = 1.",
+        "F(2) = 4 + 6 + 1 = 11."
+      ],
+      "common_error_uz": "C ni hisobga olmaslik.",
+      "hint_uz": "Avval C ni F(0) dan toping.",
+      "source": {
+        "id": "lecture-11",
+        "origin": "authored",
+        "locator": "lecture-11/calc-antiderivative"
+      }
+    },
+    {
+      "key": "calc-antiderivative-practice-2",
+      "skill_key": "calc-antiderivative",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "F′(x) = x·eˣ va F(0) = −1. F(1) nechaga teng?",
+      "options": [],
+      "answer_key": {
+        "value": "0"
+      },
+      "solution_steps_uz": [
+        "Bo‘laklab: F = (x − 1)eˣ + C.",
+        "F(0) = −1 dan C = 0; F(1) = 0."
+      ],
+      "common_error_uz": "Ko‘paytuvchilarni alohida integrallash.",
+      "hint_uz": "u = x, dv = eˣdx deb oling.",
+      "source": {
+        "id": "lecture-11",
+        "origin": "authored",
+        "locator": "lecture-11/calc-antiderivative"
+      }
+    },
+    {
+      "key": "calc-antiderivative-precheck",
+      "skill_key": "calc-antiderivative",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "F′(x) = 3x² va F(1) = 5. F(2) nechaga teng?",
+      "options": [],
+      "answer_key": {
+        "value": "12"
+      },
+      "solution_steps_uz": [
+        "F = x³ + C, C = 4.",
+        "F(2) = 8 + 4 = 12."
+      ],
+      "common_error_uz": "C ni 5 deb olish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-11",
+        "origin": "authored",
+        "locator": "lecture-11/calc-antiderivative"
+      }
+    },
+    {
+      "key": "calc-antiderivative-postcheck",
+      "skill_key": "calc-antiderivative",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "F′(x) = 4x³ va F(1) = 3. F(2) nechaga teng?",
+      "options": [],
+      "answer_key": {
+        "value": "18"
+      },
+      "solution_steps_uz": [
+        "F = x⁴ + C, C = 2.",
+        "F(2) = 16 + 2 = 18."
+      ],
+      "common_error_uz": "C ni 3 deb olish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-11",
+        "origin": "authored",
+        "locator": "lecture-11/calc-antiderivative"
+      }
+    },
+    {
+      "key": "calc-rational-integrals-practice-1",
+      "skill_key": "calc-rational-integrals",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "1/((x − 1)(x + 2)) = A/(x − 1) + B/(x + 2) yoyilmada A ni toping. Javobni kasr ko‘rinishida yozing.",
+      "options": [],
+      "answer_key": {
+        "value": "1/3"
+      },
+      "solution_steps_uz": [
+        "(x − 1) ga ko‘paytirib, x = 1 qo‘yamiz.",
+        "A = 1/(1 + 2) = 1/3."
+      ],
+      "common_error_uz": "x = −2 qo‘yib B ni topib qo‘yish.",
+      "hint_uz": "A uchun x = 1 nuqtani oling.",
+      "source": {
+        "id": "lecture-12",
+        "origin": "authored",
+        "locator": "lecture-12/calc-rational-integrals"
+      }
+    },
+    {
+      "key": "calc-rational-integrals-practice-2",
+      "skill_key": "calc-rational-integrals",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "(5x − 1)/((x − 2)(x + 1)) = A/(x − 2) + B/(x + 1) yoyilmada A ni toping.",
+      "options": [],
+      "answer_key": {
+        "value": "3"
+      },
+      "solution_steps_uz": [
+        "x = 2: A = (5·2 − 1)/(2 + 1).",
+        "A = 9/3 = 3."
+      ],
+      "common_error_uz": "Suratga x ni qo‘yishni unutish.",
+      "hint_uz": "x = 2 ni surat va qolgan ko‘paytuvchiga qo‘ying.",
+      "source": {
+        "id": "lecture-12",
+        "origin": "authored",
+        "locator": "lecture-12/calc-rational-integrals"
+      }
+    },
+    {
+      "key": "calc-rational-integrals-precheck",
+      "skill_key": "calc-rational-integrals",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "(3x + 5)/((x − 1)(x + 3)) = A/(x − 1) + B/(x + 3) yoyilmada A ni toping.",
+      "options": [],
+      "answer_key": {
+        "value": "2"
+      },
+      "solution_steps_uz": [
+        "x = 1: A = (3 + 5)/(1 + 3).",
+        "A = 2."
+      ],
+      "common_error_uz": "B ni topib qo‘yish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-12",
+        "origin": "authored",
+        "locator": "lecture-12/calc-rational-integrals"
+      }
+    },
+    {
+      "key": "calc-rational-integrals-postcheck",
+      "skill_key": "calc-rational-integrals",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "(8x + 2)/((x − 2)(x + 4)) = A/(x − 2) + B/(x + 4) yoyilmada A ni toping.",
+      "options": [],
+      "answer_key": {
+        "value": "3"
+      },
+      "solution_steps_uz": [
+        "x = 2: A = (16 + 2)/(2 + 4).",
+        "A = 3."
+      ],
+      "common_error_uz": "B ni topib qo‘yish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-12",
+        "origin": "authored",
+        "locator": "lecture-12/calc-rational-integrals"
+      }
+    },
+    {
+      "key": "calc-trig-integrals-practice-1",
+      "skill_key": "calc-trig-integrals",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "F′(x) = sin²x·cos x va F(0) = 0. F(π/2) nechaga teng? Javobni kasr ko‘rinishida yozing.",
+      "options": [],
+      "answer_key": {
+        "value": "1/3"
+      },
+      "solution_steps_uz": [
+        "u = sin x: F = sin³x/3.",
+        "F(π/2) = 1/3."
+      ],
+      "common_error_uz": "Darajani oshirgach unga bo‘lishni unutish.",
+      "hint_uz": "u = sin x almashtirishini qiling.",
+      "source": {
+        "id": "lecture-13",
+        "origin": "authored",
+        "locator": "lecture-13/calc-trig-integrals"
+      }
+    },
+    {
+      "key": "calc-trig-integrals-practice-2",
+      "skill_key": "calc-trig-integrals",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "F′(x) = sin³x va F(0) = 0. F(π/2) nechaga teng? Javobni kasr ko‘rinishida yozing.",
+      "options": [],
+      "answer_key": {
+        "value": "2/3"
+      },
+      "solution_steps_uz": [
+        "sin³x = (1 − cos²x)·sin x, F = −cos x + cos³x/3 + 2/3.",
+        "F(π/2) = 2/3."
+      ],
+      "common_error_uz": "F(0) = 0 shartini unutish.",
+      "hint_uz": "Bitta sin x ni ajrating.",
+      "source": {
+        "id": "lecture-13",
+        "origin": "authored",
+        "locator": "lecture-13/calc-trig-integrals"
+      }
+    },
+    {
+      "key": "calc-trig-integrals-precheck",
+      "skill_key": "calc-trig-integrals",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "F′(x) = cos³x·sin x va F(0) = 0. F(π/2) nechaga teng? Javobni kasr ko‘rinishida yozing.",
+      "options": [],
+      "answer_key": {
+        "value": "1/4"
+      },
+      "solution_steps_uz": [
+        "u = cos x: F = (1 − cos⁴x)/4.",
+        "F(π/2) = 1/4."
+      ],
+      "common_error_uz": "du dagi minus ishorani yo‘qotish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-13",
+        "origin": "authored",
+        "locator": "lecture-13/calc-trig-integrals"
+      }
+    },
+    {
+      "key": "calc-trig-integrals-postcheck",
+      "skill_key": "calc-trig-integrals",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "F′(x) = sin⁴x·cos x va F(0) = 0. F(π/2) nechaga teng? Javobni kasr ko‘rinishida yozing.",
+      "options": [],
+      "answer_key": {
+        "value": "1/5"
+      },
+      "solution_steps_uz": [
+        "u = sin x: F = sin⁵x/5.",
+        "F(π/2) = 1/5."
+      ],
+      "common_error_uz": "Darajani oshirgach unga bo‘lishni unutish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-13",
+        "origin": "authored",
+        "locator": "lecture-13/calc-trig-integrals"
+      }
+    },
+    {
+      "key": "calc-definite-integral-practice-1",
+      "skill_key": "calc-definite-integral",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "∫₀³ x²dx ni hisoblang.",
+      "options": [],
+      "answer_key": {
+        "value": "9"
+      },
+      "solution_steps_uz": [
+        "F = x³/3.",
+        "27/3 − 0 = 9."
+      ],
+      "common_error_uz": "3 ga bo‘lishni unutish.",
+      "hint_uz": "Avval boshlang‘ich funksiyani toping.",
+      "source": {
+        "id": "lecture-15",
+        "origin": "authored",
+        "locator": "lecture-15/calc-definite-integral"
+      }
+    },
+    {
+      "key": "calc-definite-integral-practice-2",
+      "skill_key": "calc-definite-integral",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "∫₁⁴ (2x − 1)dx ni hisoblang.",
+      "options": [],
+      "answer_key": {
+        "value": "12"
+      },
+      "solution_steps_uz": [
+        "F = x² − x.",
+        "(16 − 4) − (1 − 1) = 12."
+      ],
+      "common_error_uz": "Faqat F(4) ni hisoblash.",
+      "hint_uz": "F(b) − F(a) ni hisoblang.",
+      "source": {
+        "id": "lecture-15",
+        "origin": "authored",
+        "locator": "lecture-15/calc-definite-integral"
+      }
+    },
+    {
+      "key": "calc-definite-integral-precheck",
+      "skill_key": "calc-definite-integral",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "f(x) = x² funksiyaning [0, 3] kesmadagi o‘rta qiymatini toping.",
+      "options": [],
+      "answer_key": {
+        "value": "3"
+      },
+      "solution_steps_uz": [
+        "∫₀³ x²dx = 9.",
+        "9/3 = 3."
+      ],
+      "common_error_uz": "Integral qiymatini o‘rta qiymat deb yozish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-15",
+        "origin": "authored",
+        "locator": "lecture-15/calc-definite-integral"
+      }
+    },
+    {
+      "key": "calc-definite-integral-postcheck",
+      "skill_key": "calc-definite-integral",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "f(x) = 3x² funksiyaning [0, 4] kesmadagi o‘rta qiymatini toping.",
+      "options": [],
+      "answer_key": {
+        "value": "16"
+      },
+      "solution_steps_uz": [
+        "∫₀⁴ 3x²dx = 64.",
+        "64/4 = 16."
+      ],
+      "common_error_uz": "Integral qiymatini o‘rta qiymat deb yozish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-15",
+        "origin": "authored",
+        "locator": "lecture-15/calc-definite-integral"
+      }
+    },
+    {
+      "key": "calc-areas-practice-1",
+      "skill_key": "calc-areas",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "y = x va y = x² chiziqlar orasidagi yuzani toping. Javobni kasr ko‘rinishida yozing.",
+      "options": [],
+      "answer_key": {
+        "value": "1/6"
+      },
+      "solution_steps_uz": [
+        "Kesishish: x = 0 va x = 1.",
+        "∫₀¹ (x − x²)dx = 1/2 − 1/3 = 1/6."
+      ],
+      "common_error_uz": "Qaysi funksiya yuqorida ekanini almashtirish.",
+      "hint_uz": "Avval kesishish nuqtalarini toping.",
+      "source": {
+        "id": "lecture-16",
+        "origin": "authored",
+        "locator": "lecture-16/calc-areas"
+      }
+    },
+    {
+      "key": "calc-areas-practice-2",
+      "skill_key": "calc-areas",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "y = 4 − x² va Ox o‘qi bilan chegaralangan yuzani toping. Javobni kasr ko‘rinishida yozing.",
+      "options": [],
+      "answer_key": {
+        "value": "32/3"
+      },
+      "solution_steps_uz": [
+        "Kesishish: x = ±2.",
+        "∫ (4 − x²)dx = 16 − 16/3 = 32/3."
+      ],
+      "common_error_uz": "Faqat 0 dan 2 gacha hisoblash.",
+      "hint_uz": "Ikkala kesishish nuqtasini oling.",
+      "source": {
+        "id": "lecture-16",
+        "origin": "authored",
+        "locator": "lecture-16/calc-areas"
+      }
+    },
+    {
+      "key": "calc-areas-precheck",
+      "skill_key": "calc-areas",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "y = 2x va y = x² chiziqlar orasidagi yuzani toping. Javobni kasr ko‘rinishida yozing.",
+      "options": [],
+      "answer_key": {
+        "value": "4/3"
+      },
+      "solution_steps_uz": [
+        "Kesishish: x = 0 va x = 2.",
+        "4 − 8/3 = 4/3."
+      ],
+      "common_error_uz": "Chegaralarni noto‘g‘ri olish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-16",
+        "origin": "authored",
+        "locator": "lecture-16/calc-areas"
+      }
+    },
+    {
+      "key": "calc-areas-postcheck",
+      "skill_key": "calc-areas",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "y = 3x va y = x² chiziqlar orasidagi yuzani toping. Javobni kasr ko‘rinishida yozing.",
+      "options": [],
+      "answer_key": {
+        "value": "9/2"
+      },
+      "solution_steps_uz": [
+        "Kesishish: x = 0 va x = 3.",
+        "27/2 − 9 = 9/2."
+      ],
+      "common_error_uz": "Chegaralarni noto‘g‘ri olish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-16",
+        "origin": "authored",
+        "locator": "lecture-16/calc-areas"
+      }
+    }
+  ],
+  "diagnostic_links": [],
+  "blueprint": {
+    "precheck_order": [
+      "calc-antiderivative-precheck",
+      "calc-rational-integrals-precheck",
+      "calc-trig-integrals-precheck",
+      "calc-definite-integral-precheck",
+      "calc-areas-precheck"
+    ],
+    "practice_order": [
+      "calc-antiderivative-practice-1",
+      "calc-rational-integrals-practice-1",
+      "calc-trig-integrals-practice-1",
+      "calc-definite-integral-practice-1",
+      "calc-areas-practice-1",
+      "calc-antiderivative-practice-2",
+      "calc-rational-integrals-practice-2",
+      "calc-trig-integrals-practice-2",
+      "calc-definite-integral-practice-2",
+      "calc-areas-practice-2"
+    ],
+    "postcheck_order": [
+      "calc-antiderivative-postcheck",
+      "calc-rational-integrals-postcheck",
+      "calc-trig-integrals-postcheck",
+      "calc-definite-integral-postcheck",
+      "calc-areas-postcheck"
+    ],
+    "matched_pairs": [
+      {
+        "skill_key": "calc-antiderivative",
+        "difficulty": "medium",
+        "precheck_key": "calc-antiderivative-precheck",
+        "postcheck_key": "calc-antiderivative-postcheck"
+      },
+      {
+        "skill_key": "calc-rational-integrals",
+        "difficulty": "medium",
+        "precheck_key": "calc-rational-integrals-precheck",
+        "postcheck_key": "calc-rational-integrals-postcheck"
+      },
+      {
+        "skill_key": "calc-trig-integrals",
+        "difficulty": "medium",
+        "precheck_key": "calc-trig-integrals-precheck",
+        "postcheck_key": "calc-trig-integrals-postcheck"
+      },
+      {
+        "skill_key": "calc-definite-integral",
+        "difficulty": "medium",
+        "precheck_key": "calc-definite-integral-precheck",
+        "postcheck_key": "calc-definite-integral-postcheck"
+      },
+      {
+        "skill_key": "calc-areas",
+        "difficulty": "medium",
+        "precheck_key": "calc-areas-precheck",
+        "postcheck_key": "calc-areas-postcheck"
+      }
+    ],
+    "unseen_postcheck_sets": 1,
+    "comparison_note_uz": "Ko‘nikma va tahririy qiyinlik bo‘yicha juftlangan; statistik tenglashtirish va umumiy qobiliyat o‘sishi da’vosi yo‘q.",
+    "exhaustion_note_uz": "Bitta mustaqil yakuniy tekshiruv to‘plami bor. Yangi bank bo‘lmasa qayta o‘sish o‘lchovi olinmaydi."
+  }
+}

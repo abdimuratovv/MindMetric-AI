@@ -17,8 +17,25 @@ from .validation import ContentValidationError, content_hash, require, validate_
 BUNDLED_CONTENT = Path(__file__).resolve().parent / 'content' / 'cluster1' / 'arithmetic-algebra.v1.json'
 
 
-def bundled_contents(cluster=1):
-    """One latest reviewed version per course, sorted by curriculum order."""
+# Replaced by the modules built from the approved lecture material. Their files stay
+# (students who enrolled keep their answers and the translations still load), but
+# they are no longer imported, published or listed.
+ARCHIVED_MODULE_KEYS = frozenset({
+    'arithmetic-algebra', 'functions-sequences-combinatorics', 'mathematical-logic',
+    'matrices-linear-algebra', 'number-theory-discrete-mathematics', 'sets-and-relations',
+    'algorithmization-flowcharts', 'conditions-comparisons', 'creative-mini-apps',
+    'loops-recursion', 'real-world-problem-solving', 'solutions-optimization',
+})
+
+# Modules in a complete release, per cluster.
+RELEASE_TOPICS = {1: 4, 2: 3, 3: 4}
+
+
+def bundled_contents(cluster=1, archived=False):
+    """One latest reviewed version per course, sorted by curriculum order.
+
+    `archived` selects the retired courses instead of the current ones.
+    """
     latest = {}
     require(cluster is None or (type(cluster) is int and cluster in (1, 2, 3)), 'Invalid bundle cluster.')
     directories = [BUNDLED_CONTENT.parent.parent / f'cluster{number}' for number in ((1, 2, 3) if cluster is None else (cluster,))]
@@ -29,6 +46,8 @@ def bundled_contents(cluster=1):
         require(isinstance(key, str) and type(version) is int, f'Invalid module metadata: {path.name}.')
         expected_cluster = int(path.parent.name[-1])
         require(meta.get('cluster', 1) == expected_cluster, f'Content stored in wrong cluster: {path.name}.')
+        if (key in ARCHIVED_MODULE_KEYS) != archived:
+            continue
         if key not in latest or version > latest[key]['module']['version']:
             latest[key] = data
     require(bool(latest), 'No bundled content found.')
@@ -226,6 +245,26 @@ def import_content(data, *, dry_run=False):
             'Another module depends on a removed skill; use a new version.')
     obsolete.delete()
     return module, changed
+
+
+def require_complete_release(contents, clusters):
+    for cluster in clusters:
+        members = [d for d in contents if d['module'].get('cluster', 1) == cluster]
+        count = RELEASE_TOPICS[cluster]
+        require(len(members) == count and {d['module']['order'] for d in members} == set(range(1, count + 1)),
+                f'Cluster {cluster} release requires all {count} reviewed topics.')
+
+
+@transaction.atomic
+def retire_archived(clusters):
+    """Withdraw replaced courses from the catalogue without touching student records."""
+    retired = 0
+    for module in DevelopmentModule.objects.select_for_update().filter(
+            key__in=ARCHIVED_MODULE_KEYS, cluster__in=clusters, status=DevelopmentModule.Status.PUBLISHED):
+        module.status = DevelopmentModule.Status.RETIRED
+        module.save()
+        retired += 1
+    return retired
 
 
 @transaction.atomic

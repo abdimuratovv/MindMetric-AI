@@ -1,0 +1,733 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "lecture-17",
+      "filename": "hisob-1-17.pdf",
+      "sha256": "bca6305eedc37d6e46e49ab4b01f5dc57b8f98a8904f7ea547b05a33a401af22"
+    },
+    {
+      "id": "lecture-18",
+      "filename": "hisob-1-18.pdf",
+      "sha256": "aa6ae36d5444229fa93aa59860a216735a041d72673ca5a9329bcdb51518b838"
+    },
+    {
+      "id": "lecture-19",
+      "filename": "hisob-1-19.pdf",
+      "sha256": "527d33be407868fe872c1281a5dc9852021deb22373df7c7b794e72aa69a0fb2"
+    },
+    {
+      "id": "lecture-20",
+      "filename": "hisob-1-20.pdf",
+      "sha256": "c02aab6ca0aa200ff1b81c73411c68f35d783809be6e02a7bcf4c6611c091363"
+    },
+    {
+      "id": "lecture-21",
+      "filename": "hisob-1-21.pdf",
+      "sha256": "dc40e827b0285c4b21b23aaee0d0ebe20342193132bdf3e1741c549b2341f114"
+    }
+  ],
+  "module": {
+    "key": "calc-improper-series",
+    "version": 1,
+    "order": 4,
+    "title_uz": "Hisob 1: xosmas integrallar va qatorlar",
+    "title_ru": "Вычисление 1: несобственные интегралы и ряды",
+    "content_language": "uz",
+    "indicator_keys": [
+      "math"
+    ],
+    "status": "draft",
+    "review_status": "internally_checked",
+    "diagnostic_coverage_note_uz": "Diagnostika savollari bilan xarita hali tasdiqlanmagan. Boshlang‘ich tekshiruv mavzu bo‘yicha dastlabki dalil beradi."
+  },
+  "skills": [
+    {
+      "key": "calc-improper",
+      "title_uz": "Xosmas integrallar",
+      "indicator_keys": [
+        "math"
+      ],
+      "prerequisite_keys": []
+    },
+    {
+      "key": "calc-number-series",
+      "title_uz": "Sonli qatorlar",
+      "indicator_keys": [
+        "math"
+      ],
+      "prerequisite_keys": [
+        "calc-improper"
+      ]
+    },
+    {
+      "key": "calc-convergence-tests",
+      "title_uz": "Yaqinlashish alomatlari",
+      "indicator_keys": [
+        "math"
+      ],
+      "prerequisite_keys": [
+        "calc-number-series"
+      ]
+    },
+    {
+      "key": "calc-power-series",
+      "title_uz": "Funksional va darajali qatorlar",
+      "indicator_keys": [
+        "math"
+      ],
+      "prerequisite_keys": [
+        "calc-convergence-tests"
+      ]
+    },
+    {
+      "key": "calc-taylor",
+      "title_uz": "Teylor va Makloren qatorlari",
+      "indicator_keys": [
+        "math"
+      ],
+      "prerequisite_keys": [
+        "calc-power-series"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "key": "calc-improper-lesson",
+      "skill_key": "calc-improper",
+      "title_uz": "Xosmas integrallar",
+      "theory_uz": [
+        "Cheksiz chegarali xosmas integral limit orqali aniqlanadi: ∫ₐ^∞ f(x)dx = lim ∫ₐᵇ f(x)dx, b → ∞. Limit chekli bo‘lsa, integral yaqinlashadi.",
+        "Cheksiz funksiya uchun maxsus nuqtaga chapdan yoki o‘ngdan yaqinlashib, limit olinadi.",
+        "∫₁^∞ dx/xᵖ faqat p > 1 da yaqinlashadi; ∫₀¹ dx/xᵖ esa faqat p < 1 da.",
+        "∫|f| yaqinlashsa, integral absolyut yaqinlashuvchi; ∫f yaqinlashib, ∫|f| uzoqlashsa, shartli yaqinlashuvchi."
+      ],
+      "worked_example": {
+        "prompt_uz": "∫₁^∞ dx/x³ ni hisoblang.",
+        "solution_steps_uz": [
+          "∫₁ᵇ x⁻³dx = 1/2 − 1/(2b²).",
+          "b → ∞ da limit 1/2."
+        ],
+        "answer_uz": "1/2"
+      }
+    },
+    {
+      "key": "calc-number-series-lesson",
+      "skill_key": "calc-number-series",
+      "title_uz": "Sonli qatorlar",
+      "theory_uz": [
+        "Qator — u₁ + u₂ + … + uₙ + … ko‘rinishidagi cheksiz yig‘indi. Sₙ — dastlabki n ta had yig‘indisi; Sₙ chekli limitga ega bo‘lsa, qator yaqinlashadi va shu limit qator yig‘indisi.",
+        "Geometrik qator a + aq + aq² + … faqat |q| < 1 da yaqinlashadi va yig‘indisi a/(1 − q).",
+        "Zaruriy shart: qator yaqinlashsa, uₙ → 0. Aksi to‘g‘ri emas: garmonik qator Σ1/n uzoqlashadi.",
+        "Ba’zi qatorlarda had ayirmaga yoyiladi: 1/(n(n + 1)) = 1/n − 1/(n + 1), va oraliq hadlar qisqaradi."
+      ],
+      "worked_example": {
+        "prompt_uz": "Σ 1/(n(n + 1)), n = 1, 2, … yig‘indisini toping.",
+        "solution_steps_uz": [
+          "Sₙ = 1 − 1/(n + 1).",
+          "n → ∞ da Sₙ → 1."
+        ],
+        "answer_uz": "1"
+      }
+    },
+    {
+      "key": "calc-convergence-tests-lesson",
+      "skill_key": "calc-convergence-tests",
+      "title_uz": "Yaqinlashish alomatlari",
+      "theory_uz": [
+        "Taqqoslash alomati: 0 ≤ uₙ ≤ vₙ bo‘lib, Σvₙ yaqinlashsa, Σuₙ ham yaqinlashadi.",
+        "Dalamber: l = lim uₙ₊₁/uₙ. l < 1 da yaqinlashadi, l > 1 da uzoqlashadi, l = 1 da alomat javob bermaydi. Koshi alomatida l = lim ⁿ√uₙ olinadi.",
+        "Integral alomat: musbat kamayuvchi f uchun Σf(n) va ∫₁^∞ f(x)dx bir vaqtda yaqinlashadi yoki uzoqlashadi.",
+        "Leybnits: ishorasi almashinuvchi qatorda hadlar moduli kamayib nolga intilsa, qator yaqinlashadi. Σ|uₙ| uzoqlashsa, yaqinlashish shartli."
+      ],
+      "worked_example": {
+        "prompt_uz": "Σ n/3ⁿ qatorini Dalamber alomati bilan tekshiring.",
+        "solution_steps_uz": [
+          "uₙ₊₁/uₙ = (n + 1)/(3n).",
+          "l = 1/3 < 1, qator yaqinlashadi."
+        ],
+        "answer_uz": "l = 1/3"
+      }
+    },
+    {
+      "key": "calc-power-series-lesson",
+      "skill_key": "calc-power-series",
+      "title_uz": "Funksional va darajali qatorlar",
+      "theory_uz": [
+        "Funksional qatorning hadlari funksiyalardan iborat. Qator yaqinlashadigan x lar to‘plami — yaqinlashish sohasi.",
+        "Darajali qator Σaₙxⁿ. Abel teoremasi: x = x₀ da yaqinlashsa, barcha |x| < |x₀| da absolyut yaqinlashadi.",
+        "Yaqinlashish radiusi R = lim |aₙ/aₙ₊₁| (limit mavjud bo‘lsa). |x| < R da yaqinlashadi, |x| > R da uzoqlashadi.",
+        "Interval uchlari x = ±R alohida tekshiriladi."
+      ],
+      "worked_example": {
+        "prompt_uz": "Σ xⁿ/n ning yaqinlashish radiusini toping.",
+        "solution_steps_uz": [
+          "|aₙ/aₙ₊₁| = (n + 1)/n.",
+          "R = 1."
+        ],
+        "answer_uz": "R = 1"
+      }
+    },
+    {
+      "key": "calc-taylor-lesson",
+      "skill_key": "calc-taylor",
+      "title_uz": "Teylor va Makloren qatorlari",
+      "theory_uz": [
+        "Teylor qatori: f(x) = Σ f⁽ⁿ⁾(a)(x − a)ⁿ/n!. a = 0 bo‘lsa, Makloren qatori deyiladi.",
+        "eˣ = 1 + x + x²/2! + x³/3! + …; sin x = x − x³/3! + x⁵/5! − …; cos x = 1 − x²/2! + x⁴/4! − ….",
+        "ln(1 + x) = x − x²/2 + x³/3 − … (−1 < x ≤ 1). 1/(1 − x) = 1 + x + x² + … (|x| < 1).",
+        "Qatorning dastlabki hadlari funksiyani taqribiy hisoblashda va limitlarni topishda ishlatiladi."
+      ],
+      "worked_example": {
+        "prompt_uz": "e^(2x) ning Makloren qatorida x² oldidagi koeffitsiyentni toping.",
+        "solution_steps_uz": [
+          "eᵗ = 1 + t + t²/2 + …, t = 2x.",
+          "(2x)²/2 = 2x², koeffitsiyent 2."
+        ],
+        "answer_uz": "2"
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "key": "calc-improper-practice-1",
+      "skill_key": "calc-improper",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "∫₁^∞ dx/x² ni hisoblang.",
+      "options": [],
+      "answer_key": {
+        "value": "1"
+      },
+      "solution_steps_uz": [
+        "∫₁ᵇ x⁻²dx = 1 − 1/b.",
+        "Limit 1."
+      ],
+      "common_error_uz": "Cheksiz chegara borligi uchun integralni uzoqlashuvchi deb aytish.",
+      "hint_uz": "Avval ∫₁ᵇ ni hisoblab, keyin limit oling.",
+      "source": {
+        "id": "lecture-17",
+        "origin": "authored",
+        "locator": "lecture-17/calc-improper"
+      }
+    },
+    {
+      "key": "calc-improper-practice-2",
+      "skill_key": "calc-improper",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "∫₀¹ dx/√x ni hisoblang.",
+      "options": [],
+      "answer_key": {
+        "value": "2"
+      },
+      "solution_steps_uz": [
+        "Boshlang‘ich funksiya 2√x.",
+        "lim (2 − 2√ε) = 2, ε → 0."
+      ],
+      "common_error_uz": "0 da funksiya cheksiz bo‘lgani uchun uzoqlashuvchi deyish.",
+      "hint_uz": "p = 1/2 < 1 holatiga qarang.",
+      "source": {
+        "id": "lecture-17",
+        "origin": "authored",
+        "locator": "lecture-17/calc-improper"
+      }
+    },
+    {
+      "key": "calc-improper-precheck",
+      "skill_key": "calc-improper",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "∫₁^∞ dx/x⁴ ni hisoblang. Javobni kasr ko‘rinishida yozing.",
+      "options": [],
+      "answer_key": {
+        "value": "1/3"
+      },
+      "solution_steps_uz": [
+        "Boshlang‘ich funksiya −1/(3x³).",
+        "0 − (−1/3) = 1/3."
+      ],
+      "common_error_uz": "Darajani noto‘g‘ri o‘zgartirish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-17",
+        "origin": "authored",
+        "locator": "lecture-17/calc-improper"
+      }
+    },
+    {
+      "key": "calc-improper-postcheck",
+      "skill_key": "calc-improper",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "∫₀^∞ e⁻⁵ˣdx ni hisoblang. Javobni kasr ko‘rinishida yozing.",
+      "options": [],
+      "answer_key": {
+        "value": "1/5"
+      },
+      "solution_steps_uz": [
+        "Boshlang‘ich funksiya −e⁻⁵ˣ/5.",
+        "0 − (−1/5) = 1/5."
+      ],
+      "common_error_uz": "Koeffitsiyentga bo‘lishni unutish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-17",
+        "origin": "authored",
+        "locator": "lecture-17/calc-improper"
+      }
+    },
+    {
+      "key": "calc-number-series-practice-1",
+      "skill_key": "calc-number-series",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "1/2 + 1/4 + 1/8 + … qatorining yig‘indisini toping.",
+      "options": [],
+      "answer_key": {
+        "value": "1"
+      },
+      "solution_steps_uz": [
+        "a = 1/2, q = 1/2.",
+        "S = (1/2)/(1 − 1/2) = 1."
+      ],
+      "common_error_uz": "Cheksiz yig‘indi cheksiz bo‘ladi deb o‘ylash.",
+      "hint_uz": "Geometrik qator formulasidan foydalaning.",
+      "source": {
+        "id": "lecture-18",
+        "origin": "authored",
+        "locator": "lecture-18/calc-number-series"
+      }
+    },
+    {
+      "key": "calc-number-series-practice-2",
+      "skill_key": "calc-number-series",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Σ (1/3)ⁿ, n = 0, 1, 2, … yig‘indisini toping. Javobni kasr ko‘rinishida yozing.",
+      "options": [],
+      "answer_key": {
+        "value": "3/2"
+      },
+      "solution_steps_uz": [
+        "a = 1, q = 1/3.",
+        "S = 1/(1 − 1/3) = 3/2."
+      ],
+      "common_error_uz": "n = 0 hadini tashlab ketish.",
+      "hint_uz": "Birinchi had n = 0 da nechaga teng?",
+      "source": {
+        "id": "lecture-18",
+        "origin": "authored",
+        "locator": "lecture-18/calc-number-series"
+      }
+    },
+    {
+      "key": "calc-number-series-precheck",
+      "skill_key": "calc-number-series",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Σ (2/5)ⁿ, n = 0, 1, 2, … yig‘indisini toping. Javobni kasr ko‘rinishida yozing.",
+      "options": [],
+      "answer_key": {
+        "value": "5/3"
+      },
+      "solution_steps_uz": [
+        "a = 1, q = 2/5.",
+        "S = 1/(1 − 2/5) = 5/3."
+      ],
+      "common_error_uz": "n = 0 hadini tashlab ketish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-18",
+        "origin": "authored",
+        "locator": "lecture-18/calc-number-series"
+      }
+    },
+    {
+      "key": "calc-number-series-postcheck",
+      "skill_key": "calc-number-series",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Σ (3/4)ⁿ, n = 0, 1, 2, … yig‘indisini toping.",
+      "options": [],
+      "answer_key": {
+        "value": "4"
+      },
+      "solution_steps_uz": [
+        "a = 1, q = 3/4.",
+        "S = 1/(1 − 3/4) = 4."
+      ],
+      "common_error_uz": "n = 0 hadini tashlab ketish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-18",
+        "origin": "authored",
+        "locator": "lecture-18/calc-number-series"
+      }
+    },
+    {
+      "key": "calc-convergence-tests-practice-1",
+      "skill_key": "calc-convergence-tests",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "uₙ = n/2ⁿ uchun l = lim uₙ₊₁/uₙ ni toping. Javobni kasr ko‘rinishida yozing.",
+      "options": [],
+      "answer_key": {
+        "value": "1/2"
+      },
+      "solution_steps_uz": [
+        "uₙ₊₁/uₙ = (n + 1)/(2n).",
+        "l = 1/2."
+      ],
+      "common_error_uz": "Had limitini l deb olish.",
+      "hint_uz": "Keyingi hadni joriy hadga bo‘ling.",
+      "source": {
+        "id": "lecture-19",
+        "origin": "authored",
+        "locator": "lecture-19/calc-convergence-tests"
+      }
+    },
+    {
+      "key": "calc-convergence-tests-practice-2",
+      "skill_key": "calc-convergence-tests",
+      "purpose": "practice",
+      "format": "single",
+      "difficulty": "medium",
+      "prompt_uz": "Σ (−1)ⁿ⁺¹/n qatori qanday yaqinlashadi?",
+      "options": [
+        {
+          "id": "a",
+          "text_uz": "Shartli yaqinlashadi",
+          "feedback_uz": "Leybnits sharti bajariladi, modullar qatori esa garmonik."
+        },
+        {
+          "id": "b",
+          "text_uz": "Absolyut yaqinlashadi",
+          "feedback_uz": "Buning uchun Σ1/n yaqinlashishi kerak edi."
+        },
+        {
+          "id": "c",
+          "text_uz": "Uzoqlashadi",
+          "feedback_uz": "Hadlar kamayib nolga intiladi, qator yaqinlashadi."
+        }
+      ],
+      "answer_key": {
+        "option_id": "a"
+      },
+      "solution_steps_uz": [
+        "1/n kamayib nolga intiladi — Leybnits bo‘yicha yaqinlashadi.",
+        "Σ1/n uzoqlashadi, demak yaqinlashish shartli."
+      ],
+      "common_error_uz": "Yaqinlashuvchi har qanday qatorni absolyut deb o‘ylash.",
+      "hint_uz": "Modullardan tuzilgan qatorni alohida tekshiring.",
+      "source": {
+        "id": "lecture-19",
+        "origin": "authored",
+        "locator": "lecture-19/calc-convergence-tests"
+      }
+    },
+    {
+      "key": "calc-convergence-tests-precheck",
+      "skill_key": "calc-convergence-tests",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "uₙ = n²/5ⁿ uchun l = lim uₙ₊₁/uₙ ni toping. Javobni kasr ko‘rinishida yozing.",
+      "options": [],
+      "answer_key": {
+        "value": "1/5"
+      },
+      "solution_steps_uz": [
+        "uₙ₊₁/uₙ = (n + 1)²/(5n²).",
+        "l = 1/5."
+      ],
+      "common_error_uz": "Had limitini l deb olish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-19",
+        "origin": "authored",
+        "locator": "lecture-19/calc-convergence-tests"
+      }
+    },
+    {
+      "key": "calc-convergence-tests-postcheck",
+      "skill_key": "calc-convergence-tests",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "uₙ = 3ⁿ/n⁴ uchun l = lim uₙ₊₁/uₙ ni toping.",
+      "options": [],
+      "answer_key": {
+        "value": "3"
+      },
+      "solution_steps_uz": [
+        "uₙ₊₁/uₙ = 3n⁴/(n + 1)⁴.",
+        "l = 3."
+      ],
+      "common_error_uz": "Had limitini l deb olish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-19",
+        "origin": "authored",
+        "locator": "lecture-19/calc-convergence-tests"
+      }
+    },
+    {
+      "key": "calc-power-series-practice-1",
+      "skill_key": "calc-power-series",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "Σ xⁿ/3ⁿ qatorining yaqinlashish radiusi R nechaga teng?",
+      "options": [],
+      "answer_key": {
+        "value": "3"
+      },
+      "solution_steps_uz": [
+        "aₙ = 1/3ⁿ.",
+        "R = aₙ/aₙ₊₁ = 3."
+      ],
+      "common_error_uz": "Teskari nisbatni olib R = 1/3 deyish.",
+      "hint_uz": "R = lim |aₙ/aₙ₊₁|.",
+      "source": {
+        "id": "lecture-20",
+        "origin": "authored",
+        "locator": "lecture-20/calc-power-series"
+      }
+    },
+    {
+      "key": "calc-power-series-practice-2",
+      "skill_key": "calc-power-series",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Σ n·4ⁿ·xⁿ qatorining yaqinlashish radiusini toping. Javobni kasr ko‘rinishida yozing.",
+      "options": [],
+      "answer_key": {
+        "value": "1/4"
+      },
+      "solution_steps_uz": [
+        "|aₙ/aₙ₊₁| = n/(4(n + 1)).",
+        "R = 1/4."
+      ],
+      "common_error_uz": "R = 4 deb olish.",
+      "hint_uz": "Koeffitsiyentlar nisbatini aₙ/aₙ₊₁ tartibida oling.",
+      "source": {
+        "id": "lecture-20",
+        "origin": "authored",
+        "locator": "lecture-20/calc-power-series"
+      }
+    },
+    {
+      "key": "calc-power-series-precheck",
+      "skill_key": "calc-power-series",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Σ xⁿ/(n·6ⁿ) qatorining yaqinlashish radiusini toping.",
+      "options": [],
+      "answer_key": {
+        "value": "6"
+      },
+      "solution_steps_uz": [
+        "|aₙ/aₙ₊₁| = 6(n + 1)/n.",
+        "R = 6."
+      ],
+      "common_error_uz": "R = 1/6 deb olish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-20",
+        "origin": "authored",
+        "locator": "lecture-20/calc-power-series"
+      }
+    },
+    {
+      "key": "calc-power-series-postcheck",
+      "skill_key": "calc-power-series",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "Σ 2ⁿxⁿ/(n + 1) qatorining yaqinlashish radiusini toping. Javobni kasr ko‘rinishida yozing.",
+      "options": [],
+      "answer_key": {
+        "value": "1/2"
+      },
+      "solution_steps_uz": [
+        "|aₙ/aₙ₊₁| = (n + 2)/(2(n + 1)).",
+        "R = 1/2."
+      ],
+      "common_error_uz": "R = 2 deb olish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-20",
+        "origin": "authored",
+        "locator": "lecture-20/calc-power-series"
+      }
+    },
+    {
+      "key": "calc-taylor-practice-1",
+      "skill_key": "calc-taylor",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "easy",
+      "prompt_uz": "eˣ ning Makloren qatorida x³ oldidagi koeffitsiyentni toping. Javobni kasr ko‘rinishida yozing.",
+      "options": [],
+      "answer_key": {
+        "value": "1/6"
+      },
+      "solution_steps_uz": [
+        "Koeffitsiyent 1/3!.",
+        "1/6."
+      ],
+      "common_error_uz": "1/3 deb olish.",
+      "hint_uz": "Maxrajda faktorial turadi.",
+      "source": {
+        "id": "lecture-21",
+        "origin": "authored",
+        "locator": "lecture-21/calc-taylor"
+      }
+    },
+    {
+      "key": "calc-taylor-practice-2",
+      "skill_key": "calc-taylor",
+      "purpose": "practice",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "cos x ning Makloren qatorida x² oldidagi koeffitsiyentni toping. Javobni kasr ko‘rinishida yozing.",
+      "options": [],
+      "answer_key": {
+        "value": "-1/2"
+      },
+      "solution_steps_uz": [
+        "cos x = 1 − x²/2! + ….",
+        "Koeffitsiyent −1/2."
+      ],
+      "common_error_uz": "Minus ishorani tashlab ketish.",
+      "hint_uz": "cos x qatorida ishoralar almashadi.",
+      "source": {
+        "id": "lecture-21",
+        "origin": "authored",
+        "locator": "lecture-21/calc-taylor"
+      }
+    },
+    {
+      "key": "calc-taylor-precheck",
+      "skill_key": "calc-taylor",
+      "purpose": "precheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "ln(1 + x) ning Makloren qatorida x³ oldidagi koeffitsiyentni toping. Javobni kasr ko‘rinishida yozing.",
+      "options": [],
+      "answer_key": {
+        "value": "1/3"
+      },
+      "solution_steps_uz": [
+        "ln(1 + x) = x − x²/2 + x³/3 − ….",
+        "Koeffitsiyent 1/3."
+      ],
+      "common_error_uz": "Faktorialga bo‘lib 1/6 deyish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-21",
+        "origin": "authored",
+        "locator": "lecture-21/calc-taylor"
+      }
+    },
+    {
+      "key": "calc-taylor-postcheck",
+      "skill_key": "calc-taylor",
+      "purpose": "postcheck",
+      "format": "numeric",
+      "difficulty": "medium",
+      "prompt_uz": "sin x ning Makloren qatorida x⁵ oldidagi koeffitsiyentni toping. Javobni kasr ko‘rinishida yozing.",
+      "options": [],
+      "answer_key": {
+        "value": "1/120"
+      },
+      "solution_steps_uz": [
+        "sin x = x − x³/3! + x⁵/5! − ….",
+        "1/5! = 1/120."
+      ],
+      "common_error_uz": "1/5 deb olish.",
+      "hint_uz": null,
+      "source": {
+        "id": "lecture-21",
+        "origin": "authored",
+        "locator": "lecture-21/calc-taylor"
+      }
+    }
+  ],
+  "diagnostic_links": [],
+  "blueprint": {
+    "precheck_order": [
+      "calc-improper-precheck",
+      "calc-number-series-precheck",
+      "calc-convergence-tests-precheck",
+      "calc-power-series-precheck",
+      "calc-taylor-precheck"
+    ],
+    "practice_order": [
+      "calc-improper-practice-1",
+      "calc-number-series-practice-1",
+      "calc-convergence-tests-practice-1",
+      "calc-power-series-practice-1",
+      "calc-taylor-practice-1",
+      "calc-improper-practice-2",
+      "calc-number-series-practice-2",
+      "calc-convergence-tests-practice-2",
+      "calc-power-series-practice-2",
+      "calc-taylor-practice-2"
+    ],
+    "postcheck_order": [
+      "calc-improper-postcheck",
+      "calc-number-series-postcheck",
+      "calc-convergence-tests-postcheck",
+      "calc-power-series-postcheck",
+      "calc-taylor-postcheck"
+    ],
+    "matched_pairs": [
+      {
+        "skill_key": "calc-improper",
+        "difficulty": "medium",
+        "precheck_key": "calc-improper-precheck",
+        "postcheck_key": "calc-improper-postcheck"
+      },
+      {
+        "skill_key": "calc-number-series",
+        "difficulty": "medium",
+        "precheck_key": "calc-number-series-precheck",
+        "postcheck_key": "calc-number-series-postcheck"
+      },
+      {
+        "skill_key": "calc-convergence-tests",
+        "difficulty": "medium",
+        "precheck_key": "calc-convergence-tests-precheck",
+        "postcheck_key": "calc-convergence-tests-postcheck"
+      },
+      {
+        "skill_key": "calc-power-series",
+        "difficulty": "medium",
+        "precheck_key": "calc-power-series-precheck",
+        "postcheck_key": "calc-power-series-postcheck"
+      },
+      {
+        "skill_key": "calc-taylor",
+        "difficulty": "medium",
+        "precheck_key": "calc-taylor-precheck",
+        "postcheck_key": "calc-taylor-postcheck"
+      }
+    ],
+    "unseen_postcheck_sets": 1,
+    "comparison_note_uz": "Ko‘nikma va tahririy qiyinlik bo‘yicha juftlangan; statistik tenglashtirish va umumiy qobiliyat o‘sishi da’vosi yo‘q.",
+    "exhaustion_note_uz": "Bitta mustaqil yakuniy tekshiruv to‘plami bor. Yangi bank bo‘lmasa qayta o‘sish o‘lchovi olinmaydi."
+  }
+}

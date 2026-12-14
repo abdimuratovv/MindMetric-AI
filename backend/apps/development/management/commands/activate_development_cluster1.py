@@ -5,7 +5,9 @@ import os
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connection, transaction
 
-from apps.development.content_loader import bundled_contents, import_bundle, publish_module
+from apps.development.content_loader import (
+    bundled_contents, import_bundle, publish_module, require_complete_release, retire_archived,
+)
 from apps.development.translations import bundled_translation, validate_release_translations
 from apps.development.validation import ContentValidationError
 
@@ -23,6 +25,7 @@ class Command(BaseCommand):
                     cursor.execute('SELECT pg_advisory_xact_lock(%s)', [192837465])
             contents = bundled_contents()
             try:
+                require_complete_release(contents, (1,))
                 validate_release_translations(contents)
             except (OSError, ContentValidationError) as exc:
                 raise CommandError(str(exc)) from exc
@@ -32,6 +35,7 @@ class Command(BaseCommand):
                 if translated and translated['source_hash']!=module.content_hash:
                     raise CommandError('Translation source differs from the published module.')
                 publish_module(module.pk)
+            retired = retire_archived((1,))
         self.stdout.write(self.style.SUCCESS(
-            f'Cluster-one release ready: {len(results)} published modules; database={connection.vendor}.'
+            f'Cluster-one release ready: {len(results)} published modules, {retired} archived; database={connection.vendor}.'
         ))

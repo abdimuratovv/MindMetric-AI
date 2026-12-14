@@ -41,14 +41,13 @@ const OVERVIEW_NAV = { key: 'admin', labelKey: 'overview', iconPath: 'M12 3l7 3v
 const STUDENTS_NAV = { key: 'adminStudents', labelKey: 'students', iconPath: 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75' };
 const REVIEW_NAV = { key: 'teacherReview', labelKey: 'reviewQueue', iconPath: 'M17 21v-2a4 4 0 00-3-3.87M9 11a4 4 0 100-8 4 4 0 000 8zM3 21v-2a4 4 0 013-3.87M16 3.13a4 4 0 010 7.75' };
 const SUPPORT_INBOX_NAV = { key: 'supportInbox', labelKey: 'supportInbox', iconPath: 'M21 11.5a8.4 8.4 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.4 8.4 0 01-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.4 8.4 0 013.8-.9h.5a8.5 8.5 0 018 8v.5z' };
-// Approved university syllabi and their lectures — open to every signed-in role.
+// Approved university syllabi. Staff only: students see just the topics, inside the development page.
 const CURRICULUM_NAV = { key: 'curriculum', labelKey: 'curriculum', iconPath: 'M2 4h7a3 3 0 013 3v13a2 2 0 00-2-2H2zM22 4h-7a3 3 0 00-3 3v13a2 2 0 012-2h8z' };
 const ADMIN_ONLY_SCREENS = ['questionBank', 'adminSettings', 'teachers'];
 
 const NAV_CONFIGS = {
   student: [
     { key: 'development', labelKey: 'development', iconPath: 'M12 3v18M3 12h18M5 6l4 3M15 15l4 3M5 18l4-3M15 9l4-3' },
-    CURRICULUM_NAV,
     { key: 'selection', labelKey: 'assessments', iconPath: 'M3 3h8v8H3zM13 3h8v5h-8zM13 12h8v9h-8zM3 15h8v6H3z' },
     { key: 'results', labelKey: 'myResults', iconPath: 'M9 5h6a2 2 0 012 2v12a2 2 0 01-2 2H9a2 2 0 01-2-2V7a2 2 0 012-2zM9 3h6v4H9zM8 12l2 2 4-4' },
     { key: 'achievements', labelKey: 'achievements', iconPath: 'M12 2l2.4 5.8L20 9l-4.5 4 1.3 6-4.8-3-4.8 3 1.3-6L4 9l5.6-1.2z' },
@@ -255,7 +254,7 @@ export default function AppShell({ screen, goTo, openStudent, selectedStudentId,
         {screen === 'selection' && <StudentSelection user={user} goTo={goTo} />}
         {screen === 'results' && <Results user={user} goTo={goTo} developmentAvailable={developmentAvailable} />}
         {screen === 'development' && role === 'student' && <DevelopmentPage user={user} goTo={goTo} />}
-        {screen === 'curriculum' && <CurriculumPage user={user} goTo={goTo} />}
+        {screen === 'curriculum' && role !== 'student' && <CurriculumPage user={user} />}
         {screen === 'achievements' && <Achievements />}
         {screen === 'support' && <SupportStudent />}
         {screen === 'supportInbox' && <SupportInbox user={user} onOpenStudent={openStudent} view={supportView} setView={setSupportView} />}

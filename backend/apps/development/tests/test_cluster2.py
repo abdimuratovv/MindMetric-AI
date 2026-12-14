@@ -18,7 +18,9 @@ from rest_framework.test import APIClient
 from apps.accounts.models import StudentProfile
 from apps.assessments.content import MCQ_QUESTIONS
 from apps.assessments.models import CognitiveQuestion
-from apps.development.content_loader import bundled_contents, import_bundle, import_content, publish_module, read_content
+from apps.development.content_loader import import_bundle, import_content, publish_module, read_content
+from apps.development.content_loader import bundled_contents as current_contents
+from apps.development.tests.legacy import bundled_contents
 from apps.development.models import DevelopmentAnswer, DevelopmentEnrollment, DevelopmentExercise, DevelopmentModule, DevelopmentSession
 from apps.development.progress import enroll, start_session, submit_answer, finish_session
 from apps.development.translations import DIRECTORY, bundled_translation, validate_translation
@@ -125,17 +127,17 @@ class ClusterTwoImportTests(ContentDatabaseCase):
     def test_combined_dry_run_and_draft_import_are_atomic_idempotent_and_legacy_default_stays_six(self):
         out = StringIO()
         call_command('seed_development_content', all=True, cluster='all', dry_run=True, stdout=out)
-        self.assertEqual(out.getvalue().count('Validated without writes'), 16)
+        self.assertEqual(out.getvalue().count('Validated without writes'), 11)
         self.assertFalse(DevelopmentModule.objects.exists())
         call_command('seed_development_content', all=True, stdout=StringIO())
-        self.assertEqual(DevelopmentModule.objects.count(), 6)
+        self.assertEqual(DevelopmentModule.objects.count(), 4)
         call_command('seed_development_content', all=True, cluster='2', stdout=StringIO())
-        self.assertEqual(DevelopmentModule.objects.count(), 12)
+        self.assertEqual(DevelopmentModule.objects.count(), 7)
         ids = list(DevelopmentExercise.objects.order_by('pk').values_list('pk', 'key'))
         call_command('seed_development_content', all=True, cluster='all', stdout=StringIO())
         self.assertEqual(ids, list(DevelopmentExercise.objects.filter(module__cluster__in=[1, 2]).order_by('pk').values_list('pk', 'key')))
-        self.assertEqual(DevelopmentModule.objects.count(), 16)
-        self.assertEqual(DevelopmentExercise.objects.count(), 320)
+        self.assertEqual(DevelopmentModule.objects.count(), 11)
+        self.assertEqual(DevelopmentExercise.objects.count(), 220)
         all_ids = list(DevelopmentExercise.objects.order_by('pk').values_list('pk', 'key'))
         call_command('seed_development_content', all=True, cluster='all', stdout=StringIO())
         self.assertEqual(all_ids, list(DevelopmentExercise.objects.order_by('pk').values_list('pk', 'key')))
@@ -177,15 +179,15 @@ class ClusterTwoImportTests(ContentDatabaseCase):
         self.assertEqual(DevelopmentModule.objects.count(), 6)
 
     @patch.dict(os.environ, {'RENDER': ''})
-    def test_combined_release_publishes_twelve_without_users_scores_and_keeps_ids(self):
+    def test_combined_release_publishes_seven_without_users_scores_and_keeps_ids(self):
         call_command('activate_development_cluster2', stdout=StringIO())
         rows = list(DevelopmentModule.objects.values_list('pk', 'key', 'cluster', 'content_hash'))
         exercises = list(DevelopmentExercise.objects.order_by('pk').values_list('pk', flat=True))
         call_command('activate_development_cluster2', stdout=StringIO())
         self.assertEqual(rows, list(DevelopmentModule.objects.values_list('pk', 'key', 'cluster', 'content_hash')))
         self.assertEqual(exercises, list(DevelopmentExercise.objects.order_by('pk').values_list('pk', flat=True)))
-        self.assertEqual(DevelopmentModule.objects.filter(status='published', cluster=2).count(), 6)
-        self.assertEqual(DevelopmentModule.objects.filter(status='published', cluster=1).count(), 6)
+        self.assertEqual(DevelopmentModule.objects.filter(status='published', cluster=2).count(), 3)
+        self.assertEqual(DevelopmentModule.objects.filter(status='published', cluster=1).count(), 4)
         for model in (get_user_model(), IndicatorScore, OverallScore, StudentAbilityEstimate):
             self.assertFalse(model.objects.exists())
 
@@ -193,7 +195,7 @@ class ClusterTwoImportTests(ContentDatabaseCase):
     def test_late_publication_failure_rolls_back_both_clusters(self):
         def fail_last(pk):
             module = DevelopmentModule.objects.get(pk=pk)
-            if module.cluster == 2 and module.order == 6:
+            if module.cluster == 2 and module.order == 3:
                 raise RuntimeError('late cluster-two publication failure')
             return publish_module(pk)
         with patch('apps.development.management.commands.activate_development_cluster2.publish_module', side_effect=fail_last):
@@ -204,12 +206,12 @@ class ClusterTwoImportTests(ContentDatabaseCase):
 
     @patch.dict(os.environ, {'RENDER': ''})
     def test_incomplete_release_bundle_is_rejected_before_writes(self):
-        for cluster in (1, 2):
-            contents = [d for d in legacy_contents()
-                        if not (d['module'].get('cluster', 1) == cluster and d['module']['order'] == 6)]
+        for cluster, count in ((1, 4), (2, 3)):
+            contents = [d for d in current_contents(cluster=None)
+                        if not (d['module'].get('cluster', 1) == cluster and d['module']['order'] == count)]
             with self.subTest(cluster=cluster), patch(
                 'apps.development.management.commands.activate_development_cluster2.bundled_contents', return_value=contents
-            ), self.assertRaisesMessage(CommandError, 'requires all six reviewed topics'):
+            ), self.assertRaisesMessage(CommandError, f'requires all {count} reviewed topics'):
                 call_command('activate_development_cluster2', stdout=StringIO())
             self.assertFalse(DevelopmentModule.objects.exists())
 

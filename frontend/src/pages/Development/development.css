@@ -60,7 +60,8 @@
 .dev-lesson-nav button[aria-current] { background: #dcecef; border-color: #b5cbd8; color: #1f374b; }
 .dev-lesson-nav button > span:first-child { flex-shrink: 0; font-weight: 800; }
 .dev-lesson h3 { font: 700 23px/1.4 Montserrat, sans-serif; margin: 12px 0 24px; }
-.dev-lesson p { font-size: 14px; line-height: 1.95; overflow-wrap: anywhere; }
+.dev-lesson p, .dev-theory { font-size: 14px; line-height: 1.95; overflow-wrap: anywhere; }
+.dev-theory { margin: 14px 0; }
 .dev-example { background: #f1f5f7; border-left: 3px solid #8fbcd9; padding: 18px 22px; margin: 25px 0; font-size: 14px; line-height: 1.8; }
 .mm-dev summary { cursor: pointer; font-weight: 700; line-height: 1.8; }
 .dev-results { margin-bottom: 22px; }
@@ -137,6 +138,13 @@
 .dev-project-sections h4 { font-size: 13px; color: #24443e; margin-bottom: 12px; }
 .dev-project-sections ul, .dev-project-sections ol { padding-left: 20px; }
 .dev-project-sections li { font-size: 13px; line-height: 1.9; margin-bottom: 10px; overflow-wrap: anywhere; }
+.dev-independent { margin: 24px 0; }
+.dev-independent h3 { font: 700 20px/1.4 Montserrat, sans-serif; margin: 0; }
+.dev-independent details { border-top: 1px solid #e6ecef; padding: 13px 0 0; margin-top: 13px; }
+.dev-independent summary span { color: #556269; font-weight: 500; font-size: 13px; margin-left: 12px; }
+.dev-independent ol { margin: 8px 0 0; padding-left: 28px; }
+.dev-independent li { padding: 9px 0 9px 4px; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
+.dev-independent li small { margin-left: 10px; color: #556269; font-size: 12px; white-space: nowrap; }
 @media (max-width: 760px) {
   .dev-cluster-selector { grid-template-columns: 1fr; gap: 10px; }
   .dev-cluster-selector button { padding: 16px 20px; }
