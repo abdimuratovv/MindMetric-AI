@@ -26,7 +26,13 @@ from apps.scoring.models import IndicatorScore, OverallScore
 from apps.scoring.calculators import band_for
 
 User = get_user_model()
-DEMO_PASSWORD = 'demo1234'
+DEFAULT_PASSWORD = '12345678'
+
+# Accounts created by hand with "demo" in the login: old email -> new email.
+RENAMED_EMAILS = {
+    'demo.student@university.edu': 'aziz.karimov@university.edu',
+    'demo.admin@university.edu': 'nodira.yusupova@university.edu',
+}
 
 # Roster shown on the review queue / admin screens — ported from the mockup's STUDENTS array.
 ROSTER = [
@@ -47,7 +53,7 @@ INDICATOR_KEYS = [
 
 
 class Command(BaseCommand):
-    help = 'Seed assessment content (questions, coding tasks, learning modules, SJT, anagrams) and demo accounts.'
+    help = 'Seed assessment content (questions, coding tasks, learning modules, SJT, anagrams) and default accounts.'
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -56,10 +62,10 @@ class Command(BaseCommand):
         self._seed_learning_modules()
         self._seed_sjt_scenarios()
         self._seed_anagrams()
-        reviewer = self._seed_demo_accounts()
+        reviewer = self._seed_default_accounts()
         self._seed_roster(reviewer)
         self.stdout.write(self.style.SUCCESS('Seed complete.'))
-        self.stdout.write('Demo logins (any of these, password "demo1234"):')
+        self.stdout.write(f'Default logins (any of these, password "{DEFAULT_PASSWORD}"):')
         self.stdout.write('  student  jordan.blake@university.edu')
         self.stdout.write('  admin    elena.marsh@university.edu')
         self.stdout.write('  admin    sam.whitfield@university.edu')
@@ -156,16 +162,18 @@ class Command(BaseCommand):
             )
         self.stdout.write(f'  {len(ANAGRAM_ITEMS)} anagrams (patience)')
 
-    def _seed_demo_accounts(self):
+    def _seed_default_accounts(self):
+        self._rename_legacy_accounts()
+
         student, _ = User.objects.update_or_create(
             email='jordan.blake@university.edu',
             defaults={'first_name': 'Jordan', 'last_name': 'Blake', 'role': User.Role.STUDENT,
                       'program': 'B.S. Computer Science · Sophomore'},
         )
-        student.set_password(DEMO_PASSWORD)
+        student.set_password(DEFAULT_PASSWORD)
         student.save()
 
-        # Pre-completed so the demo login skips the first-login onboarding
+        # Pre-completed so this login skips the first-login onboarding
         # survey (accounts.permissions.HasCompletedProfile) for smooth manual testing.
         StudentProfile.objects.update_or_create(
             user=student,
@@ -178,7 +186,7 @@ class Command(BaseCommand):
             },
         )
 
-        # Elena Marsh used to be the demo "teacher" login. The teacher role was
+        # Elena Marsh used to be the "teacher" login. The teacher role was
         # removed (a teacher could only ever view their own students' results,
         # nothing else — that's just an admin capability now), so she's an
         # admin account too and keeps reviewing students under that role.
@@ -186,18 +194,29 @@ class Command(BaseCommand):
             email='elena.marsh@university.edu',
             defaults={'first_name': 'Elena', 'last_name': 'Marsh', 'role': User.Role.ADMIN},
         )
-        reviewer.set_password(DEMO_PASSWORD)
+        reviewer.set_password(DEFAULT_PASSWORD)
         reviewer.save()
 
         admin, _ = User.objects.update_or_create(
             email='sam.whitfield@university.edu',
             defaults={'first_name': 'Sam', 'last_name': 'Whitfield', 'role': User.Role.ADMIN},
         )
-        admin.set_password(DEMO_PASSWORD)
+        admin.set_password(DEFAULT_PASSWORD)
         admin.save()
 
-        self.stdout.write('  3 demo accounts (student/admin/admin)')
+        self.stdout.write('  3 default accounts (student/admin/admin)')
         return reviewer
+
+    def _rename_legacy_accounts(self):
+        """Renames in place, so results survive. Runs once: afterwards the old email is gone."""
+        for old_email, new_email in RENAMED_EMAILS.items():
+            user = User.objects.filter(email=old_email).first()
+            if user is None or User.objects.filter(email=new_email).exists():
+                continue
+            user.email = new_email
+            user.set_password(DEFAULT_PASSWORD)
+            user.save()
+            self.stdout.write(f'  renamed {old_email} -> {new_email}')
 
     def _seed_roster(self, reviewer):
         for row in ROSTER:

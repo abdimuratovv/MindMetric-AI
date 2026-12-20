@@ -105,6 +105,42 @@ class PasswordlessLoginTests(TestCase):
         self.assertEqual(response.status_code, 400)
 
 
+class SeedDefaultAccountsTests(TestCase):
+    def _seed(self):
+        import io
+
+        from apps.assessments.management.commands.seed_assessment_content import Command
+
+        Command(stdout=io.StringIO())._seed_default_accounts()
+
+    def _login(self, email, role):
+        return APIClient().post(
+            '/api/auth/login/', {'email': email, 'password': '12345678', 'role': role}, format='json')
+
+    def test_default_accounts_log_in_with_the_default_password(self):
+        self._seed()
+        for email, role in (('jordan.blake@university.edu', 'student'),
+                            ('elena.marsh@university.edu', 'admin'),
+                            ('sam.whitfield@university.edu', 'admin')):
+            self.assertEqual(self._login(email, role).status_code, 200, email)
+
+    def test_legacy_demo_emails_are_renamed_once_and_keep_their_data(self):
+        old = User.objects.create_user(
+            email='demo.student@university.edu', password='demo1234', role=User.Role.STUDENT)
+        self._seed()
+        old.refresh_from_db()
+        self.assertEqual(old.email, 'aziz.karimov@university.edu')
+        self.assertEqual(self._login(old.email, 'student').status_code, 200)
+        self.assertFalse(User.objects.filter(email__icontains='demo').exists())
+
+        # A redeploy must not overwrite a password the owner changed afterwards.
+        old.set_password('changed-by-owner')
+        old.save()
+        self._seed()
+        old.refresh_from_db()
+        self.assertTrue(old.check_password('changed-by-owner'))
+
+
 class SeedTestStudentsCommandTests(TestCase):
     def _run(self, *args):
         import os
