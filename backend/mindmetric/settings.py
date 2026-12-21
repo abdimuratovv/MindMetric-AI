@@ -44,6 +44,10 @@ INSTALLED_APPS = [
 # Preview mode: an empty email+password on the login form signs in as a shared
 # demo student/admin. Set PASSWORDLESS_LOGIN=0 to turn it off.
 PASSWORDLESS_LOGIN = os.environ.get('PASSWORDLESS_LOGIN', '1') == '1'
+# Demo mode for presentations: test accounts get sample results (fill_demo_results)
+# and the landing page counts them, under a "demo data" notice. Set
+# LANDING_DEMO_DATA=0 to show real numbers only.
+LANDING_DEMO_DATA = os.environ.get('LANDING_DEMO_DATA', '1') == '1'
 DEVELOPMENT_CLUSTER1_ENABLED =os.environ.get('DEVELOPMENT_CLUSTER1_ENABLED', '0') == '1'
 
 MIDDLEWARE = [

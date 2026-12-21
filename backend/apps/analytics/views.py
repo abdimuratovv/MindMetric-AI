@@ -1,5 +1,6 @@
 import csv
 
+from django.conf import settings
 from django.db.models import Avg, Count, F, Max, Q
 from django.db.models.deletion import ProtectedError
 from django.http import HttpResponse
@@ -122,10 +123,20 @@ class PublicStatsView(APIView):
 
     def get(self, request):
         lang = get_language(request)
-        # Load-test accounts (seed_test_students) never count toward public numbers.
-        not_test = {'student__email__endswith': f'@{TEST_EMAIL_DOMAIN}'}
-        total_assessed = OverallScore.objects.exclude(**not_test).count()
-        reviewed = TeacherReview.objects.filter(submitted=True).exclude(**not_test).count()
+        # Test accounts count only in demo mode, and only for a page that says it
+        # can show the notice (?notice=1): invented numbers never go out unlabelled.
+        test_email = f'@{TEST_EMAIL_DOMAIN}'
+        demo = (
+            settings.LANDING_DEMO_DATA
+            and request.query_params.get('notice') == '1'
+            and OverallScore.objects.filter(student__email__endswith=test_email).exists()
+        )
+        not_test = {} if demo else {'student__email__endswith': test_email}
+        scores = OverallScore.objects.all()
+        reviews = TeacherReview.objects.filter(submitted=True, student__overall_score__isnull=False)
+        if not_test:
+            scores, reviews = scores.exclude(**not_test), reviews.exclude(**not_test)
+        total_assessed, reviewed = scores.count(), reviews.count()
         agreement_rate = round(100 * reviewed / total_assessed) if total_assessed else 0
         indicator_count = len(dict(IndicatorScore._meta.get_field('indicator_key').choices))
 
@@ -134,12 +145,17 @@ class PublicStatsView(APIView):
             'uz': ['Baholangan talabalar', "O'qituvchilar rozilik darajasi", "Asosiy ko'rsatkichlar", "Qo'lda tekshirishdan tezroq"],
         }[lang]
 
-        return Response([
+        tiles = [
             {'value': f'{total_assessed:,}', 'label': labels[0]},
             {'value': f'{agreement_rate}%', 'label': labels[1]},
             {'value': str(indicator_count), 'label': labels[2]},
             {'value': '3.2×', 'label': labels[3]},
-        ])
+        ]
+        if demo:
+            notice = {'ru': 'Демонстрационные данные, это не реальные результаты',
+                      'uz': 'Namoyish ma’lumotlari, haqiqiy natijalar emas'}[lang]
+            tiles = [{**tile, 'notice': notice} for tile in tiles]
+        return Response(tiles)
 
 
 class AdminKpiView(APIView):
