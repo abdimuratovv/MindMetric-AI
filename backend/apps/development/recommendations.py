@@ -162,8 +162,12 @@ def learning_focus(enrollment):
 def build_plan(student, language='uz'):
     language = language if language in REASONS else 'uz'
     modules, enrollments = visible_catalogue(student)
-    active = DevelopmentSession.objects.filter(enrollment__student=student, status='in_progress').order_by('started_at', 'pk').first()
-    check_active = bool(active and active.purpose != 'practice')
+    active_sessions = {session.enrollment_id: session for session in DevelopmentSession.objects.filter(
+        enrollment__student=student, status='in_progress',
+    ).order_by('started_at', 'pk')}
+    active_checks = [session for session in active_sessions.values() if session.purpose != 'practice']
+    check_active = bool(active_checks)
+    active = active_checks[0] if check_active else next(iter(active_sessions.values()), None)
     question_ids = {link.question_id for module in modules for skill in module.skills.all() for link in skill.diagnostic_links.all()}
     diagnostic = [] if check_active else current_diagnostic_rows(student, question_ids)
     completed_types = set(AssessmentAttempt.objects.filter(student=student, status='completed').values_list('assessment_type', flat=True))
@@ -174,8 +178,8 @@ def build_plan(student, language='uz'):
         skills = [] if check_active else module_analysis(student, module, enrollment, diagnostic)
         weak = [row for row in skills if row['status'] == 'review']
         diagnostic_weak = [row for row in weak if row['source'] == 'diagnostic']
-        active_here = bool(active and enrollment and active.enrollment_id == enrollment.pk)
-        if active_here:
+        session = active_sessions.get(enrollment.pk) if enrollment else None
+        if session and (not check_active or session.purpose != 'practice'):
             code, action, bucket = ('continue_check' if check_active else 'continue'), 'resume', 0
         elif check_active:
             code, action, bucket = 'after_check', 'wait', 9

@@ -64,6 +64,36 @@ class ClusterThreeRelease(ContentDatabaseCase):
     def setUp(self):
         legacy.seed_diagnostic_references()
 
+    @override_settings(DEVELOPMENT_CLUSTER1_ENABLED=True)
+    @patch.dict(os.environ, {'RENDER': ''})
+    def test_student_can_start_programming_and_resume_calculus_at_saved_question(self):
+        call_command('activate_development_cluster2', stdout=StringIO())
+        student = get_user_model().objects.create_user('switch-course@university.edu')
+        StudentProfile.objects.create(user=student, completed_at=timezone.now())
+        client = APIClient()
+        client.force_authenticate(student)
+
+        calculus = client.post('/api/development/modules/calc-limits-continuity/enroll/', {}, format='json').data
+        calculus_url = f'/api/development/enrollments/{calculus["id"]}/'
+        first_check = client.post(f'{calculus_url}sessions/', {'purpose': 'precheck'}, format='json').data
+        question = DevelopmentSession.objects.get(pk=first_check['id']).question_snapshot[0]
+        answer = client.post(f'/api/development/sessions/{first_check["id"]}/answers/', {
+            'exercise_key': question['key'], 'response': question['answer_key'], 'idempotency_key': str(uuid4()),
+        }, format='json')
+        self.assertEqual(answer.status_code, 200)
+        saved = answer.data['session']
+
+        programming = client.post('/api/development/modules/cpp-foundations-control/enroll/', {}, format='json').data
+        programming_url = f'/api/development/enrollments/{programming["id"]}/'
+        second_check = client.post(f'{programming_url}sessions/', {'purpose': 'precheck'}, format='json')
+        self.assertEqual(second_check.status_code, 200)
+        self.assertNotEqual(second_check.data['id'], saved['id'])
+
+        resumed = client.get(calculus_url).data['active_session']
+        self.assertEqual(resumed['id'], saved['id'])
+        self.assertEqual(resumed['answered'], 1)
+        self.assertEqual(resumed['question'], saved['question'])
+
     @patch.dict(os.environ, {'RENDER': ''})
     def test_combined_release_is_idempotent_and_preserves_pinned_cluster2(self):
         call_command('activate_development_cluster2', stdout=StringIO())

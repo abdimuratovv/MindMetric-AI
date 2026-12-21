@@ -81,8 +81,9 @@ repeated after its answers have been revealed. Numeric grading is exact. Learnin
 results never write diagnostic indicator scores or IRT ability estimates.
 
 Session creation locks the student before the enrollment; other writes lock
-enrollment before session. Only one session per student may be active, across
-all modules. Answer retries use a client UUID and
+enrollment before session. Each enrollment can have one active session. Students
+can switch between active checks in different modules. Starting a practice
+session still requires finishing active sessions in other modules. Answer retries use a client UUID and
 identical payload; a reused UUID with different content is rejected. Lessons
 and session questions resume from the server after refresh. The frontend keeps
 only its selection and pending submission in per-user sessionStorage.
@@ -111,7 +112,7 @@ direct postcheck. Evidenced weak prerequisites in other modules are prioritized
 before their dependent module without automatically enrolling or hard locking.
 
 During any active check, evidence details, theory and completed reviews are
-hidden across modules; the plan offers resuming that check. The UI includes
+hidden across modules; the plan prioritizes resuming active checks. The UI includes
 module completion totals, skill/source/count labels, focused lesson links,
 mobile layouts and Uzbek/Russian interface text. Course content remains Uzbek
 with explicit language fallback. Normal grading validation is localized too.

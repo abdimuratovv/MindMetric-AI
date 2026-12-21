@@ -77,13 +77,12 @@ class ConcurrentDevelopmentTests(TransactionTestCase):
         self.assertEqual(results[0][1]['id'],results[1][1]['id'])
         self.assertEqual(DevelopmentSession.objects.count(),1)
 
-    def test_simultaneous_modules_allow_only_one_active_session(self):
+    def test_simultaneous_modules_allow_separate_checks(self):
         other=self.client.post('/api/development/modules/mathematical-logic/enroll/',{},format='json').data
         results=self.parallel(*[(f'/api/development/enrollments/{eid}/sessions/',{'purpose':'precheck'})
                                 for eid in (self.enrollment['id'],other['id'])])
-        self.assertEqual(sorted(r[0] for r in results),[200,409])
-        self.assertEqual(next(r[1]['code'] for r in results if r[0]==409),'active_session')
-        self.assertEqual(DevelopmentSession.objects.filter(status='in_progress').count(),1)
+        self.assertEqual([r[0] for r in results],[200,200])
+        self.assertEqual(DevelopmentSession.objects.filter(status='in_progress').count(),2)
 
     def test_identical_parallel_answer_uuid_creates_one_answer(self):
         session=self.begin()
@@ -95,7 +94,7 @@ class ConcurrentDevelopmentTests(TransactionTestCase):
         self.assertEqual(DevelopmentAnswer.objects.count(),1)
         self.assertEqual([r[1]['session']['answered'] for r in results],[1,1])
 
-    def test_simultaneous_clusters_allow_only_one_active_session(self):
+    def test_simultaneous_clusters_allow_separate_checks(self):
         for _, module, _ in import_bundle(bundled_contents(cluster=2)):
             publish_module(module.pk)
         other = self.client.post('/api/development/modules/algorithmization-flowcharts/enroll/', {}, format='json').data
@@ -103,8 +102,8 @@ class ConcurrentDevelopmentTests(TransactionTestCase):
             (f'/api/development/enrollments/{eid}/sessions/', {'purpose': 'precheck'})
             for eid in (self.enrollment['id'], other['id'])
         ])
-        self.assertEqual(sorted(result[0] for result in results), [200, 409])
-        self.assertEqual(DevelopmentSession.objects.filter(status='in_progress').count(), 1)
+        self.assertEqual([result[0] for result in results], [200, 200])
+        self.assertEqual(DevelopmentSession.objects.filter(status='in_progress').count(), 2)
 
     def test_competing_answer_uuids_do_not_advance_twice(self):
         session=self.begin()

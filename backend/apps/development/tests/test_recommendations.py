@@ -220,7 +220,7 @@ class RecommendationTests(ContentDatabaseCase):
         DevelopmentAnswer.objects.create(session=session,exercise=q,response=q.answer_key,idempotency_key=uuid4(),correctness=1)
         self.assertTrue(all(row['count']==0 for row in self.entry()['skills']))
 
-    def test_live_check_redacts_plan_and_blocks_other_module_help(self):
+    def test_parallel_live_checks_redact_plan_and_other_module_help(self):
         first=self.client.post('/api/development/modules/arithmetic-algebra/enroll/',{},format='json').data
         self.client.post(f'/api/development/enrollments/{first["id"]}/sessions/',{'purpose':'precheck'},format='json')
         data=self.plan()
@@ -230,9 +230,11 @@ class RecommendationTests(ContentDatabaseCase):
         other=self.client.post('/api/development/modules/mathematical-logic/enroll/',{},format='json').data
         self.assertEqual(other['lessons'],[])
         self.assertEqual(other['skill_progress'],[])
-        blocked=self.client.post(f'/api/development/enrollments/{other["id"]}/sessions/',{'purpose':'precheck'},format='json')
-        self.assertEqual(blocked.status_code,409)
-        self.assertEqual(blocked.data['code'],'active_session')
+        started=self.client.post(f'/api/development/enrollments/{other["id"]}/sessions/',{'purpose':'precheck'},format='json')
+        self.assertEqual(started.status_code,200)
+        data=self.plan()
+        self.assertEqual({row['enrollment_id'] for row in data['recommended']},{first['id'],other['id']})
+        self.assertTrue(all(row['recommendation']['code']=='continue_check' for row in data['recommended']))
 
     def test_plan_is_localized_and_read_only(self):
         self.diagnostic()

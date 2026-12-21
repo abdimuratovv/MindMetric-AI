@@ -296,7 +296,7 @@ export default function DevelopmentPage({ user, goTo }) {
             {hint && <p className="dev-hint" role="status" lang={question.content_language}>{hint}</p>}
             <div className="dev-actions"><button type="submit" className="dev-button" disabled={busy || !answer.trim()}>
               {busy ? c.sending : pending.current ? c.retrySubmit : c.submit}</button>
-              {session.purpose === 'practice' && <button type="button" className="dev-link" disabled={busy || Boolean(pending.current)} onClick={() => perform(async () => {
+              {session.purpose === 'practice' && !enrollment.learning_locked && <button type="button" className="dev-link" disabled={busy || Boolean(pending.current)} onClick={() => perform(async () => {
                 const result = await getDevelopmentHint(session.id, question.key); setHint(result.hint);
               })}>{c.hint}</button>}
             </div>
@@ -305,11 +305,6 @@ export default function DevelopmentPage({ user, goTo }) {
               const result = await finishDevelopmentSession(session.id); applyEnrollment(result.enrollment);
             })}>{c.finish} →</button></div>}
         </section> : <>
-          {enrollment.other_active_enrollment_id && <div className="dev-hint"><p>{c.otherSession}</p>
-            <button className="dev-link" disabled={busy} onClick={() => perform(async () => {
-              applyEnrollment(await getDevelopmentEnrollment(enrollment.other_active_enrollment_id));
-            })}>{c.returnToSession} →</button>
-          </div>}
           {enrollment.precheck_score !== null && <section className="dev-panel dev-results">
             <h3>{c.results}</h3><div className="dev-metrics">
               <div><span>{c.baseline}</span><strong>{enrollment.precheck_score}%</strong></div>
@@ -329,11 +324,13 @@ export default function DevelopmentPage({ user, goTo }) {
           {!enrollment.learning_locked && <CourseNotation rules={enrollment.notation} language={contentLanguage}
             c={c} open={notationOpen} onToggle={setNotationOpen} />}
           <div className="dev-actions dev-main-actions">
-            {enrollment.stage === 'precheck' && <button className="dev-button" disabled={busy || Boolean(enrollment.other_active_enrollment_id)} onClick={() => start('precheck')}>{c.startPrecheck} →</button>}
-            {enrollment.can_postcheck && <button className="dev-button" disabled={busy || Boolean(enrollment.other_active_enrollment_id)} onClick={() => start('postcheck')}>{c.startPostcheck} →</button>}
+            {enrollment.stage === 'precheck' && <button className="dev-button" disabled={busy} onClick={() => start('precheck')}>{c.startPrecheck} →</button>}
+            {enrollment.can_postcheck && <button className="dev-button" disabled={busy} onClick={() => start('postcheck')}>{c.startPostcheck} →</button>}
             {['practice', 'postcheck', 'completed'].includes(enrollment.stage) && <button className="dev-button dev-button-secondary" disabled={busy || Boolean(enrollment.other_active_enrollment_id)} onClick={() => start('practice')}>
               {enrollment.check_bank_exhausted ? c.morePractice : c.startPractice}</button>}
           </div>
+          {enrollment.other_active_enrollment_id && ['practice', 'postcheck', 'completed'].includes(enrollment.stage)
+            && <p className="dev-note">{c.practiceAfterSession}</p>}
           {enrollment.lessons.length > 0 && <section className="dev-study">
             <nav className="dev-lesson-nav" aria-label={c.study}>{enrollment.lessons.map((lesson, index) => <button key={lesson.key}
               aria-current={index === lessonIndex ? 'true' : undefined} onClick={() => selectLesson(index)}>

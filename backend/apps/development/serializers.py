@@ -128,7 +128,7 @@ def enrollment_state(enrollment, language='uz'):
             for lesson in enrollment.module.lessons.select_related('skill').order_by('order')
         ],
         'active_session': session_state(active,language) if active else None,
-        'can_postcheck': not live_check(enrollment) and can_postcheck(enrollment), 'check_bank_exhausted': post is not None,
+        'can_postcheck': not active and can_postcheck(enrollment), 'check_bank_exhausted': post is not None,
         'precheck_score': float(pre.score) if pre else None,
         'postcheck_score': float(post.score) if post else None,
         'delta_percentage_points': float(post.score - pre.score) if post and pre else None,

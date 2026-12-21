@@ -141,7 +141,9 @@ def start_session(student, enrollment_id, purpose):
         if active.purpose != purpose:
             raise FlowError('active_session')
         return active
-    if DevelopmentSession.objects.filter(enrollment__student=student, status='in_progress').exclude(enrollment=enrollment).exists():
+    if purpose == 'practice' and DevelopmentSession.objects.filter(
+        enrollment__student=student, status='in_progress',
+    ).exclude(enrollment=enrollment).exists():
         raise FlowError('active_session')
     if purpose in {'precheck', 'postcheck'} and enrollment.sessions.filter(purpose=purpose).exists():
         raise FlowError('bank_exhausted')
