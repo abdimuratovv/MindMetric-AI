@@ -6,6 +6,8 @@ from apps.assessments.models import AssessmentAttempt, CognitiveQuestion, Cognit
 from apps.scoring.models import IndicatorScore, OverallScore
 from apps.scoring.state_tracker import StudentStateTracker
 
+from .models import TeacherReview
+
 AUTO = {'position': 1, 'argument_quality': 1, 'counter_argument': 0, 'conclusion': 0}  # 2/10
 TEACHER = {'position': 2, 'argument_quality': 3, 'counter_argument': 3, 'conclusion': 2}  # 10/10
 
@@ -22,6 +24,39 @@ def _question(key, question_type):
         prompt_ru=f'Вопрос {key}', prompt_uz=f'Savol {key}',
         correct_indices=[0] if question_type == 'single' else [],
     )
+
+
+class TeacherStudentListTests(TestCase):
+    URL = '/api/teacher/students/'
+
+    def setUp(self):
+        self.teacher = User.objects.create_user('lister@example.com', 'x', role=User.Role.TEACHER)
+
+    def _student(self, number, **review):
+        student = User.objects.create_user(f's{number}@example.com', role=User.Role.STUDENT)
+        if review:
+            OverallScore.objects.create(student=student, score=number, band='x')
+            TeacherReview.objects.create(student=student, **review)
+        return student
+
+    def test_query_count_does_not_grow_with_the_number_of_students(self):
+        plain = self._student(1)
+        reviewed = self._student(72, submitted=True)
+        flagged = self._student(55, flagged=True)
+        for number in range(100, 120):
+            self._student(number, submitted=False)
+        client = _client_for(self.teacher)
+
+        with self.assertNumQueries(2):  # students with scores, then their reviews
+            rows = client.get(self.URL).json()
+
+        self.assertEqual([row['id'] for row in rows], sorted(row['id'] for row in rows))
+        by_id = {row['id']: row for row in rows}
+        self.assertEqual(len(rows), 23)
+        self.assertIsNone(by_id[plain.id]['score'])
+        self.assertEqual(by_id[reviewed.id]['score'], 72)
+        labels = {by_id[s.id]['statusLabel'] for s in (plain, reviewed, flagged)}
+        self.assertEqual(len(labels), 3)
 
 
 class EssayReviewTests(TestCase):

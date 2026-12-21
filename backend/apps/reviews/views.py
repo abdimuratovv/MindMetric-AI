@@ -52,10 +52,14 @@ class TeacherStudentListView(APIView):
         if group:
             students = students.filter(student_profile__group=group)
 
+        # Scores are joined and reviews fetched in one go: a query per student
+        # made this screen take longer with every account.
+        students = students.select_related('overall_score').prefetch_related('reviews_received').order_by('id')
+
         rows = []
         for student in students:
-            overall = OverallScore.objects.filter(student=student).first()
-            review = TeacherReview.objects.filter(student=student).first()
+            overall = getattr(student, 'overall_score', None)
+            review = next(iter(student.reviews_received.all()), None)  # at most one per student
             status = review.status if review else 'pending'
             style = status_style(status, lang)
             rows.append({
