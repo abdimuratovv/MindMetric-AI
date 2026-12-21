@@ -17,7 +17,7 @@ export const developmentCopy = {
     project_deliverables: 'Tayyorlanadigan ishlar', project_rubric: 'O‘zini tekshirish mezonlari',
     independentTitle: 'Mustaqil topshiriqlar', semesterName: '{n}-semestr', hoursShort: 'soat',
     independentModuleNote: 'O‘quv dasturidagi shu modulga oid mustaqil ta’lim mavzulari.',
-    independentClusterNote: 'O‘quv dasturidagi mustaqil ta’lim mavzulari. Moduli bor mavzular o‘sha modul ichida ko‘rinadi.',
+    independentClusterNote: 'O‘quv dasturidagi barcha mustaqil ta’lim mavzulari.',
     start: 'Modulni boshlash', resume: 'Davom ettirish', catalogue: 'Modullar', back: 'Testlarga qaytish',
     loading: 'Yuklanmoqda…', unavailable: 'Rivojlanish moduli hozircha ochilmagan.', empty: 'Hozircha e’lon qilingan modul yo‘q.',
     retry: 'Qayta urinish', language: 'O‘quv materiali o‘zbek tilida', languageRu: 'O‘quv materiali rus tilida',
@@ -58,7 +58,7 @@ export const developmentCopy = {
   ru: {
     independentTitle: 'Самостоятельные задания', semesterName: '{n}-й семестр', hoursShort: 'ч',
     independentModuleNote: 'Темы самостоятельной работы из учебной программы, относящиеся к этому модулю.',
-    independentClusterNote: 'Темы самостоятельной работы из учебной программы. Темы, у которых есть модуль, показаны внутри него.',
+    independentClusterNote: 'Все темы самостоятельной работы из учебной программы.',
     title: 'От способностей к навыкам', eyebrow: 'ЛИЧНОЕ РАЗВИТИЕ',
     intro: 'Разберитесь в теме, потренируйтесь и проверьте себя на новых заданиях.',
     cluster: '01 / Интеллектуальный академический блок', module: 'Тема',
