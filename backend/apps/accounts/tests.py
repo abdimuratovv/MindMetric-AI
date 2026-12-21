@@ -275,3 +275,33 @@ class SeedTestStudentsCommandTests(TestCase):
         with mock.patch.dict(os.environ, {'DATABASE_URL': 'postgresql://x'}):
             with self.assertRaises(CommandError):
                 call_command('seed_test_students', '--total', '5')
+
+    def test_repairs_demo_names_without_changing_identity_or_existing_results(self):
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        from apps.scoring.models import OverallScore
+
+        first = User.objects.create_user('first@university.edu', first_name='Oʻtkir', last_name='Rahimov')
+        second = User.objects.create_user('second@university.edu', first_name="O'tkir", last_name='Rahimov')
+        demo = User.objects.create_user('demo@talabalar.test', first_name=' O‘TKIR ', last_name='rahimov')
+        other = User.objects.create_user('other@talabalar.test', first_name='', last_name='')
+        result = OverallScore.objects.create(student=demo, band='high', score=84)
+        output = StringIO()
+
+        call_command('seed_test_students', '--repair-names', stdout=output)
+        self.assertIn('demo_names_updated=2', output.getvalue())
+        self.assertIn('other_duplicate_name_groups=1', output.getvalue())
+        for account in (first, second, demo, other):
+            account.refresh_from_db()
+        self.assertEqual(first.get_full_name(), 'Oʻtkir Rahimov')
+        self.assertEqual(second.get_full_name(), "O'tkir Rahimov")
+        self.assertEqual(demo.email, 'demo@talabalar.test')
+        self.assertTrue(other.first_name and other.last_name)
+        self.assertNotEqual(demo.get_full_name(), other.get_full_name())
+        self.assertEqual(OverallScore.objects.get(pk=result.pk).score, 84)
+
+        output = StringIO()
+        call_command('seed_test_students', '--repair-names', stdout=output)
+        self.assertIn('demo_names_updated=0', output.getvalue())

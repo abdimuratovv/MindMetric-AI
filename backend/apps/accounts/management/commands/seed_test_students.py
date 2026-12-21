@@ -7,6 +7,7 @@ realistic roster, and checking the app stays responsive at that size.
     python manage.py seed_test_students                 # top up to 450 students in total
     python manage.py seed_test_students --total 600 --csv test_students.csv
     python manage.py seed_test_students --demo-total 501 --csv demo_students.csv
+    python manage.py seed_test_students --repair-names
     python manage.py seed_test_students --delete        # remove every account this command made
 
 Every account it makes uses the reserved `.test` email domain (TEST_EMAIL_DOMAIN),
@@ -30,15 +31,17 @@ production on Render/Neon) unless --allow-remote is passed.
 import csv
 import os
 import random
+import unicodedata
+from collections import Counter
+from datetime import timedelta
 
 from django.contrib.auth.hashers import make_password
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
-from datetime import timedelta
-
 from django.utils import timezone
 
 from apps.accounts.models import TEST_EMAIL_DOMAIN, StudentProfile, User
+from apps.analytics.models import InstitutionSettings
 from apps.assessments.models import AssessmentAttempt
 from apps.reviews.models import RUBRIC_ITEMS, TeacherReview
 from apps.scoring.models import IndicatorScore
@@ -80,6 +83,24 @@ FACULTIES = {
     'Qurilish': ['Sanoat va fuqaro qurilishi', 'Arxitektura'],
 }
 COURSES = ['1-kurs', '2-kurs', '3-kurs', '4-kurs']
+APOSTROPHES = str.maketrans({character: "'" for character in "‘’ʻʼ`"})
+
+
+def _name_key(first, last):
+    name = unicodedata.normalize('NFKC', f'{first} {last}').casefold().translate(APOSTROPHES)
+    return ' '.join(name.split())
+
+
+def _unused_names(taken, rng):
+    names = [
+        (first, surname + suffix)
+        for first_names, suffix in ((MALE_FIRST_NAMES, ''), (FEMALE_FIRST_NAMES, 'a'))
+        for first in first_names
+        for surname in SURNAMES
+    ]
+    names = [(first, last) for first, last in names if _name_key(first, last) not in taken]
+    rng.shuffle(names)
+    return names
 
 
 def _transliterate(text):
@@ -97,6 +118,8 @@ class Command(BaseCommand):
                             help='Target number of student accounts in total, existing ones included (default 450).')
         target.add_argument('--demo-total', type=int,
                             help='Target number of reserved test accounts, all with ten completed assessments.')
+        target.add_argument('--repair-names', action='store_true',
+                            help='Replace duplicate or incomplete names on reserved test accounts.')
         parser.add_argument('--password', default=DEFAULT_PASSWORD, help=f'Shared password (default {DEFAULT_PASSWORD}).')
         parser.add_argument('--csv', default='test_students.csv', help='Where to write the logins (default test_students.csv).')
         parser.add_argument('--seed', type=int, default=2026, help='Random seed, so reruns produce the same names.')
@@ -114,6 +137,15 @@ class Command(BaseCommand):
             )
 
         test_students = User.objects.filter(role=User.Role.STUDENT, email__iendswith=f'@{TEST_EMAIL_DOMAIN}')
+        if options['repair_names']:
+            if options['delete'] or options['no_results']:
+                raise CommandError('--repair-names cannot be combined with --delete or --no-results.')
+            renamed, demo_count, shared_names = self._repair_names(random.Random(options['seed']))
+            self.stdout.write(
+                f'Student name audit: demo_accounts={demo_count}, demo_names_updated={renamed}, '
+                f'demo_name_collisions_remaining=0, other_duplicate_name_groups={shared_names}.'
+            )
+            return
         demo_target = options['demo_total']
         if demo_target is not None:
             if demo_target < 1 or options['no_results'] or options['delete']:
@@ -152,7 +184,6 @@ class Command(BaseCommand):
 
     def _complete_demo_cohort(self, test_students, target, options):
         from apps.accounts.demo_assessments import seed_completed_assessments
-        from apps.analytics.models import InstitutionSettings
 
         rng = random.Random(options['seed'])
         with transaction.atomic():
@@ -171,16 +202,50 @@ class Command(BaseCommand):
         ))
 
     @transaction.atomic
+    def _repair_names(self, rng):
+        InstitutionSettings.objects.select_for_update().get(pk=InstitutionSettings.load().pk)
+        students = list(User.objects.filter(role=User.Role.STUDENT).order_by('pk').only(
+            'email', 'first_name', 'last_name',
+        ))
+        suffix = f'@{TEST_EMAIL_DOMAIN}'
+        demos = [student for student in students if student.email.casefold().endswith(suffix)]
+        official_names = Counter(
+            _name_key(student.first_name, student.last_name)
+            for student in students if not student.email.casefold().endswith(suffix)
+        )
+        occupied = set(official_names)
+        available = _unused_names(
+            {_name_key(student.first_name, student.last_name) for student in students}, rng,
+        )
+        updates = []
+        for student in demos:
+            key = _name_key(student.first_name, student.last_name)
+            if key in occupied or not (student.first_name.strip() and student.last_name.strip()):
+                if not available:
+                    raise CommandError('The demo name pool is exhausted.')
+                student.first_name, student.last_name = available.pop()
+                key = _name_key(student.first_name, student.last_name)
+                updates.append(student)
+            occupied.add(key)
+        User.objects.bulk_update(updates, ['first_name', 'last_name'], batch_size=200)
+        shared_names = sum(count > 1 for name, count in official_names.items() if name)
+        return len(updates), len(demos), shared_names
+
+    @transaction.atomic
     def _create(self, count, password, rng):
+        InstitutionSettings.objects.select_for_update().get(pk=InstitutionSettings.load().pk)
         # Hashing once and reusing it keeps 450 accounts at seconds, not minutes.
         password_hash = make_password(password)
         taken = set(User.objects.values_list('email', flat=True))
+        names = _unused_names({
+            _name_key(first, last)
+            for first, last in User.objects.filter(role=User.Role.STUDENT).values_list('first_name', 'last_name')
+        }, rng)
+        if count > len(names):
+            raise CommandError('The demo name pool does not have enough unique names.')
         now = timezone.now()
         users, profiles = [], []
-        while len(users) < count:
-            female = rng.random() < 0.45
-            first = rng.choice(FEMALE_FIRST_NAMES if female else MALE_FIRST_NAMES)
-            last = rng.choice(SURNAMES) + ('a' if female else '')
+        for first, last in names[:count]:
             base = f'{_transliterate(first)}.{_transliterate(last)}'
             email = f'{base}@{TEST_EMAIL_DOMAIN}'
             suffix = 2

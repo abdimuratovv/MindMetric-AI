@@ -6,7 +6,10 @@ re-run — everything is an upsert.
 
 Usage: python manage.py seed_assessment_content
 """
+import os
+
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
@@ -55,8 +58,17 @@ INDICATOR_KEYS = [
 class Command(BaseCommand):
     help = 'Seed assessment content (questions, coding tasks, learning modules, SJT, anagrams) and default accounts.'
 
-    @transaction.atomic
     def handle(self, *args, **options):
+        if (
+            os.environ.get('RENDER') == 'true'
+            and os.environ.get('IS_PULL_REQUEST') != 'true'
+            and os.environ.get('MINDMETRIC_DEMO_STUDENT_TARGET')
+        ):
+            call_command('seed_test_students', '--repair-names', '--allow-remote', stdout=self.stdout)
+        self._seed_content()
+
+    @transaction.atomic
+    def _seed_content(self):
         self._seed_mcq_questions()
         self._seed_coding_problem()
         self._seed_learning_modules()
