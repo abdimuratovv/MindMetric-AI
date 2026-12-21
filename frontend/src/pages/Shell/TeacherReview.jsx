@@ -13,7 +13,7 @@ const SHIMMER = {
 };
 
 /** Ported verbatim from MindMetric AI.dc.html lines 275-370 (`isTeacherReview`). */
-export default function TeacherReview({ enterCall }) {
+export default function TeacherReview({ enterCall, canApprove }) {
   const [loading, setLoading] = useState(true);
   const [teacherSearch, setTeacherSearch] = useState('');
   const [teacherStudents, setTeacherStudents] = useState([]);
@@ -25,7 +25,9 @@ export default function TeacherReview({ enterCall }) {
   // which would silently orphan any score already picked under the old text.
   const [rubric, setRubric] = useState({});
   const [reviewComment, setReviewComment] = useState('');
+  const [approved, setApproved] = useState(false);
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
+  const [submissionFailed, setSubmissionFailed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
   const [commentFocused, setCommentFocused] = useState(false);
@@ -47,7 +49,9 @@ export default function TeacherReview({ enterCall }) {
   const selectStudent = (id) => {
     setSelectedStudentId(id);
     setReviewComment('');
+    setApproved(false);
     setReviewSubmitted(false);
+    setSubmissionFailed(false);
     setRubric({});
     getTeacherStudentDetail(id).then(setSelectedStudent);
   };
@@ -70,9 +74,12 @@ export default function TeacherReview({ enterCall }) {
 
   const submit = async () => {
     setIsSubmitting(true);
+    setSubmissionFailed(false);
     try {
-      await apiSubmitReview(selectedStudentId, rubric, reviewComment);
+      await apiSubmitReview(selectedStudent.id, rubric, reviewComment, approved);
       setReviewSubmitted(true);
+    } catch {
+      setSubmissionFailed(true);
     } finally {
       setIsSubmitting(false);
     }
@@ -113,7 +120,7 @@ export default function TeacherReview({ enterCall }) {
             {teacherStudents.length > 0 ? (
               <div style={{ maxHeight: '520px', overflowY: 'auto' }}>
                 {teacherStudents.map((s) => (
-                  <button key={s.id} className="mm-btn" onClick={() => selectStudent(s.id)} style={{
+                  <button key={s.id} className="mm-btn" disabled={isSubmitting} onClick={() => selectStudent(s.id)} style={{
                     width: '100%', display: 'flex', alignItems: 'center', gap: '11px', padding: '13px 14px', border: 'none',
                     borderBottom: '1px solid rgba(31,55,75,0.06)', cursor: 'pointer', textAlign: 'left',
                     background: selectedStudentId === s.id ? 'rgba(46,85,112,0.08)' : 'transparent',
@@ -143,7 +150,7 @@ export default function TeacherReview({ enterCall }) {
             )}
           </div>
 
-          {selectedStudent ? (
+          {selectedStudent && selectedStudent.id === selectedStudentId ? (
             <div style={{ borderRadius: '20px', background: 'rgba(255,255,255,0.6)', border: '1px solid rgba(255,255,255,0.85)', backdropFilter: 'blur(14px)', padding: '28px 30px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '22px' }}>
                 <div>
@@ -237,6 +244,13 @@ export default function TeacherReview({ enterCall }) {
                 }}
               />
 
+              {canApprove && selectedStudent.score != null && !reviewSubmitted && (
+                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '18px', fontSize: '13px' }}>
+                  <input type="checkbox" checked={approved} disabled={isSubmitting} onChange={(e) => setApproved(e.target.checked)} />
+                  {t('teacherReview.approveAssessment')}
+                </label>
+              )}
+              {submissionFailed && <p role="alert">{t('teacherReview.submitError')}</p>}
               {reviewSubmitted ? (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 16px', borderRadius: '12px', background: '#DCEFE2', color: '#1F4B39', fontWeight: 700, fontSize: '13px' }}>
                   {t('teacherReview.reviewSubmittedFor')(selectedStudent.name)}

@@ -8,8 +8,8 @@ export const getTeacherStudents = (search, filters = {}) =>
 export const getTeacherStudentDetail = (studentId) => api.get(`/teacher/students/${studentId}/`);
 
 /** {{ submitReview }}. */
-export const submitReview = (studentId, rubricScores, comment) =>
-  api.post(`/teacher/students/${studentId}/review/`, { rubric_scores: rubricScores, comment });
+export const submitReview = (studentId, rubricScores, comment, approved = false) =>
+  api.post(`/teacher/students/${studentId}/review/`, { rubric_scores: rubricScores, comment, approved });
 
 /** Automatically graded essay answers, with any teacher correction alongside. */
 export const getStudentEssays = (studentId) => api.get(`/teacher/students/${studentId}/essays/`);

@@ -1,6 +1,7 @@
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -116,19 +117,31 @@ class TeacherStudentDetailView(APIView):
 
 
 class SubmitReviewView(APIView):
-    """POST /api/teacher/students/{id}/review/ {rubric_scores, comment} — mirrors `submitReview`."""
+    """Submit a review, optionally with the teacher's explicit approval of the assessment."""
 
     permission_classes = [IsStaffMember]
 
     def post(self, request, student_id):
         student = get_object_or_404(User, id=student_id, role=User.Role.STUDENT)
-        review, _ = TeacherReview.objects.get_or_create(student=student)
-        review.reviewer = request.user
-        review.rubric_scores = request.data.get('rubric_scores', {})
-        review.comment = request.data.get('comment', '')
-        review.submitted = True
-        review.submitted_at = timezone.now()
-        review.save()
+        approved = request.data.get('approved', False)
+        if not isinstance(approved, bool):
+            raise ValidationError({'approved': 'Expected a boolean.'})
+        if approved:
+            if request.user.role != User.Role.TEACHER:
+                raise PermissionDenied()
+            if not OverallScore.objects.filter(student=student).exists():
+                raise ValidationError({'approved': 'An assessment result is required before approval.'})
+        TeacherReview.objects.update_or_create(
+            student=student,
+            defaults={
+                'reviewer': request.user,
+                'rubric_scores': request.data.get('rubric_scores', {}),
+                'comment': request.data.get('comment', ''),
+                'submitted': True,
+                'submitted_at': timezone.now(),
+                'approved': approved,
+            },
+        )
         return Response({'reviewSubmitted': True})
 
 

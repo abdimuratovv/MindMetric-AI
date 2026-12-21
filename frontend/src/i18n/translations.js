@@ -181,6 +181,8 @@ export const translations = {
       commentPlaceholder: 'Наблюдения о подходе к решению задач, сотрудничестве или областях роста…',
       reviewSubmittedFor: (name) => `✓ Отзыв отправлен для ${name}`,
       submitReview: 'Отправить отзыв преподавателя',
+      approveAssessment: 'Я проверил(а) результат и согласен(на) с оценкой',
+      submitError: 'Не удалось отправить отзыв. Попробуйте ещё раз.',
       selectPrompt: 'Выберите студента из очереди, чтобы начать проверку.',
       startVideoCall: 'Начать видеозвонок',
       essays: {
@@ -670,6 +672,8 @@ export const translations = {
       commentPlaceholder: "Masalani yechish yondashuvi, hamkorlik yoki o'sish sohalari bo'yicha kuzatuvlar…",
       reviewSubmittedFor: (name) => `✓ ${name} uchun tavsiyanoma yuborildi`,
       submitReview: "O'qituvchi tavsiyanomasini yuborish",
+      approveAssessment: "Natijani tekshirdim va bahoga roziman",
+      submitError: "Tavsiyanomani yuborib bo‘lmadi. Qayta urinib ko‘ring.",
       selectPrompt: "Ko'rib chiqishni boshlash uchun navbatdan talabani tanlang.",
       startVideoCall: "Video qo'ng'iroq boshlash",
       essays: {

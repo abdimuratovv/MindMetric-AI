@@ -31,10 +31,21 @@ class LandingStatsTests(TestCase):
 
     def test_real_students_are_counted(self):
         reviewed = self._assess('first@university.edu')
-        self._assess('second@university.edu')
-        TeacherReview.objects.create(student=reviewed, submitted=True)
-        # A review without any test result is not part of the share.
+        other = self._assess('second@university.edu')
         unscored = User.objects.create_user('third@university.edu', role=User.Role.STUDENT)
-        TeacherReview.objects.create(student=unscored, submitted=True)
+        teacher = User.objects.create_user('teacher@university.edu', role=User.Role.TEACHER)
+        admin = User.objects.create_user('admin@university.edu', role=User.Role.ADMIN)
+        TeacherReview.objects.create(student=other, reviewer=teacher, submitted=True)
+        client = APIClient()
+        url = f'/api/teacher/students/{reviewed.pk}/review/'
 
+        client.force_authenticate(admin)
+        self.assertEqual(client.post(url, {'approved': True}, format='json').status_code, 403)
+        client.force_authenticate(teacher)
+        self.assertEqual(client.post(url, {'approved': 'false'}, format='json').status_code, 400)
+        unscored_url = f'/api/teacher/students/{unscored.pk}/review/'
+        self.assertEqual(client.post(unscored_url, {'approved': True}, format='json').status_code, 400)
+        self.assertEqual(self._values(), ['2', '0%', '10'])
+
+        self.assertEqual(client.post(url, {'approved': True}, format='json').status_code, 200)
         self.assertEqual(self._values(), ['2', '50%', '10'])

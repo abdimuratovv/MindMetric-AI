@@ -28,6 +28,7 @@ class TeacherReview(models.Model):
 
     submitted = models.BooleanField(default=False)
     submitted_at = models.DateTimeField(null=True, blank=True)
+    approved = models.BooleanField(default=False)
     # A teacher can flag a case for closer institutional attention independent
     # of whether their own review is finished — mirrors STUDENTS' 'flagged' status.
     flagged = models.BooleanField(default=False)

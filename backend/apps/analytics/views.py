@@ -9,9 +9,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts.models import (
-    PREVIEW_EMAIL_DOMAIN, SAMPLE_STUDENT_EMAILS, TEST_EMAIL_DOMAIN, StudentProfile, User,
-)
+from apps.accounts.models import StudentProfile, User
 from apps.accounts.permissions import IsAdmin, IsStaffMember
 from apps.assessments import limits
 from apps.assessments.models import (
@@ -27,6 +25,7 @@ from apps.scoring.models import FieldRecommendation, IndicatorScore, OverallScor
 from apps.scoring.views import build_results_mistakes, build_results_summary
 
 from .models import InstitutionSettings
+from .public_stats import public_assessment_totals, public_students
 
 # Indicator keys served by the learning / SJT / anagram patterns; every other
 # indicator uses the MCQ question bank (CognitiveQuestion).
@@ -124,21 +123,14 @@ class PublicStatsView(APIView):
 
     def get(self, request):
         lang = get_language(request)
-        # Public numbers are about real students only: no load-test, sample or preview accounts.
-        not_real = (
-            Q(student__email__endswith=f'@{TEST_EMAIL_DOMAIN}')
-            | Q(student__email__endswith=f'@{PREVIEW_EMAIL_DOMAIN}')
-            | Q(student__email__in=SAMPLE_STUDENT_EMAILS)
-        )
-        total_assessed = OverallScore.objects.exclude(not_real).count()
-        reviewed = TeacherReview.objects.filter(
-            submitted=True, student__overall_score__isnull=False).exclude(not_real).count()
-        agreement_rate = round(100 * reviewed / total_assessed) if total_assessed else 0
+        totals = public_assessment_totals(public_students())
+        total_assessed = totals['assessed']
+        agreement_rate = round(100 * totals['approved'] / total_assessed) if total_assessed else 0
         indicator_count = len(dict(IndicatorScore._meta.get_field('indicator_key').choices))
 
         labels = {
-            'ru': ['Оценено студентов', 'Согласие преподавателей', 'Ключевых показателей'],
-            'uz': ['Baholangan talabalar', "O'qituvchilar rozilik darajasi", "Asosiy ko'rsatkichlar"],
+            'ru': ['Оценено студентов', 'Подтверждено преподавателями', 'Ключевых показателей'],
+            'uz': ['Baholangan talabalar', "O'qituvchilar tasdiqlagan natijalar", "Asosiy ko'rsatkichlar"],
         }[lang]
 
         return Response([

@@ -259,7 +259,7 @@ export default function AppShell({ screen, goTo, openStudent, selectedStudentId,
         {screen === 'support' && <SupportStudent />}
         {screen === 'supportInbox' && <SupportInbox user={user} onOpenStudent={openStudent} view={supportView} setView={setSupportView} />}
         {screen === 'analytics' && <Analytics goTo={goTo} />}
-        {screen === 'teacherReview' && <TeacherReview enterCall={enterCall} />}
+        {screen === 'teacherReview' && <TeacherReview enterCall={enterCall} canApprove={role === 'teacher'} />}
         {screen === 'admin' && <AdminOverview onOpenStudent={openStudent} onViewAll={() => goTo('adminStudents')} view={adminView} setView={setAdminView} />}
         {screen === 'adminStudents' && <Students onOpenStudent={openStudent} view={studentsView} setView={setStudentsView} />}
         {screen === 'adminStudent' && <AdminStudentDetail studentId={selectedStudentId} onBack={() => goTo(studentReturnScreen)} />}

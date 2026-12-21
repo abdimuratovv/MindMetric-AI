@@ -10,7 +10,10 @@ Usage:
 """
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
+from django.db.models import Exists, OuterRef
 
+from apps.analytics.public_stats import public_assessment_totals, public_students
+from apps.assessments.models import AssessmentAttempt
 from apps.scoring.models import IndicatorScore
 from apps.scoring.state_tracker import StudentStateTracker
 
@@ -28,3 +31,16 @@ class Command(BaseCommand):
             tracker._recompute_overall_score(student)
             count += 1
         self.stdout.write(self.style.SUCCESS(f'Recomputed overall score for {count} student(s).'))
+        students = public_students()
+        totals = public_assessment_totals(students)
+        completed_unscored = students.filter(
+            Exists(AssessmentAttempt.objects.filter(
+                student_id=OuterRef('pk'), status=AssessmentAttempt.Status.COMPLETED,
+            )),
+            overall_score__isnull=True,
+        ).count()
+        self.stdout.write(
+            f'Assessment audit: students={students.count()}, assessed={totals["assessed"]}, '
+            f'completed_unscored={completed_unscored}, teacher_reviews={totals["reviewed"]}, '
+            f'teacher_approvals={totals["approved"]}.'
+        )
