@@ -6,6 +6,7 @@ realistic roster, and checking the app stays responsive at that size.
 
     python manage.py seed_test_students                 # top up to 450 students in total
     python manage.py seed_test_students --total 600 --csv test_students.csv
+    python manage.py seed_test_students --demo-total 501 --csv demo_students.csv
     python manage.py seed_test_students --delete        # remove every account this command made
 
 Every account it makes uses the reserved `.test` email domain (TEST_EMAIL_DOMAIN),
@@ -19,6 +20,9 @@ OverallScore, programming aptitude and the field recommendation are then
 computed by the app's own StudentStateTracker, exactly as after a real test.
 Some finished students also get a teacher review (submitted or flagged).
 Test accounts are left out of the public landing-page statistics.
+
+--demo-total fills the entire reserved cohort with scored responses for all
+ten assessments and approvals attributed to an inactive demo reviewer.
 
 Refuses to run against a remote PostgreSQL database (DATABASE_URL set, e.g.
 production on Render/Neon) unless --allow-remote is passed.
@@ -88,13 +92,17 @@ class Command(BaseCommand):
     help = 'Create (or --delete) realistic Uzbek-named test student accounts for local load testing.'
 
     def add_arguments(self, parser):
-        parser.add_argument('--total', type=int, default=450,
+        target = parser.add_mutually_exclusive_group()
+        target.add_argument('--total', type=int, default=450,
                             help='Target number of student accounts in total, existing ones included (default 450).')
+        target.add_argument('--demo-total', type=int,
+                            help='Target number of reserved test accounts, all with ten completed assessments.')
         parser.add_argument('--password', default=DEFAULT_PASSWORD, help=f'Shared password (default {DEFAULT_PASSWORD}).')
         parser.add_argument('--csv', default='test_students.csv', help='Where to write the logins (default test_students.csv).')
         parser.add_argument('--seed', type=int, default=2026, help='Random seed, so reruns produce the same names.')
         parser.add_argument('--delete', action='store_true', help='Delete every test account this command created.')
         parser.add_argument('--no-results', action='store_true', help='Create accounts only, without test results.')
+        parser.add_argument('--skip-csv', action='store_true', help='Do not write a login CSV.')
         parser.add_argument('--allow-remote', action='store_true',
                             help='Allow running while DATABASE_URL points at a remote PostgreSQL database.')
 
@@ -105,7 +113,13 @@ class Command(BaseCommand):
                 'Unset it to use the local database, or pass --allow-remote if that is really intended.'
             )
 
-        test_students = User.objects.filter(role=User.Role.STUDENT, email__endswith=f'@{TEST_EMAIL_DOMAIN}')
+        test_students = User.objects.filter(role=User.Role.STUDENT, email__iendswith=f'@{TEST_EMAIL_DOMAIN}')
+        demo_target = options['demo_total']
+        if demo_target is not None:
+            if demo_target < 1 or options['no_results'] or options['delete']:
+                raise CommandError('--demo-total requires a positive count and completed assessment fixtures.')
+            self._complete_demo_cohort(test_students, demo_target, options)
+            return
         if options['delete']:
             count = test_students.count()
             test_students.delete()
@@ -118,7 +132,8 @@ class Command(BaseCommand):
         created = []
         if to_create > 0:
             created = self._create(to_create, options['password'], rng)
-            self._write_csv(options['csv'], options['password'])
+            if not options['skip_csv']:
+                self._write_csv(options['csv'], options['password'])
             self.stdout.write(self.style.SUCCESS(
                 f'Created {len(created)} test students; {existing_total + len(created)} students in total. '
                 f'Logins: {os.path.abspath(options["csv"])} (password: {options["password"]})'
@@ -134,6 +149,26 @@ class Command(BaseCommand):
             pending = created if has_results else list(test_students)
             if pending:
                 self._seed_results(pending, rng)
+
+    def _complete_demo_cohort(self, test_students, target, options):
+        from apps.accounts.demo_assessments import seed_completed_assessments
+        from apps.analytics.models import InstitutionSettings
+
+        rng = random.Random(options['seed'])
+        with transaction.atomic():
+            # Serialize seed runs even on databases without existing demo accounts.
+            InstitutionSettings.objects.select_for_update().get(pk=InstitutionSettings.load().pk)
+            to_create = max(0, target - test_students.count())
+            if to_create:
+                self._create(to_create, options['password'], rng)
+            students = list(test_students.select_for_update().order_by('pk'))
+            completed = seed_completed_assessments(students, rng)
+        if not options['skip_csv']:
+            self._write_csv(options['csv'], options['password'])
+        self.stdout.write(self.style.SUCCESS(
+            f'Demo cohort: {len(students)} accounts, {to_create} created, '
+            f'{completed} filled with 10 completed, scored assessments and demo approvals.'
+        ))
 
     @transaction.atomic
     def _create(self, count, password, rng):

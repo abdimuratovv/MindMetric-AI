@@ -97,9 +97,7 @@ class StudentStateTracker:
         without touching `status`/`completed_at`.
         """
         responses = attempt.cognitive_responses.filter(cycle=attempt.attempt_cycle).select_related('question')
-        results = [r.correctness for r in responses]
-        score = round(100 * sum(results) / len(results)) if results else 0
-        attempt.mcq_phase_score = score
+        attempt.mcq_phase_score = self.mcq_score(responses) or 0
         attempt.save(update_fields=['mcq_phase_score'])
 
     def start_coding_phase(self, attempt: AssessmentAttempt) -> None:
@@ -140,11 +138,12 @@ class StudentStateTracker:
 
     def _score_mcq(self, attempt: AssessmentAttempt) -> dict:
         responses = attempt.cognitive_responses.filter(cycle=attempt.attempt_cycle).select_related('question')
-        results = [r.correctness for r in responses]
-        if not results:
-            return {'score': None, 'achievement': None}
-        score = round(100 * sum(results) / len(results))
-        return self._upsert_indicator_score(attempt.student, attempt.assessment_type, score)
+        return self._save_attempt_score(attempt, self.mcq_score(responses))
+
+    @staticmethod
+    def mcq_score(responses) -> int | None:
+        results = [response.correctness for response in responses]
+        return round(100 * sum(results) / len(results)) if results else None
 
     def _score_hybrid(self, attempt: AssessmentAttempt) -> dict:
         """
@@ -168,8 +167,12 @@ class StudentStateTracker:
             attempt.coding_submissions.filter(cycle=attempt.attempt_cycle, is_final=True)
             .select_related('problem').order_by('created_at')
         )
-        if not finals or attempt.mcq_phase_score is None:
-            return {'score': None, 'achievement': None}
+        return self._save_attempt_score(attempt, self.hybrid_score(attempt.mcq_phase_score, finals))
+
+    @staticmethod
+    def hybrid_score(mcq_phase_score, finals) -> int | None:
+        if not finals or mcq_phase_score is None:
+            return None
 
         latest_by_problem = {sub.problem_id: sub for sub in finals}  # last-write-wins, in created_at order
 
@@ -183,11 +186,10 @@ class StudentStateTracker:
             time_factor = 1.0 if elapsed <= target else max(0.7, 1 - 0.3 * (elapsed - target) / target)
             per_problem_scores.append(correctness * time_factor)
         if not per_problem_scores:
-            return {'score': None, 'achievement': None}
+            return None
 
         coding_score = sum(per_problem_scores) / len(per_problem_scores)
-        score = round(0.4 * attempt.mcq_phase_score + 0.6 * coding_score)
-        return self._upsert_indicator_score(attempt.student, 'algorithmic', score)
+        return round(0.4 * mcq_phase_score + 0.6 * coding_score)
 
     def _score_anagram(self, attempt: AssessmentAttempt) -> dict:
         """
@@ -198,6 +200,10 @@ class StudentStateTracker:
         ANAGRAM_GROUP_WEIGHTS.
         """
         responses = attempt.anagram_responses.filter(cycle=attempt.attempt_cycle).select_related('item')
+        return self._save_attempt_score(attempt, self.anagram_score(responses))
+
+    @staticmethod
+    def anagram_score(responses) -> int | None:
         groups = {}
         for r in responses:
             difficulty = r.item.difficulty
@@ -210,12 +216,11 @@ class StudentStateTracker:
             group = difficulty if difficulty in ('unsolvable', 'hard') else 'warmup'
             groups.setdefault(group, []).append(value)
         if not groups:
-            return {'score': None, 'achievement': None}
+            return None
 
         total_weight = sum(ANAGRAM_GROUP_WEIGHTS[g] for g in groups)
         weighted = sum(ANAGRAM_GROUP_WEIGHTS[g] * sum(v) / len(v) for g, v in groups.items())
-        score = round(100 * weighted / total_weight)
-        return self._upsert_indicator_score(attempt.student, attempt.assessment_type, score)
+        return round(100 * weighted / total_weight)
 
     def _score_learning(self, attempt: AssessmentAttempt) -> dict:
         """
@@ -228,11 +233,15 @@ class StudentStateTracker:
             target time, tapering linearly to 0 at 3x the target.
         """
         responses = attempt.learning_responses.filter(cycle=attempt.attempt_cycle).select_related('item')
+        return self._save_attempt_score(attempt, self.learning_score(responses))
+
+    @staticmethod
+    def learning_score(responses) -> int | None:
         by_module = {}
         for r in responses:
             by_module.setdefault(r.item.module_id, []).append(r)
         if not by_module:
-            return {'score': None, 'achievement': None}
+            return None
 
         module_scores = []
         for rows in by_module.values():
@@ -254,15 +263,20 @@ class StudentStateTracker:
 
             module_scores.append(0.5 * gain + 0.3 * acc3 + 0.2 * speed)
 
-        score = round(100 * sum(module_scores) / len(module_scores))
-        return self._upsert_indicator_score(attempt.student, attempt.assessment_type, score)
+        return round(100 * sum(module_scores) / len(module_scores))
 
     def _score_sjt(self, attempt: AssessmentAttempt) -> dict:
         """Share of the maximum 2 points per scenario, floored at 0 — see sjt_points."""
         points = list(attempt.sjt_responses.filter(cycle=attempt.attempt_cycle).values_list('points', flat=True))
-        if not points:
+        return self._save_attempt_score(attempt, self.sjt_score(points))
+
+    @staticmethod
+    def sjt_score(points) -> int | None:
+        return round(100 * max(0.0, sum(points)) / (2 * len(points))) if points else None
+
+    def _save_attempt_score(self, attempt, score):
+        if score is None:
             return {'score': None, 'achievement': None}
-        score = round(100 * max(0.0, sum(points)) / (2 * len(points)))
         return self._upsert_indicator_score(attempt.student, attempt.assessment_type, score)
 
     def _upsert_indicator_score(self, student, indicator_key: str, score: int) -> dict:

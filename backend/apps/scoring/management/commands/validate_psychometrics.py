@@ -15,6 +15,7 @@ Usage:
 """
 from django.core.management.base import BaseCommand
 
+from apps.analytics.public_stats import public_students
 from apps.assessments.models import AssessmentAttempt, CognitiveQuestion, CognitiveResponse
 from apps.scoring import irt, validation
 
@@ -42,7 +43,9 @@ class Command(BaseCommand):
         item_bank = {q.id: (q.discrimination, q.difficulty) for q in questions}
 
         response_matrix = {q.id: [] for q in questions}
-        rows = CognitiveResponse.objects.filter(question__indicator_key=indicator_key).values(
+        rows = CognitiveResponse.objects.filter(
+            question__indicator_key=indicator_key, attempt__student__in=public_students(),
+        ).values(
             'question_id', 'attempt__student_id', 'correctness',
         )
         for r in rows:
