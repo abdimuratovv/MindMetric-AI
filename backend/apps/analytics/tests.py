@@ -1,71 +1,40 @@
 import io
 
-from django.core.management import call_command
-from django.test import TestCase, override_settings
+from django.test import TestCase
 from rest_framework.test import APIClient
 
 from apps.accounts.models import User
-from apps.assessments.models import AssessmentAttempt
+from apps.assessments.management.commands.seed_assessment_content import Command
 from apps.reviews.models import TeacherReview
-from apps.scoring.models import IndicatorScore, OverallScore
+from apps.scoring.models import OverallScore
 
 
-def _student(email):
-    return User.objects.create_user(email, role=User.Role.STUDENT)
-
-
-def _fill():
-    call_command('fill_demo_results', stdout=io.StringIO())
-
-
-@override_settings(LANDING_DEMO_DATA=True)
-class DemoResultsTests(TestCase):
+class LandingStatsTests(TestCase):
     def setUp(self):
-        self.real = _student('real@university.edu')
-        self.testers = [_student(f't{n}@talabalar.test') for n in range(49)]
-        real_scored = _student('scored@university.edu')
-        OverallScore.objects.create(student=real_scored, score=70, band='x')
-        self.busy = self.testers[0]
-        AssessmentAttempt.objects.create(student=self.busy, assessment_type='logic', status='in_progress')
+        seed = Command(stdout=io.StringIO())
+        seed._seed_roster(seed._seed_default_accounts())
 
-    def test_fills_only_test_accounts_and_reviews_84_percent(self):
-        _fill()
+    def _assess(self, email):
+        student, _ = User.objects.get_or_create(email=email, defaults={'role': User.Role.STUDENT})
+        OverallScore.objects.update_or_create(student=student, defaults={'score': 70, 'band': 'x'})
+        return student
 
-        self.assertEqual(OverallScore.objects.count(), 50)  # 49 test accounts + the real scored one
-        self.assertFalse(OverallScore.objects.filter(student=self.real).exists())
-        reviews = TeacherReview.objects.filter(submitted=True)
-        self.assertEqual(reviews.count(), 42)  # 84% of 50
-        for review in reviews:
-            self.assertTrue(review.student.email.endswith('@talabalar.test'))
-            self.assertIsNone(review.reviewer)  # never attributed to a real teacher
-            self.assertIn('Namoyish', review.comment)
-        # A test someone has open is left as it is, and gets no made-up score.
-        self.assertEqual(AssessmentAttempt.objects.get(student=self.busy, assessment_type='logic').status, 'in_progress')
-        self.assertFalse(IndicatorScore.objects.filter(student=self.busy, indicator_key='logic').exists())
+    def _values(self):
+        return [tile['value'] for tile in APIClient().get('/api/public/stats/').json()]
 
-        _fill()
-        self.assertEqual(TeacherReview.objects.count(), 42)
+    def test_sample_accounts_are_not_counted(self):
+        # The six seeded roster students have scores and two reviews already.
+        for email in ('jordan.blake@university.edu', 'student@mindmetric.local', 'x@talabalar.test'):
+            self._assess(email)
 
-    @override_settings(LANDING_DEMO_DATA=False)
-    def test_switched_off_creates_nothing(self):
-        _fill()
-        self.assertEqual(OverallScore.objects.count(), 1)
-        self.assertFalse(TeacherReview.objects.exists())
+        self.assertEqual(self._values(), ['0', '0%', '10'])
 
-    def test_landing_shows_demo_numbers_only_with_a_notice(self):
-        _fill()
-        client = APIClient()
+    def test_real_students_are_counted(self):
+        reviewed = self._assess('first@university.edu')
+        self._assess('second@university.edu')
+        TeacherReview.objects.create(student=reviewed, submitted=True)
+        # A review without any test result is not part of the share.
+        unscored = User.objects.create_user('third@university.edu', role=User.Role.STUDENT)
+        TeacherReview.objects.create(student=unscored, submitted=True)
 
-        shown = client.get('/api/public/stats/?notice=1', HTTP_X_LANGUAGE='uz').json()
-        self.assertEqual([shown[0]['value'], shown[1]['value']], ['50', '84%'])
-        self.assertTrue(all('Namoyish' in row['notice'] for row in shown))
-
-        # A page that cannot display the notice gets the real numbers.
-        plain = client.get('/api/public/stats/').json()
-        self.assertEqual([plain[0]['value'], plain[1]['value']], ['1', '0%'])
-        self.assertNotIn('notice', plain[0])
-
-        with override_settings(LANDING_DEMO_DATA=False):
-            off = client.get('/api/public/stats/?notice=1').json()
-        self.assertEqual(off[0]['value'], '1')
-        self.assertNotIn('notice', off[0])
+        self.assertEqual(self._values(), ['2', '50%', '10'])

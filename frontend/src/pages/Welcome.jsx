@@ -13,7 +13,6 @@ import { useLanguage } from '../i18n/LanguageContext.jsx';
 export default function Welcome({ onGoAuth }) {
   const [welcomeStats, setWelcomeStats] = useState([]);
   const { t, language } = useLanguage();
-  const notice = welcomeStats.find((s) => s.notice)?.notice;
 
   useEffect(() => {
     getPublicStats().then(setWelcomeStats).catch(() => setWelcomeStats([]));
@@ -76,14 +75,8 @@ export default function Welcome({ onGoAuth }) {
           }}>{t('welcome.viewSample')}</button>
         </div>
 
-        {notice && (
-          <div role="note" style={{
-            marginTop: '56px', padding: '10px 18px', borderRadius: '100px', background: '#FFF4D6',
-            border: '1px solid #E3B448', color: '#6B4E0A', fontSize: '13.5px', fontWeight: 700,
-          }}>⚠ {notice}</div>
-        )}
         <div style={{
-          display: 'flex', gap: '20px', marginTop: notice ? '16px' : '72px', flexWrap: 'wrap', justifyContent: 'center',
+          display: 'flex', gap: '20px', marginTop: '72px', flexWrap: 'wrap', justifyContent: 'center',
           maxWidth: '980px', animation: 'mm-fade-up 0.8s ease 0.2s both',
         }}>
           {welcomeStats.map((s, i) => (

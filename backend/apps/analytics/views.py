@@ -1,6 +1,5 @@
 import csv
 
-from django.conf import settings
 from django.db.models import Avg, Count, F, Max, Q
 from django.db.models.deletion import ProtectedError
 from django.http import HttpResponse
@@ -10,7 +9,9 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts.models import TEST_EMAIL_DOMAIN, StudentProfile, User
+from apps.accounts.models import (
+    PREVIEW_EMAIL_DOMAIN, SAMPLE_STUDENT_EMAILS, TEST_EMAIL_DOMAIN, StudentProfile, User,
+)
 from apps.accounts.permissions import IsAdmin, IsStaffMember
 from apps.assessments import limits
 from apps.assessments.models import (
@@ -123,39 +124,28 @@ class PublicStatsView(APIView):
 
     def get(self, request):
         lang = get_language(request)
-        # Test accounts count only in demo mode, and only for a page that says it
-        # can show the notice (?notice=1): invented numbers never go out unlabelled.
-        test_email = f'@{TEST_EMAIL_DOMAIN}'
-        demo = (
-            settings.LANDING_DEMO_DATA
-            and request.query_params.get('notice') == '1'
-            and OverallScore.objects.filter(student__email__endswith=test_email).exists()
+        # Public numbers are about real students only: no load-test, sample or preview accounts.
+        not_real = (
+            Q(student__email__endswith=f'@{TEST_EMAIL_DOMAIN}')
+            | Q(student__email__endswith=f'@{PREVIEW_EMAIL_DOMAIN}')
+            | Q(student__email__in=SAMPLE_STUDENT_EMAILS)
         )
-        not_test = {} if demo else {'student__email__endswith': test_email}
-        scores = OverallScore.objects.all()
-        reviews = TeacherReview.objects.filter(submitted=True, student__overall_score__isnull=False)
-        if not_test:
-            scores, reviews = scores.exclude(**not_test), reviews.exclude(**not_test)
-        total_assessed, reviewed = scores.count(), reviews.count()
+        total_assessed = OverallScore.objects.exclude(not_real).count()
+        reviewed = TeacherReview.objects.filter(
+            submitted=True, student__overall_score__isnull=False).exclude(not_real).count()
         agreement_rate = round(100 * reviewed / total_assessed) if total_assessed else 0
         indicator_count = len(dict(IndicatorScore._meta.get_field('indicator_key').choices))
 
         labels = {
-            'ru': ['Оценено студентов', 'Согласие преподавателей', 'Ключевых показателей', 'Быстрее ручной проверки'],
-            'uz': ['Baholangan talabalar', "O'qituvchilar rozilik darajasi", "Asosiy ko'rsatkichlar", "Qo'lda tekshirishdan tezroq"],
+            'ru': ['Оценено студентов', 'Согласие преподавателей', 'Ключевых показателей'],
+            'uz': ['Baholangan talabalar', "O'qituvchilar rozilik darajasi", "Asosiy ko'rsatkichlar"],
         }[lang]
 
-        tiles = [
+        return Response([
             {'value': f'{total_assessed:,}', 'label': labels[0]},
             {'value': f'{agreement_rate}%', 'label': labels[1]},
             {'value': str(indicator_count), 'label': labels[2]},
-            {'value': '3.2×', 'label': labels[3]},
-        ]
-        if demo:
-            notice = {'ru': 'Демонстрационные данные, это не реальные результаты',
-                      'uz': 'Namoyish ma’lumotlari, haqiqiy natijalar emas'}[lang]
-            tiles = [{**tile, 'notice': notice} for tile in tiles]
-        return Response(tiles)
+        ])
 
 
 class AdminKpiView(APIView):

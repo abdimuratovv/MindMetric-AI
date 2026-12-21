@@ -7,6 +7,16 @@ from django.db import models
 # of the public landing-page statistics).
 TEST_EMAIL_DOMAIN = 'talabalar.test'
 
+# Accounts that are not real students either: the ones seed_assessment_content
+# creates (default login and review-queue roster) and the shared passwordless
+# previews. All of these are kept out of the public landing-page statistics.
+SAMPLE_STUDENT_EMAILS = (
+    'jordan.blake@university.edu', 'amara.osei@university.edu', 'diego.fernandez@university.edu',
+    'lin.weichen@university.edu', 'priya.nair@university.edu', 'jonah.miles@university.edu',
+    'sofia.marchetti@university.edu',
+)
+PREVIEW_EMAIL_DOMAIN = 'mindmetric.local'
+
 
 class UserManager(BaseUserManager):
     """Users sign in with their university email (auth.html's `email` field), not a username."""

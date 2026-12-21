@@ -7,7 +7,6 @@ re-run — everything is an upsert.
 Usage: python manage.py seed_assessment_content
 """
 from django.contrib.auth import get_user_model
-from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
@@ -65,7 +64,6 @@ class Command(BaseCommand):
         self._seed_anagrams()
         reviewer = self._seed_default_accounts()
         self._seed_roster(reviewer)
-        call_command('fill_demo_results', stdout=self.stdout)
         self.stdout.write(self.style.SUCCESS('Seed complete.'))
         self.stdout.write(f'Default logins (any of these, password "{DEFAULT_PASSWORD}"):')
         self.stdout.write('  student  jordan.blake@university.edu')
