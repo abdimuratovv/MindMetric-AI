@@ -59,6 +59,36 @@ class TeacherStudentListTests(TestCase):
         self.assertEqual(len(labels), 3)
 
 
+class BulkApproveReviewsTests(TestCase):
+    URL = '/api/teacher/students/bulk-approve/'
+
+    def test_teacher_affirms_selected_scores_with_one_request(self):
+        teacher = User.objects.create_user('reviewer@example.com', role=User.Role.TEACHER)
+        first = User.objects.create_user('first@example.com', role=User.Role.STUDENT)
+        second = User.objects.create_user('second@example.com', role=User.Role.STUDENT)
+        pending = User.objects.create_user('pending@example.com', role=User.Role.STUDENT)
+        for student in (first, second):
+            OverallScore.objects.create(student=student, score=75, band='developing')
+        existing = TeacherReview.objects.create(
+            student=first, reviewer=teacher, submitted=True, comment='Tekshirildi',
+        )
+        client = _client_for(teacher)
+        valid = {'student_ids': [first.pk, second.pk], 'approved': True}
+
+        self.assertEqual(client.post(self.URL, {**valid, 'approved': False}, format='json').status_code, 400)
+        invalid = {**valid, 'student_ids': [first.pk, second.pk, pending.pk]}
+        self.assertEqual(client.post(self.URL, invalid, format='json').status_code, 400)
+        self.assertFalse(TeacherReview.objects.filter(approved=True).exists())
+
+        for _ in range(2):
+            self.assertEqual(client.post(self.URL, valid, format='json').json(), {'approvedCount': 2})
+        existing.refresh_from_db()
+        self.assertEqual(existing.comment, 'Tekshirildi')
+        self.assertEqual(TeacherReview.objects.filter(reviewer=teacher, approved=True).count(), 2)
+        other = User.objects.create_user('other@example.com', role=User.Role.TEACHER)
+        self.assertEqual(_client_for(other).post(self.URL, valid, format='json').status_code, 400)
+
+
 class EssayReviewTests(TestCase):
     def setUp(self):
         self.teacher = User.objects.create_user(

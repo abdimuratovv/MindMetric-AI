@@ -11,6 +11,9 @@ export const getTeacherStudentDetail = (studentId) => api.get(`/teacher/students
 export const submitReview = (studentId, rubricScores, comment, approved = false) =>
   api.post(`/teacher/students/${studentId}/review/`, { rubric_scores: rubricScores, comment, approved });
 
+export const approveReviews = (studentIds) =>
+  api.post('/teacher/students/bulk-approve/', { student_ids: studentIds, approved: true });
+
 /** Automatically graded essay answers, with any teacher correction alongside. */
 export const getStudentEssays = (studentId) => api.get(`/teacher/students/${studentId}/essays/`);
 

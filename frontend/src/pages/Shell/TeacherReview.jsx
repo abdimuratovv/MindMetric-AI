@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { getStudentFilterOptions } from '../../api/admin.js';
-import { getTeacherStudentDetail, getTeacherStudents, submitReview as apiSubmitReview } from '../../api/teacher.js';
+import { approveReviews, getTeacherStudentDetail, getTeacherStudents, submitReview as apiSubmitReview } from '../../api/teacher.js';
 import { startCall } from '../../api/videocalls.js';
 import EssayReviewPanel from '../../components/EssayReviewPanel.jsx';
 import StudentFilters from '../../components/StudentFilters.jsx';
@@ -29,6 +29,10 @@ export default function TeacherReview({ enterCall, canApprove }) {
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
   const [submissionFailed, setSubmissionFailed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [bulkStudentIds, setBulkStudentIds] = useState([]);
+  const [bulkConfirmed, setBulkConfirmed] = useState(false);
+  const [bulkSubmitting, setBulkSubmitting] = useState(false);
+  const [bulkMessage, setBulkMessage] = useState(null);
   const [searchFocused, setSearchFocused] = useState(false);
   const [commentFocused, setCommentFocused] = useState(false);
   const [filters, setFilters] = useState({ faculty: '', course: '', group: '' });
@@ -41,10 +45,42 @@ export default function TeacherReview({ enterCall, canApprove }) {
 
   useEffect(() => {
     setLoading(true);
-    getTeacherStudents(teacherSearch, filters).then((rows) => { setTeacherStudents(rows); setLoading(false); });
+    let active = true;
+    getTeacherStudents(teacherSearch, filters).then((rows) => {
+      if (active) {
+        setTeacherStudents(rows);
+        setLoading(false);
+      }
+    });
+    return () => { active = false; };
   }, [teacherSearch, filters, language]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const updateFilter = (key, value) => setFilters((f) => ({ ...f, [key]: value }));
+  const setBulkSelection = (ids) => {
+    setBulkStudentIds(ids);
+    setBulkConfirmed(false);
+    setBulkMessage(null);
+  };
+  const eligibleStudentIds = teacherStudents.filter((student) => student.canBulkApprove).map((student) => student.id);
+  const updateFilter = (key, value) => {
+    setBulkSelection([]);
+    setFilters((f) => ({ ...f, [key]: value }));
+  };
+
+  const submitBulkApproval = async () => {
+    setBulkSubmitting(true);
+    setBulkMessage(null);
+    try {
+      const { approvedCount } = await approveReviews(bulkStudentIds);
+      setTeacherStudents((rows) => rows.map((student) => bulkStudentIds.includes(student.id)
+        ? { ...student, canBulkApprove: false } : student));
+      setBulkSelection([]);
+      setBulkMessage({ count: approvedCount });
+    } catch {
+      setBulkMessage({ failed: true });
+    } finally {
+      setBulkSubmitting(false);
+    }
+  };
 
   const selectStudent = (id) => {
     setSelectedStudentId(id);
@@ -77,6 +113,11 @@ export default function TeacherReview({ enterCall, canApprove }) {
     setSubmissionFailed(false);
     try {
       await apiSubmitReview(selectedStudent.id, rubric, reviewComment, approved);
+      if (approved) {
+        setTeacherStudents((rows) => rows.map((student) => student.id === selectedStudent.id
+          ? { ...student, canBulkApprove: false } : student));
+        setBulkSelection(bulkStudentIds.filter((id) => id !== selectedStudent.id));
+      }
       setReviewSubmitted(true);
     } catch {
       setSubmissionFailed(true);
@@ -101,7 +142,10 @@ export default function TeacherReview({ enterCall, canApprove }) {
             <div style={{ padding: '14px', borderBottom: '1px solid rgba(31,55,75,0.08)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <input
                 value={teacherSearch}
-                onChange={(e) => setTeacherSearch(e.target.value)}
+                onChange={(e) => {
+                  setBulkSelection([]);
+                  setTeacherSearch(e.target.value);
+                }}
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => setSearchFocused(false)}
                 placeholder={t('common.searchStudents')}
@@ -116,11 +160,49 @@ export default function TeacherReview({ enterCall, canApprove }) {
               <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                 <StudentFilters options={filterOptions} filters={filters} onChange={updateFilter} />
               </div>
+              {canApprove && eligibleStudentIds.length > 0 && (
+                <div style={{ display: 'grid', gap: '8px', fontSize: '13px' }}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={bulkStudentIds.length === eligibleStudentIds.length}
+                      disabled={bulkSubmitting || isSubmitting}
+                      onChange={(e) => setBulkSelection(e.target.checked ? eligibleStudentIds : [])}
+                    /> {t('teacherReview.selectVisibleResults')}
+                  </label>
+                  {bulkStudentIds.length > 0 && (
+                    <>
+                      <label>
+                        <input type="checkbox" checked={bulkConfirmed} disabled={bulkSubmitting}
+                          onChange={(e) => setBulkConfirmed(e.target.checked)} />
+                        {' '}{t('teacherReview.confirmBulkResults')(bulkStudentIds.length)}
+                      </label>
+                      <button type="button" className="mm-btn" disabled={!bulkConfirmed || bulkSubmitting || isSubmitting}
+                        onClick={submitBulkApproval}>
+                        {t('teacherReview.approveSelected')}
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+              {bulkMessage && (
+                <div role={bulkMessage.failed ? 'alert' : 'status'}>
+                  {bulkMessage.failed ? t('teacherReview.submitError') : t('teacherReview.bulkApproved')(bulkMessage.count)}
+                </div>
+              )}
             </div>
             {teacherStudents.length > 0 ? (
               <div style={{ maxHeight: '520px', overflowY: 'auto' }}>
                 {teacherStudents.map((s) => (
-                  <button key={s.id} className="mm-btn" disabled={isSubmitting} onClick={() => selectStudent(s.id)} style={{
+                  <div key={s.id} style={{ display: 'flex', alignItems: 'center', paddingLeft: '8px' }}>
+                    {canApprove && s.canBulkApprove && (
+                      <input type="checkbox" aria-label={t('teacherReview.selectResult')(s.name)}
+                        checked={bulkStudentIds.includes(s.id)} disabled={bulkSubmitting || isSubmitting}
+                        onChange={(e) => setBulkSelection(e.target.checked
+                          ? [...bulkStudentIds, s.id] : bulkStudentIds.filter((id) => id !== s.id))}
+                      />
+                    )}
+                  <button className="mm-btn" disabled={isSubmitting} onClick={() => selectStudent(s.id)} style={{
                     width: '100%', display: 'flex', alignItems: 'center', gap: '11px', padding: '13px 14px', border: 'none',
                     borderBottom: '1px solid rgba(31,55,75,0.06)', cursor: 'pointer', textAlign: 'left',
                     background: selectedStudentId === s.id ? 'rgba(46,85,112,0.08)' : 'transparent',
@@ -137,6 +219,7 @@ export default function TeacherReview({ enterCall, canApprove }) {
                       <span style={{ fontSize: '10px', fontWeight: 700, padding: '2px 8px', borderRadius: '100px', background: s.statusBg, color: s.statusColor }}>{s.statusLabel}</span>
                     </div>
                   </button>
+                  </div>
                 ))}
               </div>
             ) : (
@@ -258,7 +341,7 @@ export default function TeacherReview({ enterCall, canApprove }) {
               ) : (
                 <button
                   className="mm-btn"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || bulkSubmitting}
                   onClick={submit}
                   style={{
                     width: '100%', padding: '13px 0', borderRadius: '100px', border: 'none', cursor: 'pointer',

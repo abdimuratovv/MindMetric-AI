@@ -1,12 +1,15 @@
-from django.db.models import Q
+from django.db import transaction
+from django.db.models import Exists, OuterRef, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import User
-from apps.accounts.permissions import IsStaffMember
+from apps.accounts.permissions import IsStaffMember, IsTeacher
+from apps.analytics.public_stats import public_students
 from apps.assessments.models import CognitiveQuestion, CognitiveResponse
 from apps.i18n import get_language
 from apps.scoring.constants import INDICATOR_CHOICES, INDICATOR_SHORT_LABELS
@@ -55,7 +58,9 @@ class TeacherStudentListView(APIView):
 
         # Scores are joined and reviews fetched in one go: a query per student
         # made this screen take longer with every account.
-        students = students.select_related('overall_score').prefetch_related('reviews_received').order_by('id')
+        students = students.annotate(
+            is_public_student=Exists(public_students().filter(pk=OuterRef('pk'))),
+        ).select_related('overall_score').prefetch_related('reviews_received').order_by('id')
 
         rows = []
         for student in students:
@@ -69,6 +74,13 @@ class TeacherStudentListView(APIView):
                 'program': student.program,
                 'initials': student.initials,
                 'score': overall.score if overall else None,
+                'canBulkApprove': bool(
+                    request.user.role == User.Role.TEACHER
+                    and student.is_public_student and overall
+                    and not (review and review.submitted and (
+                        review.approved or review.reviewer_id != request.user.pk
+                    ))
+                ),
                 'statusLabel': style['label'], 'statusBg': style['bg'], 'statusColor': style['color'],
             })
         return Response(rows)
@@ -121,8 +133,9 @@ class SubmitReviewView(APIView):
 
     permission_classes = [IsStaffMember]
 
+    @transaction.atomic
     def post(self, request, student_id):
-        student = get_object_or_404(User, id=student_id, role=User.Role.STUDENT)
+        student = get_object_or_404(User.objects.select_for_update(), id=student_id, role=User.Role.STUDENT)
         approved = request.data.get('approved', False)
         if not isinstance(approved, bool):
             raise ValidationError({'approved': 'Expected a boolean.'})
@@ -143,6 +156,41 @@ class SubmitReviewView(APIView):
             },
         )
         return Response({'reviewSubmitted': True})
+
+
+class BulkApproveReviewsView(APIView):
+    permission_classes = [IsTeacher]
+
+    @transaction.atomic
+    def post(self, request):
+        if request.data.get('approved') is not True:
+            raise ValidationError({'approved': 'Explicit teacher approval is required.'})
+        student_ids = set(serializers.ListField(
+            child=serializers.IntegerField(min_value=1), allow_empty=False, max_length=1000,
+        ).run_validation(request.data.get('student_ids')))
+        students = list(public_students().select_for_update().filter(
+            pk__in=student_ids, overall_score__isnull=False,
+        ).order_by('pk').values_list('pk', flat=True))
+        if len(students) != len(student_ids):
+            raise ValidationError({'student_ids': 'Each student must have an assessment result.'})
+
+        reviews = {review.student_id: review for review in TeacherReview.objects.filter(student_id__in=students)}
+        if any(review.submitted and review.reviewer_id != request.user.pk for review in reviews.values()):
+            raise ValidationError({'student_ids': 'A selected student has a review from another reviewer.'})
+
+        now = timezone.now()
+        new_reviews = [
+            TeacherReview(student_id=student_id, reviewer=request.user, approved=True, submitted=True, submitted_at=now)
+            for student_id in students if student_id not in reviews
+        ]
+        TeacherReview.objects.bulk_create(new_reviews)
+        TeacherReview.objects.filter(student_id__in=reviews, submitted=False).update(
+            reviewer=request.user, submitted=True, submitted_at=now, approved=True,
+        )
+        TeacherReview.objects.filter(student_id__in=reviews, submitted=True, approved=False).update(
+            approved=True, submitted_at=now,
+        )
+        return Response({'approvedCount': len(students)})
 
 
 def _serialize_essay(response: CognitiveResponse, lang: str) -> dict:
