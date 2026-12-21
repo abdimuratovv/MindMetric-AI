@@ -105,6 +105,30 @@ class PasswordlessLoginTests(TestCase):
         self.assertEqual(response.status_code, 400)
 
 
+class LoginEmailCaseTests(TestCase):
+    def _login(self, email, role='teacher'):
+        return APIClient().post(
+            '/api/auth/login/', {'email': email, 'password': '12345678', 'role': role}, format='json')
+
+    def test_teacher_created_with_capitals_can_type_them_at_login(self):
+        admin = APIClient()
+        admin.force_authenticate(User.objects.create_user('boss@university.edu', role=User.Role.ADMIN))
+        created = admin.post('/api/admin/teachers/', {
+            'first_name': 'Gulnur', 'last_name': 'Tleubaeva',
+            'email': 'TleubaevaGulnur3839@university.edu', 'password': '12345678',
+        }, format='json')
+        self.assertEqual(created.status_code, 201)
+
+        for email in ('TleubaevaGulnur3839@university.edu', 'tleubaevagulnur3839@university.edu'):
+            self.assertEqual(self._login(email).status_code, 200, email)
+
+    def test_addresses_differing_only_by_case_need_an_exact_match(self):
+        first = User.objects.create_user('Same@university.edu', '12345678', role=User.Role.TEACHER)
+        User.objects.create_user('same@university.edu', '12345678', role=User.Role.TEACHER)
+        self.assertEqual(self._login('Same@university.edu').json()['user']['id'], first.id)
+        self.assertEqual(self._login('SAME@university.edu').status_code, 401)
+
+
 class SeedDefaultAccountsTests(TestCase):
     def _seed(self):
         import io

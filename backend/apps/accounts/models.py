@@ -13,6 +13,17 @@ class UserManager(BaseUserManager):
 
     use_in_migrations = True
 
+    def get_by_natural_key(self, email):
+        """Login lookup. Accounts are stored in lower case, but people type the
+        address as it was given to them, so fall back to ignoring case."""
+        try:
+            return self.get(email=email)
+        except self.model.DoesNotExist:
+            matches = list(self.filter(email__iexact=email)[:2])
+            if len(matches) != 1:
+                raise
+            return matches[0]
+
     def create_user(self, email, password=None, **extra_fields):
         if not email:
             raise ValueError('University email is required')
