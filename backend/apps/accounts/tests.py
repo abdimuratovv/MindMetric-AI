@@ -129,6 +129,42 @@ class LoginEmailCaseTests(TestCase):
         self.assertEqual(self._login('SAME@university.edu').status_code, 401)
 
 
+class GulnurTeacherMigrationTests(TestCase):
+    EMAIL = 'tleubaevagulnur3839@university.edu'
+
+    def _migrate(self):
+        from importlib import import_module
+
+        from django.apps import apps
+
+        import_module('apps.accounts.migrations.0004_gulnur_teacher').make_teacher(apps, None)
+
+    def _login_as_teacher(self):
+        return APIClient().post('/api/auth/login/', {
+            'email': 'TleubaevaGulnur3839@university.edu', 'password': '12345678', 'role': 'teacher',
+        }, format='json')
+
+    def test_student_account_becomes_a_teacher_account(self):
+        user = User.objects.create_user(self.EMAIL, 'her-own-password', role=User.Role.STUDENT)
+        self._migrate()
+        self.assertEqual(self._login_as_teacher().json()['user']['id'], user.id)
+
+    def test_missing_account_is_created(self):
+        User.objects.create_user('someone@university.edu', 'x')
+        self._migrate()
+        self.assertEqual(self._login_as_teacher().status_code, 200)
+
+    def test_existing_teacher_keeps_their_password(self):
+        user = User.objects.create_user(self.EMAIL, 'their-own-password', role=User.Role.TEACHER)
+        self._migrate()
+        user.refresh_from_db()
+        self.assertTrue(user.check_password('their-own-password'))
+
+    def test_fresh_database_gets_no_account(self):
+        self._migrate()
+        self.assertFalse(User.objects.exists())
+
+
 class SeedDefaultAccountsTests(TestCase):
     def _seed(self):
         import io
