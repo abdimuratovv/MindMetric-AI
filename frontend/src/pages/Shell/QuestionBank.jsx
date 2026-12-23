@@ -137,7 +137,7 @@ function LearningModules({ modules, t }) {
 }
 
 /**
- * Admin-only view over every indicator's full question/answer bank, with
+ * Staff-only (admin and teacher) view over every indicator's full question/answer bank, with
  * inline editing, creation, and deletion — replaces the old static
  * design-system reference screen.
  */

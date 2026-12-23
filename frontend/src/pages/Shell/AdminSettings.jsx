@@ -18,8 +18,8 @@ const mapValues = (config, fn) => Object.fromEntries(
 const toForm = (config) => mapValues(config, String);
 const toPayload = (config) => mapValues(config, Number);
 
-/** Admin settings: the institution header (name, term) and each indicator's question count / time limit. */
-export default function AdminSettings() {
+/** Each indicator's question count / time limit, plus the institution header (name, term) for admins. */
+export default function AdminSettings({ canEditInstitution }) {
   const { t } = useLanguage();
   const [form, setForm] = useState({ name: '', academicTerm: '' });
   const [config, setConfig] = useState({});
@@ -63,7 +63,7 @@ export default function AdminSettings() {
     if (invalid) { setMessage({ text: t('adminSettings.invalid'), error: true }); return; }
     setSaving(true);
     try {
-      const data = await updateInstitutionSettings({ ...form, assessmentConfig: toPayload(config) });
+      const data = await updateInstitutionSettings({ ...(canEditInstitution ? form : {}), assessmentConfig: toPayload(config) });
       setForm({ name: data.name, academicTerm: data.academicTerm });
       setConfig(toForm(data.assessmentConfig));
       setMessage({ text: t('adminSettings.saved'), error: false });
@@ -116,18 +116,18 @@ export default function AdminSettings() {
   return (
     <div style={{ animation: 'mm-fade-up 0.4s ease both', maxWidth: '760px' }}>
       <h1 style={{ fontFamily: "'Montserrat',sans-serif", fontWeight: 700, fontSize: '30px', color: '#161F24', margin: '0 0 6px' }}>{t('adminSettings.title')}</h1>
-      <p style={{ fontSize: '14px', color: '#556269', margin: '0 0 24px' }}>{t('adminSettings.subtitle')}</p>
+      <p style={{ fontSize: '14px', color: '#556269', margin: '0 0 24px' }}>{t(canEditInstitution ? 'adminSettings.subtitle' : 'adminSettings.testsSubtitle')}</p>
       <form onSubmit={save} style={{ padding: '24px 26px', borderRadius: '20px', background: 'rgba(255,255,255,0.6)', border: '1px solid rgba(255,255,255,0.85)', backdropFilter: 'blur(14px)', display: 'flex', flexDirection: 'column', gap: '18px' }}>
-        <div>
+        {canEditInstitution && <div>
           <label htmlFor="inst-name" style={LABEL_STYLE}>{t('adminSettings.nameLabel')}</label>
           <input id="inst-name" value={form.name} maxLength={160} disabled={!loaded} onChange={(e) => update('name', e.target.value)} placeholder={t('adminSettings.namePlaceholder')} style={INPUT_STYLE} />
-        </div>
-        <div>
+        </div>}
+        {canEditInstitution && <div>
           <label htmlFor="inst-term" style={LABEL_STYLE}>{t('adminSettings.termLabel')}</label>
           <input id="inst-term" value={form.academicTerm} maxLength={80} disabled={!loaded} onChange={(e) => update('academicTerm', e.target.value)} placeholder={t('adminSettings.termPlaceholder')} style={INPUT_STYLE} />
-        </div>
+        </div>}
         {configReady && (
-          <div style={{ borderTop: '1px solid rgba(31,55,75,0.1)', paddingTop: '20px' }}>
+          <div style={canEditInstitution ? { borderTop: '1px solid rgba(31,55,75,0.1)', paddingTop: '20px' } : undefined}>
             <h2 style={{ fontFamily: "'Montserrat',sans-serif", fontWeight: 700, fontSize: '18px', color: '#161F24', margin: '0 0 4px' }}>{t('adminSettings.testsTitle')}</h2>
             <p style={{ fontSize: '13px', color: '#556269', margin: '0 0 14px', lineHeight: 1.5 }}>{t('adminSettings.testsHint')}</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>

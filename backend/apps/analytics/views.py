@@ -5,12 +5,13 @@ from django.db.models.deletion import ProtectedError
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from rest_framework import status
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import StudentProfile, User
-from apps.accounts.permissions import IsAdmin, IsStaffMember
+from apps.accounts.permissions import IsStaffMember
 from apps.assessments import limits
 from apps.assessments.models import (
     AnagramItem, AssessmentAttempt, CodingProblem, CognitiveQuestion, LearningModule, SjtScenario,
@@ -473,9 +474,8 @@ class AdminSettingsView(APIView):
     questions the bank actually holds (a count above that can't be served).
     """
 
-    def get_permissions(self):
-        # Teachers read the institution header; only admins change settings.
-        return [IsAdmin()] if self.request.method == 'PATCH' else [IsStaffMember()]
+    # Staff configure the tests; the institution header stays admin-only (see patch).
+    permission_classes = [IsStaffMember]
 
     @staticmethod
     def _limits():
@@ -506,6 +506,8 @@ class AdminSettingsView(APIView):
         return Response(self._payload(InstitutionSettings.load()))
 
     def patch(self, request):
+        if request.user.role != User.Role.ADMIN and {'name', 'academicTerm'} & set(request.data):
+            raise PermissionDenied()
         obj = InstitutionSettings.load()
         for key, field, limit in (('name', 'name', 160), ('academicTerm', 'academic_term', 80)):
             if key in request.data:
@@ -528,11 +530,11 @@ class AdminSettingsView(APIView):
 class QuestionBankView(APIView):
     """
     GET /api/admin/question-bank/ — every indicator with its full question bank,
-    grouped for the admin "Savollar banki" screen. Unlike
+    grouped for the staff "Savollar banki" screen. Unlike
     apps.assessments.serializers.CognitiveQuestionSerializer (used on the
-    student-facing endpoints), this includes `correctIndices` — IsAdmin is the
+    student-facing endpoints), this includes `correctIndices` — IsStaffMember is the
     only thing standing between this and the whole answer key leaking, so it
-    must never be relaxed to a broader permission.
+    must never be opened to students.
 
     Each MCQ row carries both the language-picked display value *and* the raw
     ru/uz pair (promptRu/promptUz etc.) — QuestionBankMcqDetailView below
@@ -541,7 +543,7 @@ class QuestionBankView(APIView):
     read-only here (their content is seeded from apps.assessments.*_content).
     """
 
-    permission_classes = [IsAdmin]
+    permission_classes = [IsStaffMember]
 
     def get(self, request):
         lang = get_language(request)
@@ -609,7 +611,7 @@ class QuestionBankView(APIView):
 class QuestionBankMcqListView(APIView):
     """POST /api/admin/question-bank/mcq/ — create a new CognitiveQuestion under an MCQ indicator."""
 
-    permission_classes = [IsAdmin]
+    permission_classes = [IsStaffMember]
 
     def post(self, request):
         serializer = AdminCognitiveQuestionCreateSerializer(data=request.data)
@@ -621,7 +623,7 @@ class QuestionBankMcqListView(APIView):
 class QuestionBankMcqDetailView(APIView):
     """PATCH/DELETE /api/admin/question-bank/mcq/<id>/ — edit or remove one CognitiveQuestion row."""
 
-    permission_classes = [IsAdmin]
+    permission_classes = [IsStaffMember]
 
     def patch(self, request, pk):
         question = get_object_or_404(CognitiveQuestion, pk=pk)
