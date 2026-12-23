@@ -336,6 +336,7 @@ export const translations = {
     adminSettings: {
       title: 'Настройки',
       subtitle: 'Название учебного заведения и учебный период отображаются в заголовке панели управления.',
+      testsSubtitle: 'Количество вопросов и время прохождения тестов.',
       nameLabel: 'Название учебного заведения',
       namePlaceholder: 'Например, Инженерный колледж',
       termLabel: 'Учебный период',
@@ -822,6 +823,7 @@ export const translations = {
     adminSettings: {
       title: 'Sozlamalar',
       subtitle: "Muassasa nomi va o'quv davri boshqaruv paneli sarlavhasida ko'rsatiladi.",
+      testsSubtitle: 'Testlardagi savollar soni va ajratilgan vaqt.',
       nameLabel: 'Muassasa nomi',
       namePlaceholder: 'Masalan, Muhandislik kolleji',
       termLabel: "O'quv davri",

@@ -58,8 +58,37 @@ class TeacherRoleTests(TestCase):
         for url in ('/api/admin/kpis/', '/api/admin/students/', f'/api/admin/students/{self.student.id}/',
                     '/api/teacher/students/', '/api/admin/settings/', '/api/support/threads/', '/api/support/unread/'):
             self.assertEqual(teacher.get(url).status_code, 200, url)
-        self.assertEqual(teacher.get('/api/admin/question-bank/').status_code, 403)
-        self.assertEqual(teacher.patch('/api/admin/settings/', {'name': 'X'}, format='json').status_code, 403)
+        self.assertEqual(teacher.get('/api/admin/teachers/').status_code, 403)
+
+    def test_teacher_manages_questions(self):
+        teacher, student = _client_for(self.teacher), _client_for(self.student)
+        payload = {
+            'indicator_key': 'math', 'category_ru': 'Т', 'category_uz': 'T', 'question_type': 'single',
+            'prompt_ru': '1+1?', 'prompt_uz': '1+1?', 'options_ru': ['1', '2'], 'options_uz': ['1', '2'],
+            'correct_indices': [1], 'difficulty': 0.5,
+        }
+        url = '/api/admin/question-bank/mcq/'
+        self.assertEqual(student.get('/api/admin/question-bank/').status_code, 403)
+        self.assertEqual(student.post(url, payload, format='json').status_code, 403)
+        self.assertEqual(teacher.get('/api/admin/question-bank/').status_code, 200)
+        created = teacher.post(url, payload, format='json')
+        self.assertEqual(created.status_code, 201, created.content)
+        detail = f"{url}{created.json()['id']}/"
+        self.assertEqual(student.patch(detail, {'prompt_uz': 'x'}, format='json').status_code, 403)
+        self.assertEqual(student.delete(detail).status_code, 403)
+        self.assertEqual(teacher.patch(detail, {'prompt_uz': '1 + 1?'}, format='json').status_code, 200)
+        self.assertEqual(teacher.delete(detail).status_code, 204)
+
+    def test_teacher_changes_test_settings_but_not_institution(self):
+        url, config = '/api/admin/settings/', {'assessmentConfig': {'math': {'questions': 15, 'minutes': 25}}}
+        teacher, admin = _client_for(self.teacher), _client_for(self.admin)
+        response = teacher.patch(url, config, format='json')
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(response.json()['assessmentConfig']['math'], {'questions': 15, 'minutes': 25})
+        for field in ('name', 'academicTerm'):
+            self.assertEqual(teacher.patch(url, {field: 'X'}, format='json').status_code, 403)
+            self.assertEqual(admin.patch(url, {field: 'X'}, format='json').status_code, 200)
+        self.assertEqual(_client_for(self.student).patch(url, config, format='json').status_code, 403)
 
     def test_student_is_kept_out_of_staff_screens(self):
         student = _client_for(self.student)

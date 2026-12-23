@@ -35,15 +35,17 @@ const PROFILE_NAV = { key: 'profile', labelKey: 'profile', iconPath: 'M20 21v-2a
 // Ported from `navConfigs` in renderVals() (lines 827-839). `labelKey` looks
 // up the translated label at render time (see i18n/translations.js `nav`).
 // Teachers share the admin's student-facing screens (dashboard, roster, expert
-// review, support inbox); the question bank, settings and teacher management
-// stay admin-only — the backend enforces the same split (IsStaffMember/IsAdmin).
+// review, support inbox, question bank, test settings); teacher management and
+// the institution name/term stay admin-only — the backend enforces the same split (IsStaffMember/IsAdmin).
 const OVERVIEW_NAV = { key: 'admin', labelKey: 'overview', iconPath: 'M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6z' };
 const STUDENTS_NAV = { key: 'adminStudents', labelKey: 'students', iconPath: 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75' };
 const REVIEW_NAV = { key: 'teacherReview', labelKey: 'reviewQueue', iconPath: 'M17 21v-2a4 4 0 00-3-3.87M9 11a4 4 0 100-8 4 4 0 000 8zM3 21v-2a4 4 0 013-3.87M16 3.13a4 4 0 010 7.75' };
 const SUPPORT_INBOX_NAV = { key: 'supportInbox', labelKey: 'supportInbox', iconPath: 'M21 11.5a8.4 8.4 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.4 8.4 0 01-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.4 8.4 0 013.8-.9h.5a8.5 8.5 0 018 8v.5z' };
 // Approved university syllabi. Staff only: students see just the topics, inside the development page.
 const CURRICULUM_NAV = { key: 'curriculum', labelKey: 'curriculum', iconPath: 'M2 4h7a3 3 0 013 3v13a2 2 0 00-2-2H2zM22 4h-7a3 3 0 00-3 3v13a2 2 0 012-2h8z' };
-const ADMIN_ONLY_SCREENS = ['questionBank', 'adminSettings', 'teachers'];
+const QUESTION_BANK_NAV = { key: 'questionBank', labelKey: 'questionBank', iconPath: 'M9 4h6a1 1 0 011 1v1h1a2 2 0 012 2v11a2 2 0 01-2 2H7a2 2 0 01-2-2V8a2 2 0 012-2h1V5a1 1 0 011-1zM8 12h8M8 16h5' };
+const SETTINGS_NAV = { key: 'adminSettings', labelKey: 'settings', iconPath: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z' };
+const ADMIN_ONLY_SCREENS = ['teachers'];
 
 const NAV_CONFIGS = {
   student: [
@@ -54,7 +56,7 @@ const NAV_CONFIGS = {
     { key: 'support', labelKey: 'support', iconPath: 'M21 11.5a8.4 8.4 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.4 8.4 0 01-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.4 8.4 0 013.8-.9h.5a8.5 8.5 0 018 8v.5z' },
     PROFILE_NAV,
   ],
-  teacher: [OVERVIEW_NAV, STUDENTS_NAV, REVIEW_NAV, CURRICULUM_NAV, SUPPORT_INBOX_NAV, PROFILE_NAV],
+  teacher: [OVERVIEW_NAV, STUDENTS_NAV, REVIEW_NAV, CURRICULUM_NAV, SUPPORT_INBOX_NAV, QUESTION_BANK_NAV, SETTINGS_NAV, PROFILE_NAV],
   admin: [
     OVERVIEW_NAV,
     STUDENTS_NAV,
@@ -62,8 +64,8 @@ const NAV_CONFIGS = {
     REVIEW_NAV,
     CURRICULUM_NAV,
     SUPPORT_INBOX_NAV,
-    { key: 'questionBank', labelKey: 'questionBank', iconPath: 'M9 4h6a1 1 0 011 1v1h1a2 2 0 012 2v11a2 2 0 01-2 2H7a2 2 0 01-2-2V8a2 2 0 012-2h1V5a1 1 0 011-1zM8 12h8M8 16h5' },
-    { key: 'adminSettings', labelKey: 'settings', iconPath: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z' },
+    QUESTION_BANK_NAV,
+    SETTINGS_NAV,
     PROFILE_NAV,
   ],
 };
@@ -264,8 +266,8 @@ export default function AppShell({ screen, goTo, openStudent, selectedStudentId,
         {screen === 'adminStudents' && <Students onOpenStudent={openStudent} view={studentsView} setView={setStudentsView} />}
         {screen === 'adminStudent' && <AdminStudentDetail studentId={selectedStudentId} onBack={() => goTo(studentReturnScreen)} />}
         {ADMIN_ONLY_SCREENS.includes(screen) && role !== 'admin' && <AdminOverview onOpenStudent={openStudent} onViewAll={() => goTo('adminStudents')} view={adminView} setView={setAdminView} />}
-        {screen === 'questionBank' && role === 'admin' && <QuestionBank />}
-        {screen === 'adminSettings' && role === 'admin' && <AdminSettings />}
+        {screen === 'questionBank' && role !== 'student' && <QuestionBank />}
+        {screen === 'adminSettings' && role !== 'student' && <AdminSettings canEditInstitution={role === 'admin'} />}
         {screen === 'teachers' && role === 'admin' && <Teachers />}
         {screen === 'profile' && <Profile onUserUpdated={updateUser} />}
       </div>

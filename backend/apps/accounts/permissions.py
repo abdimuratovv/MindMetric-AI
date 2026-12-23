@@ -28,7 +28,7 @@ class IsTeacher(_HasRole):
 
 class IsStaffMember(BasePermission):
     """Admin or teacher — the shared staff screens (dashboard, students,
-    expert review, support inbox). Admin-only areas keep IsAdmin."""
+    expert review, support inbox, question bank, test settings). Admin-only areas keep IsAdmin."""
 
     def has_permission(self, request, view):
         user = request.user
