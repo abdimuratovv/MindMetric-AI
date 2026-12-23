@@ -6,6 +6,15 @@ backend/apps/**/__pycache__/
 **/__pycache__/
 *.pyc
 .env
+.env.*
+!.env.example
+
+# Database exports contain personal data. Keep them outside version control.
+backups/
+*.dump
+*.backup
+*.dump.sha256
+*.partial
 
 frontend/node_modules/
 frontend/dist/
@@ -18,3 +27,6 @@ frontend/dist/
 
 # University documents: personal names and signatures, stored in the database only
 curriculum_files/
+
+# Student account lists contain names, emails and passwords.
+backend/*students.csv
